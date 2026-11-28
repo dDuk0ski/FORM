@@ -6,7 +6,7 @@ import { SymbolView } from 'expo-symbols';
 import { router } from 'expo-router';
 
 import { useSaveSetupStep } from '@/hooks/useSetup';
-import type { ActivityLevel } from '@/types/setup';
+import type { ActivityLevel, Goal } from '@/types/setup';
 import { radii, spacing, typography, useTheme, withAlpha } from '@/theme';
 import { Button } from '@/components';
 
@@ -17,7 +17,7 @@ const INPUT_HEIGHT = 28;
 const DIGIT_WIDTH = typography.lead.fontSize * 0.6;
 const CARET_ROOM = 2;
 
-type FieldKey = 'feet' | 'inches' | 'weight' | 'goalWeight';
+type FieldKey = 'feet' | 'inches' | 'weight';
 
 const BODY_FIELDS: {
     label: string;
@@ -34,22 +34,25 @@ const BODY_FIELDS: {
         label: 'Current weight',
         inputs: [{ key: 'weight', placeholder: '140', suffix: 'lbs', maxLength: 3 }],
     },
-    {
-        label: 'Goal weight',
-        inputs: [{ key: 'goalWeight', placeholder: '130', suffix: 'lbs', maxLength: 3 }],
-    },
 ];
 
-type BodyStatsErrors = { height?: string; weight?: string; goalWeight?: string; activity?: string };
+type BodyStatsErrors = { height?: string; weight?: string; activity?: string; goal?: string };
 
 const ACTIVITY_OPTIONS: { value: ActivityLevel; label: string; caption: string }[] = [
     { value: 'sedentary', label: 'Sedentary', caption: 'Desk job, little exercise' },
     { value: 'light', label: 'Light', caption: '1-3 workouts a week' },
     { value: 'moderate', label: 'Moderate', caption: '3-5 workouts a week' },
-    { value: 'very active', label: 'Very active', caption: '6-7 workouts a week' },
+    { value: 'active', label: 'Active', caption: '6-7 workouts a week' },
+    { value: 'very_active', label: 'Very active', caption: 'Twice a day or a physical job' },
 ];
 
-function validateBodyStats(values: Record<FieldKey, string>, activity: ActivityLevel | null): BodyStatsErrors {
+const GOAL_OPTIONS: { value: Goal; label: string }[] = [
+    { value: 'lose', label: 'Lose weight' },
+    { value: 'maintain', label: 'Maintain' },
+    { value: 'gain', label: 'Gain weight' },
+];
+
+function validateBodyStats(values: Record<FieldKey, string>, activity: ActivityLevel | null, goal: Goal | null): BodyStatsErrors {
     const errors: BodyStatsErrors = {};
     const feet = Number(values.feet);
     const inches = Number(values.inches);
@@ -58,24 +61,25 @@ function validateBodyStats(values: Record<FieldKey, string>, activity: ActivityL
     else if (values.inches === '') errors.height = 'Enter your height in inches';
     else if (inches > 11) errors.height = 'Inches must be 0-11';
     if (Number(values.weight) < 1) errors.weight = 'Enter your current weight';
-    if (Number(values.goalWeight) < 1) errors.goalWeight = 'Enter your goal weight';
     if (activity === null) errors.activity = 'Choose an activity level';
+    if (goal === null) errors.goal = 'Choose a goal';
     return errors;
 }
 
 export default function SetupBodyStatsScreen() {
     const { colors } = useTheme();
-    const [values, setValues] = useState<Record<FieldKey, string>>({ feet: '', inches: '', weight: '', goalWeight: '' });
+    const [values, setValues] = useState<Record<FieldKey, string>>({ feet: '', inches: '', weight: '' });
     const [activity, setActivity] = useState<ActivityLevel | null>(null);
+    const [goal, setGoal] = useState<Goal | null>(null);
     const [submitted, setSubmitted] = useState(false);
-    const errors: BodyStatsErrors = submitted ? validateBodyStats(values, activity) : {};
+    const errors: BodyStatsErrors = submitted ? validateBodyStats(values, activity, goal) : {};
     const saveStep = useSaveSetupStep();
     const inputRefs = useRef<Partial<Record<FieldKey, ComponentRef<typeof TextInput> | null>>>({});
 
     const handleContinue = () => {
         setSubmitted(true);
-        const found = validateBodyStats(values, activity);
-        if (Object.keys(found).length > 0 || activity === null) return;
+        const found = validateBodyStats(values, activity, goal);
+        if (Object.keys(found).length > 0 || activity === null || goal === null) return;
 
         saveStep.mutate(
             {
@@ -83,8 +87,8 @@ export default function SetupBodyStatsScreen() {
                     heightFeet: Number(values.feet),
                     heightInches: Number(values.inches),
                     weight: Number(values.weight),
-                    goalWeight: Number(values.goalWeight),
                     activity,
+                    goal,
                 },
             },
             { onSuccess: () => router.push('/targets') },
@@ -94,7 +98,7 @@ export default function SetupBodyStatsScreen() {
     return (
         <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
             <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.lg }}>
-                {/* header row: back arrow, progress bar in thirds, skip */}
+                {/* header row: back arrow, progress bar in thirds */}
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
                     <Pressable
                         onPress={() => router.back()}
@@ -124,15 +128,7 @@ export default function SetupBodyStatsScreen() {
                         ))}
                     </View>
 
-                    <Pressable
-                        onPress={() => router.push('/targets')}
-                        accessibilityRole="button"
-                        hitSlop={12}
-                    >
-                        <Text style={[typography.label, { color: colors.textMuted, fontWeight: '600' }]}>
-                            Skip
-                        </Text>
-                    </Pressable>
+                    <View style={{ width: 22 }} />
                 </View>
             </View>
 
@@ -258,19 +254,19 @@ export default function SetupBodyStatsScreen() {
                             </View>
                         ))}
                     </View>
-                    {errors.height || errors.weight || errors.goalWeight ? (
+                    {errors.height || errors.weight ? (
                         <Text
                             accessibilityRole="alert"
                             style={[typography.caption, { color: colors.danger, width: '95%', alignSelf: 'center' }]}
                         >
-                            {errors.height ?? errors.weight ?? errors.goalWeight}
+                            {errors.height ?? errors.weight}
                         </Text>
                     ) : null}
 
                     {/* activity level */}
                     <View style={{ width: '95%', alignSelf: 'center', gap: spacing.md }}>
                         <Text style={[typography.label, { color: colors.textMuted }]}>Activity level</Text>
-                        <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
+                        <View accessibilityRole="radiogroup" accessibilityLabel="Activity level" style={{ gap: spacing.sm }}>
                             {ACTIVITY_OPTIONS.map((option) => {
                                 const selected = activity === option.value;
                                 return (
@@ -280,20 +276,26 @@ export default function SetupBodyStatsScreen() {
                                         accessibilityRole="radio"
                                         accessibilityState={{ selected }}
                                         style={{
-                                            flexBasis: '45%',
-                                            flexGrow: 1,
-                                            gap: spacing.xs,
-                                            padding: spacing.md,
+                                            flexDirection: 'row',
+                                            alignItems: 'center',
+                                            gap: spacing.md,
+                                            paddingVertical: spacing.md,
+                                            paddingHorizontal: spacing.lg,
                                             borderRadius: radii.lg,
                                             borderWidth: 1.5,
                                             borderColor: selected ? colors.primarySoftBorder : colors.border,
                                             backgroundColor: selected ? colors.primarySoft : colors.surface,
                                         }}
                                     >
-                                        <Text style={[typography.label, { color: colors.text, fontWeight: '700' }]}>
-                                            {option.label}
-                                        </Text>
-                                        <Text style={[typography.caption, { color: colors.textMuted }]}>{option.caption}</Text>
+                                        <View style={{ flex: 1, gap: 2 }}>
+                                            <Text style={[typography.label, { color: colors.text, fontWeight: '700' }]}>
+                                                {option.label}
+                                            </Text>
+                                            <Text style={[typography.caption, { color: colors.textMuted }]}>{option.caption}</Text>
+                                        </View>
+                                        {selected ? (
+                                            <SymbolView name="checkmark.circle.fill" tintColor={colors.link} size={20} />
+                                        ) : null}
                                     </Pressable>
                                 );
                             })}
@@ -301,6 +303,47 @@ export default function SetupBodyStatsScreen() {
                         {errors.activity ? (
                             <Text accessibilityRole="alert" style={[typography.caption, { color: colors.danger }]}>
                                 {errors.activity}
+                            </Text>
+                        ) : null}
+                    </View>
+
+                    {/* goal */}
+                    <View style={{ width: '95%', alignSelf: 'center', gap: spacing.md }}>
+                        <Text style={[typography.label, { color: colors.textMuted }]}>Goal</Text>
+                        <View accessibilityRole="radiogroup" accessibilityLabel="Goal" style={{ flexDirection: 'row', gap: spacing.sm }}>
+                            {GOAL_OPTIONS.map((option) => {
+                                const selected = goal === option.value;
+                                return (
+                                    <Pressable
+                                        key={option.value}
+                                        onPress={() => setGoal(option.value)}
+                                        accessibilityRole="radio"
+                                        accessibilityState={{ selected }}
+                                        style={{
+                                            flex: 1,
+                                            paddingVertical: spacing.md,
+                                            borderRadius: radii.pill,
+                                            borderWidth: 1,
+                                            borderColor: selected ? colors.primarySoftBorder : colors.border,
+                                            backgroundColor: selected ? colors.primarySoft : undefined,
+                                            alignItems: 'center',
+                                        }}
+                                    >
+                                        <Text
+                                            style={[
+                                                typography.label,
+                                                { fontWeight: '700', color: selected ? colors.onPrimarySoft : colors.text },
+                                            ]}
+                                        >
+                                            {option.label}
+                                        </Text>
+                                    </Pressable>
+                                );
+                            })}
+                        </View>
+                        {errors.goal ? (
+                            <Text accessibilityRole="alert" style={[typography.caption, { color: colors.danger }]}>
+                                {errors.goal}
                             </Text>
                         ) : null}
                     </View>

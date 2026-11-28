@@ -1,10 +1,10 @@
-export type Gender = 'male' | 'female' | 'other';
-export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'very active';
+export type Sex = 'male' | 'female';
+export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active';
+export type Goal = 'lose' | 'maintain' | 'gain';
 export type MacroPreset = 'balanced' | 'high-protein' | 'low-carb';
 
 export type ProfileInput = {
-    name: string;
-    gender: Gender;
+    sex: Sex;
     birthDate: string;
 };
 
@@ -12,8 +12,8 @@ export type BodyStatsInput = {
     heightFeet: number;
     heightInches: number;
     weight: number;
-    goalWeight: number;
     activity: ActivityLevel;
+    goal: Goal;
 };
 
 export type TargetsInput = {
