@@ -1,30 +1,27 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { SymbolView } from 'expo-symbols';
 import { router } from 'expo-router';
 import DateTimePicker from '@react-native-community/datetimepicker';
 
 import { useSaveSetupStep } from '@/hooks/useSetup';
-import type { Gender } from '@/types/setup';
+import type { Sex } from '@/types/setup';
 import { radii, spacing, typography, useTheme, withAlpha } from '@/theme';
 import { Button } from '@/components';
 
 const TOTAL_STEPS = 3;
 const CURRENT_STEP = 1;
 
-const GENDER_OPTIONS: { value: Gender; label: string }[] = [
+const SEX_OPTIONS: { value: Sex; label: string }[] = [
     { value: 'male', label: 'Male' },
     { value: 'female', label: 'Female' },
-    { value: 'other', label: 'Other' },
 ];
 
-type ProfileErrors = { name?: string; gender?: string; birthDate?: string; };
+type ProfileErrors = { sex?: string; birthDate?: string; };
 
-function validateProfile(name: string, gender: Gender | null, birthDate: Date | null): ProfileErrors {
+function validateProfile(sex: Sex | null, birthDate: Date | null): ProfileErrors {
     const errors: ProfileErrors = {};
-    if (name.trim() === '') errors.name = 'Enter your name';
-    if (gender === null) errors.gender = 'Choose an option';
+    if (sex === null) errors.sex = 'Choose an option';
     if (birthDate === null) errors.birthDate = 'Enter your birthdate';
     return errors;
 }
@@ -42,71 +39,24 @@ function toLocalISODate(date: Date): string {
     return `${y}-${m}-${d}`;
 }
 
-type FieldProps = {
-    label: string;
-    value: string;
-    onChangeText: (text: string) => void;
-    placeholder?: string;
-    maxLength?: number;
-    error?: string;
-};
-
-function Field({ label, value, onChangeText, placeholder, maxLength, error }: FieldProps) {
-    const { colors } = useTheme();
-
-    return (
-      <View style={{ gap: spacing.xs }}>
-        <Text style={[typography.label, { color: colors.textMuted, textTransform: 'none' }]}>
-          {label}
-        </Text>
-        <View style={{ borderWidth: 1, borderColor: error ? colors.danger : colors.border, borderRadius: radii.md }}>
-          <TextInput
-            value={value}
-            onChangeText={onChangeText}
-            placeholder={placeholder}
-            placeholderTextColor={colors.textMuted}
-            autoCapitalize="words"
-            autoCorrect={false}
-            maxLength={maxLength}
-            accessibilityLabel={label}
-            style={{
-              color: colors.text,
-              fontSize: typography.body.fontSize,
-              padding: spacing.md,
-            }}
-          />
-        </View>
-        {error ? (
-          <Text accessibilityRole="alert" style={[typography.caption, { color: colors.danger }]}>
-            {error}
-          </Text>
-        ) : null}
-      </View>
-    );
-}
-
 export default function SetupProfileScreen() {
     const { colors, scheme } = useTheme();
-    const [name, setName] = useState('');
-    const [gender, setGender] = useState<Gender | null>(null);
+    const [sex, setSex] = useState<Sex | null>(null);
     const [birthDate, setBirthDate] = useState<Date | null>(null);
     const [showDatePicker, setShowDatePicker] = useState(false);
     // The date being browsed in the calendar. It only becomes birthDate when the user taps Done.
     const [draftDate, setDraftDate] = useState<Date>(DEFAULT_BIRTHDATE);
     const [submitted, setSubmitted] = useState(false);
-    const errors: ProfileErrors = submitted ? validateProfile(name, gender, birthDate) : {};
+    const errors: ProfileErrors = submitted ? validateProfile(sex, birthDate) : {};
     const saveStep = useSaveSetupStep();
-
-    // TODO(setup): upload and save photo
-    const handleUploadPhoto = () => {};
 
     const handleContinue = () => {
         setSubmitted(true);
-        const found = validateProfile(name, gender, birthDate);
-        if (Object.keys(found).length > 0 || gender === null || birthDate === null) return;
+        const found = validateProfile(sex, birthDate);
+        if (Object.keys(found).length > 0 || sex === null || birthDate === null) return;
 
         saveStep.mutate(
-            { profile: { name: name.trim(), gender, birthDate: toLocalISODate(birthDate) } },
+            { profile: { sex, birthDate: toLocalISODate(birthDate) } },
             { onSuccess: () => router.push('/body-stats') },
         );
     };
@@ -124,7 +74,7 @@ export default function SetupProfileScreen() {
   return (
     <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
       <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.lg }}>
-        {/* header row: back arrow spot, progress bar in thirds, skip */}
+        {/* header row: back arrow spot, progress bar in thirds */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
           <View style={{ width: 22 }} />
 
@@ -147,15 +97,7 @@ export default function SetupProfileScreen() {
             ))}
           </View>
 
-          <Pressable
-            onPress={() => router.push('/body-stats')}
-            accessibilityRole="button"
-            hitSlop={12}
-          >
-            <Text style={[typography.label, { color: colors.textMuted, fontWeight: '600' }]}>
-              Skip
-            </Text>
-          </Pressable>
+          <View style={{ width: 22 }} />
         </View>
       </View>
 
@@ -180,47 +122,10 @@ export default function SetupProfileScreen() {
               Set up your profile
             </Text>
             <Text style={[typography.label, { color: colors.textMuted }]}>
-              Add a photo and a few basics.
+              A few basics to estimate your targets.
             </Text>
           </View>
-          {/* photo */}
-          <View style={{ alignItems: 'center', gap: spacing.sm, marginTop: spacing.md }}>
-            <Pressable
-              onPress={handleUploadPhoto}
-              accessibilityRole="button"
-              accessibilityLabel="Upload photo"
-              style={{
-                width: 104,
-                height: 104,
-                borderRadius: radii.pill,
-                borderWidth: 1.5,
-                borderStyle: 'dashed',
-                borderColor: withAlpha(colors.textMuted, 0.45),
-                backgroundColor: withAlpha(colors.textMuted, 0.12),
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <SymbolView name="person.fill" tintColor={withAlpha(colors.textMuted, 0.7)} size={44} />
-            </Pressable>
-            <Text
-              accessibilityRole="button"
-              onPress={handleUploadPhoto}
-              style={[typography.label, { color: colors.link, fontWeight: '600' }]}
-            >
-              Upload photo
-            </Text>
-          </View>
-          {/* name field */}
           <View style={{ width: '95%', alignSelf: 'center', marginTop: spacing.xl, gap: spacing.lg }}>
-            <Field
-              label="Name"
-              value={name}
-              onChangeText={setName}
-              placeholder="Your name"
-              maxLength={50}
-              error={errors.name}
-            />
             {/* birthdate field */}
             <View style={{ gap: spacing.xs }}>
               <Text style={[typography.label, { color: colors.textMuted, textTransform: 'none' }]}>
@@ -304,15 +209,18 @@ export default function SetupProfileScreen() {
                   </View>
               </Modal>
             </View>
-            {/* gender buttons */}
+            {/* sex buttons */}
             <View style={{ marginTop: spacing.lg, gap: spacing.md }}>
-              <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: spacing.sm }}>
-                {GENDER_OPTIONS.map((option) => {
-                  const selected = gender === option.value;
+              <Text style={[typography.label, { color: colors.textMuted, textTransform: 'none' }]}>
+                Sex
+              </Text>
+              <View accessibilityRole="radiogroup" accessibilityLabel="Sex" style={{ flexDirection: 'row', gap: spacing.sm }}>
+                {SEX_OPTIONS.map((option) => {
+                  const selected = sex === option.value;
                   return (
                     <Pressable
                       key={option.value}
-                      onPress={() => setGender(option.value)}
+                      onPress={() => setSex(option.value)}
                       accessibilityRole="radio"
                       accessibilityState={{ selected }}
                       style={{
@@ -337,13 +245,13 @@ export default function SetupProfileScreen() {
                   );
                 })}
               </View>
-              {errors.gender ? (
+              {errors.sex ? (
                 <Text accessibilityRole="alert" style={[typography.caption, { color: colors.danger }]}>
-                  {errors.gender}
+                  {errors.sex}
                 </Text>
               ) : null}
               <Text style={[typography.label, { color: colors.textMuted }]}>
-                Used only to estimate your daily calories.
+                Used to estimate your metabolism.
               </Text>
             </View>
           </View>

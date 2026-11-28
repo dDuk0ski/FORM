@@ -1,5 +1,5 @@
 import { deviceTimezone, todayLocal } from '@/lib/dates';
-import type { ActivityLevel, BodyStatsInput, Gender, ProfileInput, SetupData, SetupService } from '@/types/setup';
+import type { BodyStatsInput, ProfileInput, SetupData, SetupService } from '@/types/setup';
 
 import { supabase } from './supabase';
 
@@ -9,29 +9,6 @@ import { supabase } from './supabase';
 
 const CM_PER_INCH = 2.54;
 const KG_PER_LB = 0.45359237;
-// goal weight within this many lbs of current weight counts as "maintain"
-const MAINTAIN_RANGE_LBS = 2;
-
-// TODO(setup): decide what 'other' should save. The DB only allows 'male' or 'female',
-// so for now it saves nothing, which also keeps onboarding from completing.
-function toSex(gender: Gender): 'male' | 'female' | null {
-    return gender === 'other' ? null : gender;
-}
-
-// TODO(setup): the DB also allows 'active'; decide whether the screen should offer it
-const ACTIVITY_TO_DB: Record<ActivityLevel, string> = {
-    sedentary: 'sedentary',
-    light: 'light',
-    moderate: 'moderate',
-    'very active': 'very_active',
-};
-
-// calculate goal direction from goal weight
-function toGoal(weightLbs: number, goalWeightLbs: number): 'lose' | 'maintain' | 'gain' {
-    const diff = goalWeightLbs - weightLbs;
-    if (Math.abs(diff) <= MAINTAIN_RANGE_LBS) return 'maintain';
-    return diff < 0 ? 'lose' : 'gain';
-}
 
 function round(value: number, decimals: number): number {
     const factor = 10 ** decimals;
@@ -67,16 +44,15 @@ async function updateProfile(fields: Record<string, unknown>): Promise<void> {
 }
 
 async function saveProfile(profile: ProfileInput): Promise<void> {
-    // TODO(setup): name isn't saved yet; profiles has no name column (ask whether it maps to username)
-    await updateProfile({ sex: toSex(profile.gender), birth_date: profile.birthDate });
+    await updateProfile({ sex: profile.sex, birth_date: profile.birthDate });
 }
 
 async function saveBodyStats(stats: BodyStatsInput): Promise<void> {
     const totalInches = stats.heightFeet * 12 + stats.heightInches;
     await updateProfile({
         height_cm: round(totalInches * CM_PER_INCH, 1),
-        activity_level: ACTIVITY_TO_DB[stats.activity],
-        goal: toGoal(stats.weight, stats.goalWeight),
+        activity_level: stats.activity,
+        goal: stats.goal,
     });
 
     // the first weigh-in; one row per user per day, so redoing setup today overwrites it.
