@@ -146,4 +146,17 @@ export const mockFoodService: FoodService = {
       );
     });
   },
+
+  async activeDays(fromDate: IsoDate, toDate: IsoDate): Promise<IsoDate[]> {
+    await delay();
+    const rows = await readAll();
+    const days = new Set<IsoDate>();
+    for (const row of rows) {
+      const day = localDateOf(row.logged_at);
+      if (row.deleted_at === null && day >= fromDate && day <= toDate) {
+        days.add(day);
+      }
+    }
+    return [...days].sort();
+  },
 };

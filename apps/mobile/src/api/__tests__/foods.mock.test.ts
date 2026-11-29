@@ -152,3 +152,25 @@ describe('mock food service: food log', () => {
     );
   });
 });
+
+describe('mock food service: active days', () => {
+  it('lists distinct local days with entries between two dates, oldest first', async () => {
+    await service.addLogEntry(makeLog('a', at(16, 8)));
+    await service.addLogEntry(makeLog('b', at(16, 20)));
+    await service.addLogEntry(makeLog('c', at(14, 23, 59)));
+    await service.addLogEntry(makeLog('d', at(20, 0, 1)));
+    await service.addLogEntry(makeLog('e', at(21, 9)));
+    await expect(service.activeDays('2026-10-14', '2026-10-20')).resolves.toEqual([
+      '2026-10-14',
+      '2026-10-16',
+      '2026-10-20',
+    ]);
+  });
+
+  it('leaves out soft-deleted entries, and is [] for an empty log', async () => {
+    await expect(service.activeDays('2026-10-01', '2026-10-31')).resolves.toEqual([]);
+    await service.addLogEntry(makeLog('a', at(16, 8)));
+    await service.removeLogEntry('a');
+    await expect(service.activeDays('2026-10-01', '2026-10-31')).resolves.toEqual([]);
+  });
+});

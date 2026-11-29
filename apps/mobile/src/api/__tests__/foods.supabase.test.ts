@@ -1,4 +1,8 @@
-import { createSupabaseFoodService, type FoodsClient } from '@/api/foods.supabase';
+import {
+  ACTIVE_DAYS_PAGE,
+  createSupabaseFoodService,
+  type FoodsClient,
+} from '@/api/foods.supabase';
 import { FoodServiceError } from '@/api/foods.types';
 import type { NewFoodLog } from '@/types/food';
 
@@ -16,7 +20,18 @@ function fakeClient(respond: (call: Call) => Result) {
     const call: Call = { table, steps: [] };
     calls.push(call);
     const builder: Record<string, unknown> = {};
-    for (const method of ['select', 'eq', 'is', 'order', 'upsert', 'update', 'maybeSingle']) {
+    for (const method of [
+      'select',
+      'eq',
+      'is',
+      'gte',
+      'lte',
+      'order',
+      'range',
+      'upsert',
+      'update',
+      'maybeSingle',
+    ]) {
       builder[method] = (...args: unknown[]) => {
         call.steps.push([method, args]);
         return builder;
@@ -247,5 +262,65 @@ describe('Supabase FoodService', () => {
     expect(steps[0]?.[1][0]).toEqual({ deleted_at: expect.any(String) });
     expect(steps).toContainEqual(['eq', ['id', 'log-1']]);
     expect(steps).toContainEqual(['is', ['deleted_at', null]]);
+  });
+
+  it('reads distinct active days from food_log_entries between two local dates', async () => {
+    const fake = fakeClient(() =>
+      ok([
+        { local_date: '2026-11-02' },
+        { local_date: '2026-11-02' },
+        { local_date: '2026-11-05' },
+      ]),
+    );
+    const days = await createSupabaseFoodService(fake.client).activeDays(
+      '2026-11-01',
+      '2026-11-28',
+    );
+
+    expect(days).toEqual(['2026-11-02', '2026-11-05']);
+    expect(fake.calls).toHaveLength(1);
+    const { table, steps } = fake.calls[0]!;
+    expect(table).toBe('food_log_entries');
+    expect(steps).toContainEqual(['select', ['local_date']]);
+    expect(steps).toContainEqual(['gte', ['local_date', '2026-11-01']]);
+    expect(steps).toContainEqual(['lte', ['local_date', '2026-11-28']]);
+    expect(steps).toContainEqual(['range', [0, ACTIVE_DAYS_PAGE - 1]]);
+    // No user_id filter: RLS scopes the view to the signed-in user.
+    expect(steps.some(([, args]) => args.includes('user_id'))).toBe(false);
+  });
+
+  it('reads the next page when a page comes back full', async () => {
+    const full = Array.from({ length: ACTIVE_DAYS_PAGE }, () => ({ local_date: '2026-11-01' }));
+    let page = 0;
+    const fake = fakeClient(() => {
+      page += 1;
+      return ok(page === 1 ? full : [{ local_date: '2026-11-03' }]);
+    });
+    const days = await createSupabaseFoodService(fake.client).activeDays(
+      '2026-11-01',
+      '2026-11-28',
+    );
+    expect(days).toEqual(['2026-11-01', '2026-11-03']);
+    expect(fake.calls).toHaveLength(2);
+    expect(fake.calls[1]!.steps).toContainEqual([
+      'range',
+      [ACTIVE_DAYS_PAGE, 2 * ACTIVE_DAYS_PAGE - 1],
+    ]);
+  });
+
+  it('resolves to [] for no entries and maps errors to a safe message', async () => {
+    await expect(
+      createSupabaseFoodService(fakeClient(() => ok(null)).client).activeDays(
+        '2026-11-01',
+        '2026-11-28',
+      ),
+    ).resolves.toEqual([]);
+    const failing = fakeClient(() => ({
+      data: null,
+      error: { message: 'relation does not exist' },
+    }));
+    await expect(
+      createSupabaseFoodService(failing.client).activeDays('2026-11-01', '2026-11-28'),
+    ).rejects.toEqual(new FoodServiceError('request_failed', 'Your activity could not be loaded.'));
   });
 });
