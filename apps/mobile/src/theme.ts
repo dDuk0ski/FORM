@@ -57,6 +57,10 @@ const light = {
   mealLunch: '#A0D794',
   mealDinner: '#8E8FA8',
   mealSnack: '#E57B7B',
+  // Weigh-in sheet (from the "Weigh in" frame). The change pill is neutral on purpose: a
+  // drop is not always good, so it is never colored by direction.
+  weighInTab: '#8E9AB4',
+  weightChange: '#E5E7EB',
 };
 
 export type ColorTokens = typeof light;
@@ -109,6 +113,8 @@ const dark: ColorTokens = {
   mealLunch: '#5E8F54',
   mealDinner: '#5F607A',
   mealSnack: '#A85252',
+  weighInTab: '#5C6479',
+  weightChange: '#2C3038',
 };
 
 export const colors = { light, dark };

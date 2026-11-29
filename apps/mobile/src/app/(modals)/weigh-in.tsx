@@ -7,6 +7,7 @@ import { Button, ErrorState, LoadingState } from '@/components';
 import {
   BodyDataSourceNotice,
   MeasurementField,
+  PreviousWeighInRow,
   WeighInHistory,
   WeightBox,
   WeightSteps,
@@ -23,7 +24,7 @@ import {
   waistUnitLabel,
   weightUnitLabel,
 } from '@/lib/units';
-import { startWeight, stepWeight } from '@/lib/weighIn';
+import { previousWeighIn, startWeight, stepWeight } from '@/lib/weighIn';
 import { useTheme } from '@/theme';
 
 const SPOKEN_UNIT = { lb: 'pounds', kg: 'kilograms', in: 'inches', cm: 'centimeters' } as const;
@@ -53,6 +54,8 @@ export default function WeighInModal() {
   const entries = metrics.data ?? [];
   const todays = entries.find((entry) => entry.date === today) ?? null;
   const unitSystem = units.data;
+  // Nothing until the list has loaded; then null when there is no earlier weigh-in.
+  const previous = previousWeighIn(entries, today);
 
   // Today's saved weight, else the latest weigh-in, else a placeholder that is only grey
   // hint text: the box stays empty, so it is never saved until the person types or steps.
@@ -153,6 +156,13 @@ export default function WeighInModal() {
           ) : null}
           <WeightSteps unit={weightUnit} onStep={onStep} />
         </View>
+        {previous ? (
+          <PreviousWeighInRow
+            previous={previous}
+            units={unitSystem}
+            current={parseDecimal(weightText)}
+          />
+        ) : null}
         <MeasurementField
           label={`Waist (${waistUnit}, optional)`}
           accessibilityLabel={`Waist in ${SPOKEN_UNIT[waistUnit]}, optional`}
