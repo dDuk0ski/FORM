@@ -61,6 +61,7 @@ const light = {
   // drop is not always good, so it is never colored by direction.
   weighInTab: '#8E9AB4',
   weightChange: '#E5E7EB',
+  sheetHandle: '#DCD5DC',
 };
 
 export type ColorTokens = typeof light;
@@ -115,6 +116,7 @@ const dark: ColorTokens = {
   mealSnack: '#A85252',
   weighInTab: '#5C6479',
   weightChange: '#2C3038',
+  sheetHandle: '#3A3F48',
 };
 
 export const colors = { light, dark };

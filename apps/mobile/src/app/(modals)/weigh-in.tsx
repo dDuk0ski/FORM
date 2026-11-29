@@ -8,6 +8,7 @@ import {
   BodyDataSourceNotice,
   MeasurementField,
   PreviousWeighInRow,
+  SheetHandle,
   WeighInHistory,
   WeightBox,
   WeightSteps,
@@ -35,6 +36,9 @@ function safeMessage(error: unknown, fallback: string): string {
 }
 
 // Log today's weight (and optionally waist). Opened from Profile with router.push('/weigh-in').
+// Laid out after the "Weigh in" frame on the shared food sheet: tinted header with the round
+// back button, then a white sheet with a handle, the weight box, step buttons, the previous
+// weigh-in and "Log weight". The frame's rotary dial is not built.
 // One weigh-in per local day: saving again replaces today's. Values are typed in the
 // person's units and stored in kg / cm (src/lib/units.ts).
 export default function WeighInModal() {
@@ -244,6 +248,7 @@ export default function WeighInModal() {
       onBack={() => router.back()}
       backLabel="Close"
     >
+      <SheetHandle />
       <BodyDataSourceNotice />
       {form}
       <View style={{ gap: spacing.md }}>
