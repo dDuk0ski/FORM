@@ -5,9 +5,10 @@ import { router } from 'expo-router';
 import { BodyMetricsError, SIGN_IN_TO_SAVE, bodyMetricsService } from '@/api/bodyMetrics';
 import { BODY_METRICS_STORAGE_KEY, UNITS_STORAGE_KEY } from '@/api/bodyMetrics.mock';
 import WeighInModal from '@/app/(modals)/weigh-in';
-import { BodyActions, formatEntryDate } from '@/components/body';
+import { BodyActions, formatEntryDate, previousWeighInSubtitle } from '@/components/body';
 import { todayLocal } from '@/lib/dates';
-import { lbToKg } from '@/lib/units';
+import { lbToKg, toStoredKg } from '@/lib/units';
+import { colors } from '@/theme';
 import { createWrapper } from '@/test-utils/providers';
 import type { BodyMetric } from '@/types/bodyMetrics';
 
@@ -245,6 +246,251 @@ describe('Weigh-in screen', () => {
     await open();
     await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
     expect(router.back).toHaveBeenCalledTimes(1);
+  });
+});
+
+const step = (label: string) => fireEvent.press(screen.getByRole('button', { name: label }));
+
+describe('Weigh-in frame: weight box and step buttons', () => {
+  it('steps by exact tenths with no drift (imperial)', async () => {
+    await open();
+    await fireEvent.changeText(weightBox(), '173.0');
+    await step('Add 0.1 lb');
+    await step('Add 0.1 lb');
+    await step('Add 0.1 lb');
+    expect(weightBox().props.value).toBe('173.3');
+    await step('Add 1 lb');
+    await step('Subtract 0.1 lb');
+    await step('Subtract 1 lb');
+    expect(weightBox().props.value).toBe('173.2');
+  });
+
+  it('steps in kg for metric', async () => {
+    await AsyncStorage.setItem(UNITS_STORAGE_KEY, 'metric');
+    await open();
+    await fireEvent.changeText(weightBox('kilograms'), '72,5');
+    await step('Add 0.1 kg');
+    expect(weightBox('kilograms').props.value).toBe('72.6');
+    await step('Subtract 1 kg');
+    expect(weightBox('kilograms').props.value).toBe('71.6');
+  });
+
+  it('never goes below 0', async () => {
+    await open();
+    await fireEvent.changeText(weightBox(), '0.5');
+    await step('Subtract 1 lb');
+    expect(weightBox().props.value).toBe('0.0');
+    await step('Subtract 0.1 lb');
+    expect(weightBox().props.value).toBe('0.0');
+    // The existing validation still applies.
+    await pressSave();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Weight must be more than 0.');
+  });
+
+  it('keeps typing and tapping in sync', async () => {
+    await seed([{ date: daysAgo(1), weightKg: lbToKg(174.2), waistCm: null }]);
+    await open();
+    await step('Add 1 lb');
+    expect(weightBox().props.value).toBe('175.2');
+    await fireEvent.changeText(weightBox(), '160');
+    await step('Subtract 0.1 lb');
+    expect(weightBox().props.value).toBe('159.9');
+    // Cleared or not a number: steps start again from the start value.
+    await fireEvent.changeText(weightBox(), '');
+    await step('Add 0.1 lb');
+    expect(weightBox().props.value).toBe('174.3');
+  });
+
+  it("starts from today's saved weight", async () => {
+    await seed([
+      { date: todayLocal(), weightKg: lbToKg(173), waistCm: null },
+      { date: daysAgo(1), weightKg: lbToKg(174.2), waistCm: null },
+    ]);
+    await open();
+    expect(weightBox().props.value).toBe('173.0');
+    expect(screen.queryByTestId('weight-placeholder-hint')).toBeNull();
+  });
+
+  it('otherwise starts from the latest weigh-in, and Log weight saves it for today', async () => {
+    await seed([
+      { date: daysAgo(1), weightKg: lbToKg(174.2), waistCm: null },
+      { date: daysAgo(3), weightKg: lbToKg(176), waistCm: null },
+    ]);
+    await open();
+    expect(weightBox().props.value).toBe('174.2');
+    await step('Subtract 1 lb');
+    await step('Subtract 0.1 lb');
+    await step('Subtract 0.1 lb');
+    expect(weightBox().props.value).toBe('173.0');
+    await pressSave();
+    expect(await screen.findByText('Saved')).toBeOnTheScreen();
+    const rows = await stored();
+    expect(rows.find((r) => r.date === todayLocal())).toEqual({
+      date: todayLocal(),
+      weightKg: toStoredKg(173, 'imperial'),
+      waistCm: null,
+    });
+    expect(toStoredKg(173, 'imperial')).toBe(78.47);
+  });
+
+  it('otherwise shows 150 lb only as a placeholder that must be confirmed', async () => {
+    await open();
+    expect(weightBox().props.value).toBe('');
+    expect(weightBox().props.placeholder).toBe('150.0');
+    expect(screen.getByTestId('weight-placeholder-hint')).toHaveTextContent(
+      'No weigh-ins yet. 150.0 lb is only a starting point: type your weight or use the buttons.',
+    );
+    // Not saved as if it were a real value.
+    await pressSave();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Enter your weight.');
+    expect(await stored()).toEqual([]);
+    // A tap confirms a real value, starting from the placeholder.
+    await step('Add 0.1 lb');
+    expect(weightBox().props.value).toBe('150.1');
+    expect(screen.queryByTestId('weight-placeholder-hint')).toBeNull();
+  });
+
+  it('uses a 70 kg placeholder for metric, and saves the stepped kg', async () => {
+    await AsyncStorage.setItem(UNITS_STORAGE_KEY, 'metric');
+    await open();
+    expect(weightBox('kilograms').props.placeholder).toBe('70.0');
+    await step('Add 1 kg');
+    await step('Add 0.1 kg');
+    await pressSave();
+    expect(await screen.findByText('Saved')).toBeOnTheScreen();
+    expect(await stored()).toEqual([{ date: todayLocal(), weightKg: 71.1, waistCm: null }]);
+  });
+});
+
+describe('Weigh-in frame: previous weigh-in row', () => {
+  it('shows the last weigh-in before today with the change to the box', async () => {
+    await seed([
+      { date: daysAgo(1), weightKg: lbToKg(174.2), waistCm: null },
+      { date: daysAgo(2), weightKg: lbToKg(175), waistCm: null },
+    ]);
+    await open();
+    await fireEvent.changeText(weightBox(), '173');
+    const row = screen.getByTestId('previous-weigh-in');
+    expect(within(row).getByText('Yesterday')).toBeOnTheScreen();
+    expect(within(row).getByText(previousWeighInSubtitle(daysAgo(1)))).toBeOnTheScreen();
+    expect(within(row).getByText('174.2')).toBeOnTheScreen();
+    expect(within(row).getByText('-1.2')).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText(
+        `Previous weigh-in: Yesterday, ${previousWeighInSubtitle(daysAgo(1))}, 174.2 lb, change -1.2 lb`,
+      ),
+    ).toBeOnTheScreen();
+  });
+
+  it('skips today and uses the date for an older weigh-in', async () => {
+    await seed([
+      { date: todayLocal(), weightKg: lbToKg(173), waistCm: null },
+      { date: daysAgo(4), weightKg: lbToKg(172.5), waistCm: null },
+    ]);
+    await open();
+    const row = screen.getByTestId('previous-weigh-in');
+    expect(within(row).getByText(formatEntryDate(daysAgo(4)))).toBeOnTheScreen();
+    expect(within(row).getByText('4 days ago')).toBeOnTheScreen();
+    expect(within(row).getByText('+0.5')).toBeOnTheScreen();
+  });
+
+  it('uses the same neutral color for a drop and a gain', async () => {
+    await seed([{ date: daysAgo(1), weightKg: lbToKg(174.2), waistCm: null }]);
+    await open();
+    await fireEvent.changeText(weightBox(), '173');
+    expect(screen.getByTestId('weight-change-pill')).toHaveStyle({
+      backgroundColor: colors.light.weightChange,
+    });
+    await fireEvent.changeText(weightBox(), '176');
+    expect(screen.getByText('+1.8')).toBeOnTheScreen();
+    expect(screen.getByTestId('weight-change-pill')).toHaveStyle({
+      backgroundColor: colors.light.weightChange,
+    });
+    expect(colors.light.weightChange).not.toBe(colors.light.success);
+    expect(colors.light.weightChange).not.toBe(colors.light.danger);
+  });
+
+  it('hides the change pill while the box is empty or not a number', async () => {
+    await seed([{ date: daysAgo(1), weightKg: lbToKg(174.2), waistCm: null }]);
+    await open();
+    await fireEvent.changeText(weightBox(), '');
+    expect(screen.getByTestId('previous-weigh-in')).toBeOnTheScreen();
+    expect(screen.queryByTestId('weight-change-pill')).toBeNull();
+    await fireEvent.changeText(weightBox(), 'abc');
+    expect(screen.queryByTestId('weight-change-pill')).toBeNull();
+  });
+
+  it('shows nothing when there is no earlier weigh-in', async () => {
+    await open();
+    expect(screen.queryByTestId('previous-weigh-in')).toBeNull();
+  });
+
+  it('shows nothing when the only weigh-in is today', async () => {
+    await seed([{ date: todayLocal(), weightKg: 80, waistCm: null }]);
+    await open();
+    expect(screen.queryByTestId('previous-weigh-in')).toBeNull();
+  });
+
+  it('keeps the recent weigh-ins list under it', async () => {
+    await seed([{ date: daysAgo(1), weightKg: lbToKg(174.2), waistCm: null }]);
+    await open();
+    expect(screen.getByTestId(`weigh-in-row-${daysAgo(1)}`)).toBeOnTheScreen();
+  });
+});
+
+describe('Weigh-in frame: waist toggle, button and sheet', () => {
+  it('hides the waist box behind "Add waist"', async () => {
+    await open();
+    expect(screen.queryByLabelText('Waist in inches, optional')).toBeNull();
+    await step('Add waist');
+    expect(screen.getByLabelText('Waist in inches, optional')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Add waist' })).toBeNull();
+  });
+
+  it('opens the waist box by itself when today has a waist', async () => {
+    await seed([{ date: todayLocal(), weightKg: 80, waistCm: 81.28 }]);
+    await open();
+    expect(screen.getByLabelText('Waist in inches, optional').props.value).toBe('32.0');
+    expect(screen.queryByRole('button', { name: 'Add waist' })).toBeNull();
+  });
+
+  it('saves an unopened waist as null, never 0', async () => {
+    await open();
+    await fireEvent.changeText(weightBox(), '160');
+    await pressSave();
+    expect(await screen.findByText('Saved')).toBeOnTheScreen();
+    expect((await stored())[0]?.waistCm).toBeNull();
+  });
+
+  it('labels the full-width button "Log weight" in sentence case', async () => {
+    await open();
+    expect(screen.getByText('Log weight')).toBeOnTheScreen();
+    expect(screen.queryByText('Log Weight')).toBeNull();
+    expect(screen.queryByText('Save')).toBeNull();
+  });
+
+  it('draws a decorative handle hidden from screen readers', async () => {
+    await open();
+    // Not found by the default (accessible-only) query: screen readers skip it.
+    expect(screen.queryByTestId('sheet-handle')).toBeNull();
+    const handle = screen.getByTestId('sheet-handle', { includeHiddenElements: true });
+    expect(handle).toHaveStyle({ backgroundColor: colors.light.sheetHandle });
+  });
+
+  it('gives each step button a 44 pt touch target and a spoken label', async () => {
+    await open();
+    for (const label of ['Subtract 1 lb', 'Subtract 0.1 lb', 'Add 0.1 lb', 'Add 1 lb']) {
+      expect(screen.getByRole('button', { name: label })).toHaveStyle({ minHeight: 44 });
+    }
+    expect(weightBox().props.keyboardType).toBe('decimal-pad');
+  });
+});
+
+describe('previousWeighInSubtitle', () => {
+  const now = new Date(2026, 10, 10, 9, 0);
+  it('gives the weekday and date for yesterday, and days ago before that', () => {
+    expect(previousWeighInSubtitle('2026-11-09', now)).toBe('Monday, Nov 9');
+    expect(previousWeighInSubtitle('2026-11-06', now)).toBe('4 days ago');
   });
 });
 
