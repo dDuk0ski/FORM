@@ -5,3 +5,4 @@ export { BodyActions } from './BodyActions';
 export { WeightBox, WeightSteps } from './WeightBox';
 export { PreviousWeighInRow, previousWeighInSubtitle } from './PreviousWeighInRow';
 export { SheetHandle } from './SheetHandle';
+export { LineChart, SMALL_DOT_LIMIT } from './LineChart';
