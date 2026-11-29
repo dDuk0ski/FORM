@@ -15,7 +15,7 @@ import { BodyMetricsError, type BodyMetricsService } from './bodyMetrics.types';
 
 const MOCK_DELAY_MS = 300;
 export const BODY_METRICS_STORAGE_KEY = 'form.mock.body_metrics.v1';
-/** A device-only stand-in for profiles.units. Nothing in the app writes it yet. */
+/** A device-only stand-in for profiles.units. Written by the Profile tab (profile.mock.ts). */
 export const UNITS_STORAGE_KEY = 'form.mock.units.v1';
 
 function delay(): Promise<void> {
