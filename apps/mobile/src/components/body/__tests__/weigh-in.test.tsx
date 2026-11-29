@@ -51,7 +51,7 @@ async function open() {
 }
 
 const weightBox = (unit = 'pounds') => screen.getByLabelText(`Weight in ${unit}`);
-const pressSave = () => fireEvent.press(screen.getByRole('button', { name: 'Save weigh-in' }));
+const pressSave = () => fireEvent.press(screen.getByRole('button', { name: 'Log weight' }));
 
 beforeEach(async () => {
   await AsyncStorage.clear();
@@ -89,6 +89,7 @@ describe('Weigh-in screen', () => {
   it('validates the optional waist only when something is typed', async () => {
     await open();
     await fireEvent.changeText(weightBox(), '173');
+    await fireEvent.press(screen.getByRole('button', { name: 'Add waist' }));
     await fireEvent.changeText(screen.getByLabelText('Waist in inches, optional'), '500');
     await pressSave();
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -110,6 +111,7 @@ describe('Weigh-in screen', () => {
     await open();
     expect(screen.getByText('kg')).toBeOnTheScreen();
     await fireEvent.changeText(weightBox('kilograms'), '72,5');
+    await fireEvent.press(screen.getByRole('button', { name: 'Add waist' }));
     await fireEvent.changeText(screen.getByLabelText('Waist in centimeters, optional'), '81');
     await pressSave();
     expect(await screen.findByText('Saved')).toBeOnTheScreen();
@@ -119,6 +121,7 @@ describe('Weigh-in screen', () => {
   it('shows the unit from useUnits: lb by default', async () => {
     await open();
     expect(screen.getByText('lb')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add waist' }));
     expect(screen.getByText('Waist (in, optional)')).toBeOnTheScreen();
   });
 
@@ -211,13 +214,13 @@ describe('Weigh-in screen', () => {
     await fireEvent.changeText(weightBox(), '173');
     await pressSave();
 
-    const button = await screen.findByRole('button', { name: 'Save weigh-in' });
+    const button = await screen.findByRole('button', { name: 'Log weight' });
     await waitFor(() => expect(button).toBeDisabled());
     expect(screen.getByText('Saving…')).toBeOnTheScreen();
 
     await act(async () => finish({ date: todayLocal(), weightKg: 78.47, waistCm: null }));
     expect(await screen.findByText('Saved')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Save weigh-in' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Log weight' })).toBeEnabled();
   });
 
   it('shows an error state when the list cannot load', async () => {

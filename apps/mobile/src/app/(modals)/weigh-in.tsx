@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { BodyMetricsError } from '@/api/bodyMetrics';
 import { Button, ErrorState, LoadingState } from '@/components';
@@ -49,6 +49,7 @@ export default function WeighInModal() {
   const [weightError, setWeightError] = useState<string | null>(null);
   const [waistError, setWaistError] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<string | null>(null);
+  const [waistOpen, setWaistOpen] = useState(false);
 
   const today = todayLocal();
   const entries = metrics.data ?? [];
@@ -65,6 +66,10 @@ export default function WeighInModal() {
   const waistText =
     waistDraft ??
     (todays?.waistCm != null && unitSystem ? waistInputText(todays.waistCm, unitSystem) : '');
+
+  // Waist is optional, so it sits behind "Add waist" unless today already has one or the
+  // person has started typing it.
+  const showWaist = waistOpen || todays?.waistCm != null || (waistDraft ?? '') !== '';
 
   const clearFeedback = () => {
     setConfirmation(null);
@@ -163,17 +168,35 @@ export default function WeighInModal() {
             current={parseDecimal(weightText)}
           />
         ) : null}
-        <MeasurementField
-          label={`Waist (${waistUnit}, optional)`}
-          accessibilityLabel={`Waist in ${SPOKEN_UNIT[waistUnit]}, optional`}
-          unit={waistUnit}
-          value={waistText}
-          onChangeText={onWaistChange}
-          error={waistError}
-        />
+        {showWaist ? (
+          <MeasurementField
+            label={`Waist (${waistUnit}, optional)`}
+            accessibilityLabel={`Waist in ${SPOKEN_UNIT[waistUnit]}, optional`}
+            unit={waistUnit}
+            value={waistText}
+            onChangeText={onWaistChange}
+            error={waistError}
+          />
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Add waist"
+            accessibilityHint="Shows an optional waist measurement box"
+            onPress={() => setWaistOpen(true)}
+            style={({ pressed }) => ({
+              alignSelf: 'center',
+              minHeight: 44,
+              justifyContent: 'center',
+              paddingHorizontal: spacing.lg,
+              opacity: pressed ? 0.6 : 1,
+            })}
+          >
+            <Text style={[typography.label, { color: colors.link }]}>+ Add waist</Text>
+          </Pressable>
+        )}
         <Button
-          title={save.isPending ? 'Saving…' : 'Save'}
-          accessibilityLabel="Save weigh-in"
+          title={save.isPending ? 'Saving…' : 'Log weight'}
+          accessibilityLabel="Log weight"
           variant="soft"
           disabled={save.isPending}
           onPress={onSave}
