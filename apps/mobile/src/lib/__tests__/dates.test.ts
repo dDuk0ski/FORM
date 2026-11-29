@@ -1,3 +1,4 @@
+import * as d from '@/lib/dates';
 import {
   formatDayHeading,
   localDateOf,
@@ -38,5 +39,26 @@ describe('dates', () => {
   it('handles month and year boundaries', () => {
     expect(localDayRangeUtc('2026-12-31').end).toBe(new Date(2027, 0, 1).toISOString());
     expect(localDayRangeUtc('2026-02-28').end).toBe(new Date(2026, 2, 1).toISOString());
+  });
+});
+
+describe('dates: progress helpers', () => {
+  it('adds days across months, years and DST changes', () => {
+    expect(d.addDays('2026-01-01', -1)).toBe('2025-12-31');
+    expect(d.addDays('2026-03-07', 2)).toBe('2026-03-09');
+    expect(d.addDays('2026-10-31', 2)).toBe('2026-11-02');
+    expect(d.addDays('2028-02-28', 1)).toBe('2028-02-29');
+  });
+
+  it('counts whole days between two dates', () => {
+    expect(d.daysBetween('2026-03-01', '2026-03-31')).toBe(30);
+    expect(d.daysBetween('2026-11-29', '2026-11-28')).toBe(-1);
+  });
+
+  it('formats short dates', () => {
+    expect(d.formatShortDate('2026-10-01')).toBe('Oct 1');
+    expect(d.formatWeekdayDate('2026-11-02')).toBe('Mon Nov 2');
+    expect(d.formatMonthYear('2026-01-15')).toBe('Jan 2026');
+    expect(d.parseLocalDate('2026-01-15').getDate()).toBe(15);
   });
 });

@@ -41,3 +41,42 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export function formatDayHeading(now: Date = new Date()): string {
   return `${WEEKDAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`;
 }
+
+/** A "YYYY-MM-DD" local day as a Date at local midnight. */
+export function parseLocalDate(date: IsoDate): Date {
+  const [year, month, day] = date.split('-').map(Number) as [number, number, number];
+  return new Date(year, month - 1, day);
+}
+
+/** The local day `days` after `date` (negative goes back). Safe across DST changes. */
+export function addDays(date: IsoDate, days: number): IsoDate {
+  const [year, month, day] = date.split('-').map(Number) as [number, number, number];
+  return todayLocal(new Date(year, month - 1, day + days));
+}
+
+/** Whole calendar days from `from` to `to` (negative when `to` is earlier). DST-proof. */
+export function daysBetween(from: IsoDate, to: IsoDate): number {
+  const utc = (date: IsoDate) => {
+    const [year, month, day] = date.split('-').map(Number) as [number, number, number];
+    return Date.UTC(year, month - 1, day);
+  };
+  return Math.round((utc(to) - utc(from)) / 86_400_000);
+}
+
+/** e.g. "Oct 1". */
+export function formatShortDate(date: IsoDate): string {
+  const d = parseLocalDate(date);
+  return `${MONTHS[d.getMonth()]} ${d.getDate()}`;
+}
+
+/** e.g. "Mon Nov 3". */
+export function formatWeekdayDate(date: IsoDate): string {
+  const d = parseLocalDate(date);
+  return `${WEEKDAYS[d.getDay()]!.slice(0, 3)} ${MONTHS[d.getMonth()]} ${d.getDate()}`;
+}
+
+/** e.g. "Jan 2026". */
+export function formatMonthYear(date: IsoDate): string {
+  const d = parseLocalDate(date);
+  return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
