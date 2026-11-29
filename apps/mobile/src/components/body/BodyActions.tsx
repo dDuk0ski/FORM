@@ -14,6 +14,11 @@ export function BodyActions() {
       </Text>
       <View style={{ gap: spacing.sm }}>
         <Button title="Log weigh-in" variant="soft" onPress={() => router.push('/weigh-in')} />
+        <Button
+          title="View progress"
+          variant="softOutline"
+          onPress={() => router.push('/progress')}
+        />
       </View>
     </Card>
   );
