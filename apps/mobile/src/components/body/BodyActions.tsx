@@ -4,7 +4,22 @@ import { Text, View } from 'react-native';
 import { Button, Card } from '@/components';
 import { useTheme } from '@/theme';
 
-/** Body tracking actions on Profile. More buttons (e.g. progress photos) go in the row list. */
+/** Opens the Weigh in modal. Used on the Body card and the Profile tab's Weight card. */
+export function LogWeighInButton() {
+  return <Button title="Log weigh-in" variant="soft" onPress={() => router.push('/weigh-in')} />;
+}
+
+/** Opens the Progress modal. Used on the Body card and the Profile tab's Progress card. */
+export function ViewProgressButton() {
+  return (
+    <Button title="View progress" variant="softOutline" onPress={() => router.push('/progress')} />
+  );
+}
+
+/**
+ * Body tracking actions. More buttons (Mason's readiness check-in, progress photos) go in the
+ * row list.
+ */
 export function BodyActions() {
   const { colors, spacing, typography } = useTheme();
   return (
@@ -13,12 +28,8 @@ export function BodyActions() {
         Body
       </Text>
       <View style={{ gap: spacing.sm }}>
-        <Button title="Log weigh-in" variant="soft" onPress={() => router.push('/weigh-in')} />
-        <Button
-          title="View progress"
-          variant="softOutline"
-          onPress={() => router.push('/progress')}
-        />
+        <LogWeighInButton />
+        <ViewProgressButton />
       </View>
     </Card>
   );
