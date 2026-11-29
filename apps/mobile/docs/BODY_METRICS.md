@@ -3,6 +3,54 @@
 The weigh-in screen (`src/app/(modals)/weigh-in.tsx`, opened from Profile's "Body" card)
 logs today's weight and an optional waist, and shows the last 7 weigh-ins.
 
+## Screen (after the "Weigh in" frame)
+
+The screen follows Christian's `Weigh in WIPWIPWIWP` frame (marked WIP, may change). It uses
+the shared `FoodSheetScreen`: a tinted header with the round back button ("Close") and the
+date, then a white rounded sheet. From top to bottom:
+
+- A decorative drag handle (`SheetHandle`, hidden from screen readers; the iOS modal already
+  closes with a swipe down).
+- The "Sample data" notice in mock mode.
+- **Weight box** (`WeightBox`): a large decimal-pad input with "lb" or "kg" next to it, from
+  `useUnits()`. Its start value (`startWeight` in `src/lib/weighIn.ts`):
+  1. today's saved weight, else
+  2. the most recent weigh-in (saving it as is logs that value for today), else
+  3. **150 lb / 70 kg as a placeholder only**: grey hint text in an empty box, with a line
+     saying it is only a starting point. "Log weight" on an empty box still says "Enter your
+     weight.", so the placeholder is never saved until the person types or taps a step.
+- **Step buttons** "-1", "-0.1", "+0.1", "+1" in the person's unit (`WeightSteps`). Steps are
+  done in whole tenths (`stepWeight`), so 173.0 + 0.1 three times is exactly 173.3, and never
+  go below 0. They step from what is in the box; while the box is empty or not a number they
+  step from the start value. Typing and tapping edit the same text, so they stay in sync.
+  Validation messages are unchanged.
+- **Previous weigh-in** (`PreviousWeighInRow`): the newest weigh-in before today, in the
+  food-row style (`TabbedRow`, scale symbol on a `weighInTab` tab). Title "Yesterday" or the
+  date ("Mon, Nov 9"); subtitle the weekday and date for yesterday ("Monday, Nov 9") or "N
+  days ago". Weigh-ins store a date only, so **no time is shown** (the frame's "5:25 pm" has
+  no data behind it). On the right, its weight and a change pill: box value minus the
+  previous weight, e.g. "-1.2". The pill uses the neutral `weightChange` token for both
+  signs (the frame's green for a drop is not used: whether a drop is good depends on the
+  goal). No pill while the box is empty or not a number; no row at all when there is no
+  earlier weigh-in.
+- **"+ Add waist"**: the optional waist box is hidden until tapped. It opens by itself when
+  today already has a waist (so a saved waist is never hidden and then cleared). An unopened
+  waist is saved as null.
+- **"Log weight"**: full-width soft pill button. "Saved" / "Updated today's weigh-in" and
+  the save error are unchanged.
+- **Recent weigh-ins**: the last 7, unchanged, below the button.
+
+Not built from the frame:
+
+- The rotary dial (ticks, needle and the number in the middle). The weight box and step
+  buttons are the only controls.
+- The Today header and "Today's brief" behind the sheet (the Today tab is not part of this
+  screen). The screen stays an iOS modal opened from Profile.
+- The frame's placeholder text, and the time of day under the previous weigh-in.
+
+Theme tokens added for this screen (light and dark): `weighInTab`, `weightChange`,
+`sheetHandle`.
+
 ## Swap point
 
 `src/api/bodyMetrics.ts` is the only place that decides where weigh-ins live, like
@@ -47,7 +95,7 @@ All in `src/lib/units.ts`.
 - Plausible ranges (inclusive), in the units typed: weight 20 to 400 kg (44 to 880 lb),
   waist 20 to 300 cm (8 to 118 in).
 - Unknown is null. An empty waist is saved as `null`, never 0.
-- The weight box is prefilled with today's saved value at one decimal. Saving it unchanged
+- The weight box is prefilled with today's (or else the latest) saved value at one decimal. Saving it unchanged
   in kg can round the stored value to one decimal (78.47 shows as 78.5).
 
 ## Table facts (on main)
@@ -100,6 +148,7 @@ With no session, `getUnits()` returns `'imperial'` without a query.
   `auth.uid()` default on the live project (it relies on the default being applied before
   the conflict check, which is how Postgres handles INSERT ... ON CONFLICT).
 - That `20261115200000_default_user_id_to_auth_uid.sql` is applied to the live project.
-- The look of the screen on a device. The WIP design was used for layout and tone only.
+- The look of the screen on a device, in light or dark mode. Nothing has been checked in
+  the Simulator; the new token values were sampled by eye from the WIP frame.
 - Whether "today" should follow `profiles.timezone` instead of the device's local day (the
   same open question as food logging, see BACKEND_HANDOFF.md).
