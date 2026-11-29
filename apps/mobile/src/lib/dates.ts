@@ -80,3 +80,8 @@ export function formatMonthYear(date: IsoDate): string {
   const d = parseLocalDate(date);
   return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 }
+
+/** The device's timezone as an IANA name like "America/New_York" (for profiles.timezone). UTC if unknown. */
+export function deviceTimezone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'UTC';
+}
