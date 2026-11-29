@@ -108,7 +108,7 @@ describe('Weigh-in screen', () => {
   it('stores a metric weight as typed, with a comma decimal and a waist in cm', async () => {
     await AsyncStorage.setItem(UNITS_STORAGE_KEY, 'metric');
     await open();
-    expect(screen.getByText('Weight (kg)')).toBeOnTheScreen();
+    expect(screen.getByText('kg')).toBeOnTheScreen();
     await fireEvent.changeText(weightBox('kilograms'), '72,5');
     await fireEvent.changeText(screen.getByLabelText('Waist in centimeters, optional'), '81');
     await pressSave();
@@ -118,7 +118,7 @@ describe('Weigh-in screen', () => {
 
   it('shows the unit from useUnits: lb by default', async () => {
     await open();
-    expect(screen.getByText('Weight (lb)')).toBeOnTheScreen();
+    expect(screen.getByText('lb')).toBeOnTheScreen();
     expect(screen.getByText('Waist (in, optional)')).toBeOnTheScreen();
   });
 
@@ -232,7 +232,6 @@ describe('Weigh-in screen', () => {
 
   it('steps the weight by the +/- buttons', async () => {
     await open();
-    expect(screen.getByRole('button', { name: 'Add 1 lb' })).toBeDisabled();
     await fireEvent.changeText(weightBox(), '173');
     await fireEvent.press(screen.getByRole('button', { name: 'Add 1 lb' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Subtract 0.1 lb' }));

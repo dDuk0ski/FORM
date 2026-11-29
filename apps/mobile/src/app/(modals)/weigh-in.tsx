@@ -1,10 +1,16 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { BodyMetricsError } from '@/api/bodyMetrics';
 import { Button, ErrorState, LoadingState } from '@/components';
-import { BodyDataSourceNotice, MeasurementField, WeighInHistory } from '@/components/body';
+import {
+  BodyDataSourceNotice,
+  MeasurementField,
+  WeighInHistory,
+  WeightBox,
+  WeightSteps,
+} from '@/components/body';
 import { FoodSheetScreen } from '@/components/food';
 import { useBodyMetrics, useSaveWeighIn, useUnits } from '@/hooks/useBodyMetrics';
 import { todayLocal } from '@/lib/dates';
@@ -15,14 +21,12 @@ import {
   readWeightInput,
   waistInputText,
   waistUnitLabel,
-  weightInUnits,
-  weightInputText,
   weightUnitLabel,
 } from '@/lib/units';
+import { startWeight, stepWeight } from '@/lib/weighIn';
 import { useTheme } from '@/theme';
 
 const SPOKEN_UNIT = { lb: 'pounds', kg: 'kilograms', in: 'inches', cm: 'centimeters' } as const;
-const STEPS = [-1, -0.1, 0.1, 1] as const;
 
 /** Only our own errors carry a message written for people; anything else gets `fallback`. */
 function safeMessage(error: unknown, fallback: string): string {
@@ -33,12 +37,12 @@ function safeMessage(error: unknown, fallback: string): string {
 // One weigh-in per local day: saving again replaces today's. Values are typed in the
 // person's units and stored in kg / cm (src/lib/units.ts).
 export default function WeighInModal() {
-  const { colors, spacing, radii, typography } = useTheme();
+  const { colors, spacing, typography } = useTheme();
   const units = useUnits();
   const metrics = useBodyMetrics();
   const save = useSaveWeighIn();
 
-  // null = not edited yet, so the box shows today's saved value (if any).
+  // null = not edited yet, so the box shows the start value (see startWeight).
   const [weightDraft, setWeightDraft] = useState<string | null>(null);
   const [waistDraft, setWaistDraft] = useState<string | null>(null);
   const [weightError, setWeightError] = useState<string | null>(null);
@@ -50,8 +54,11 @@ export default function WeighInModal() {
   const todays = entries.find((entry) => entry.date === today) ?? null;
   const unitSystem = units.data;
 
+  // Today's saved weight, else the latest weigh-in, else a placeholder that is only grey
+  // hint text: the box stays empty, so it is never saved until the person types or steps.
+  const start = unitSystem ? startWeight(entries, today, unitSystem) : null;
   const weightText =
-    weightDraft ?? (todays && unitSystem ? weightInputText(todays.weightKg, unitSystem) : '');
+    weightDraft ?? (start && start.source !== 'placeholder' ? start.value.toFixed(1) : '');
   const waistText =
     waistDraft ??
     (todays?.waistCm != null && unitSystem ? waistInputText(todays.waistCm, unitSystem) : '');
@@ -75,16 +82,15 @@ export default function WeighInModal() {
     clearFeedback();
   };
 
-  const stepBase =
-    parseDecimal(weightText) ??
-    (entries[0] && unitSystem ? weightInUnits(entries[0].weightKg, unitSystem) : null);
+  // The buttons step from what is in the box, or from the start value while it is empty or
+  // not a number, so typing and tapping always agree.
+  const stepBase = parseDecimal(weightText) ?? start?.value ?? null;
 
   const onStep = (step: number) => {
     if (stepBase === null) {
       return;
     }
-    const next = Math.max(0, Math.round((stepBase + step) * 10) / 10);
-    onWeightChange(next.toFixed(1));
+    onWeightChange(stepWeight(stepBase, step).toFixed(1));
   };
 
   const onSave = () => {
@@ -128,44 +134,24 @@ export default function WeighInModal() {
     const waistUnit = waistUnitLabel(unitSystem);
     form = (
       <View style={{ gap: spacing.lg }}>
-        <MeasurementField
-          large
-          label={`Weight (${weightUnit})`}
-          accessibilityLabel={`Weight in ${SPOKEN_UNIT[weightUnit]}`}
-          unit={weightUnit}
-          value={weightText}
-          onChangeText={onWeightChange}
-          error={weightError}
-        />
-        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: spacing.sm }}>
-          {STEPS.map((step) => {
-            const label = `${step > 0 ? '+' : ''}${step}`;
-            const disabled = stepBase === null;
-            return (
-              <Pressable
-                key={step}
-                accessibilityRole="button"
-                accessibilityLabel={`${step > 0 ? 'Add' : 'Subtract'} ${Math.abs(step)} ${weightUnit}`}
-                accessibilityState={{ disabled }}
-                disabled={disabled}
-                onPress={() => onStep(step)}
-                style={({ pressed }) => ({
-                  minWidth: 56,
-                  minHeight: 44,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  paddingHorizontal: spacing.md,
-                  borderRadius: radii.pill,
-                  borderWidth: 1,
-                  borderColor: colors.chipBorder,
-                  backgroundColor: colors.surface,
-                  opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
-                })}
-              >
-                <Text style={[typography.label, { color: colors.text }]}>{label}</Text>
-              </Pressable>
-            );
-          })}
+        <View style={{ gap: spacing.lg }}>
+          <WeightBox
+            accessibilityLabel={`Weight in ${SPOKEN_UNIT[weightUnit]}`}
+            unit={weightUnit}
+            value={weightText}
+            onChangeText={onWeightChange}
+            placeholder={start ? start.value.toFixed(1) : ''}
+            error={weightError}
+          />
+          {start?.source === 'placeholder' && weightText === '' ? (
+            <Text
+              testID="weight-placeholder-hint"
+              style={[typography.caption, { color: colors.textMuted, textAlign: 'center' }]}
+            >
+              {`No weigh-ins yet. ${start.value.toFixed(1)} ${weightUnit} is only a starting point: type your weight or use the buttons.`}
+            </Text>
+          ) : null}
+          <WeightSteps unit={weightUnit} onStep={onStep} />
         </View>
         <MeasurementField
           label={`Waist (${waistUnit}, optional)`}
