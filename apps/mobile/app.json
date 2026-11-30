@@ -10,7 +10,17 @@
     "ios": {
       "supportsTablet": true
     },
-    "plugins": ["expo-router", "expo-font"],
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-status-bar",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "FORM uses the camera to scan food barcodes."
+        }
+      ]
+    ],
     "experiments": {
       "typedRoutes": true
     }

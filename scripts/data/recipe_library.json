@@ -1,0 +1,8184 @@
+[
+ {
+  "slug": "apple-corn-chili",
+  "name": "Apple Corn Chili",
+  "servings": 4,
+  "minutes": 39,
+  "source_name": "Produce For Better Health Foundation",
+  "source_url": "https://www.myplate.gov/recipes/apple-corn-chili",
+  "staples": [
+   "2 tablespoons olive oil",
+   "2 cloves garlic",
+   "1/2 tablespoon ground cumin",
+   "1/8 teaspoon cayenne pepper",
+   "2 teaspoons chicken bouillon",
+   "2 cups water",
+   "1/4 cup fresh, chopped cilantro"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "171077",
+    "usda_name": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+    "grams": 226.8,
+    "lines": [
+     "8 ounces boneless, skinless chicken breast"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 110.0,
+    "lines": [
+     "1 medium onion"
+    ]
+   },
+   {
+    "fdc_id": "168398",
+    "usda_name": "Corn, sweet, yellow, frozen, kernels cut off cob, unprepared (Includes foods for USDA's Food Distribution Program)",
+    "grams": 238.0,
+    "lines": [
+     "1 3/4 cups canned yellow corn"
+    ]
+   },
+   {
+    "fdc_id": "171688",
+    "usda_name": "Apple, with skin",
+    "grams": 364.0,
+    "lines": [
+     "2 red apples, such as Braeburn, Empire, or Fuji"
+    ]
+   },
+   {
+    "fdc_id": "173735",
+    "usda_name": "Black beans, cooked",
+    "grams": 255.1,
+    "lines": [
+     "1 can can (15 oz) black beans"
+    ]
+   },
+   {
+    "fdc_id": "168577",
+    "usda_name": "Peppers, chili, green, canned",
+    "grams": 127.6,
+    "lines": [
+     "4 1/2 ounces can diced green chiles"
+    ]
+   },
+   {
+    "fdc_id": "171256",
+    "usda_name": "Cream, sour, reduced fat, cultured",
+    "grams": 60.5,
+    "lines": [
+     "1/4 cup sour cream"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "171562",
+    "usda_name": "Soup, chicken broth or bouillon, dry",
+    "grams": 4.0,
+    "lines": [
+     "2 teaspoons chicken bouillon"
+    ]
+   },
+   {
+    "fdc_id": "169997",
+    "usda_name": "Coriander (cilantro) leaves, raw",
+    "grams": 4.0,
+    "lines": [
+     "1/4 cup fresh, chopped cilantro"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat 1 tbsp oil in a pot and brown the chicken pieces, then set them aside.",
+    "minutes": 6
+   },
+   {
+    "text": "Add the rest of the oil, the onion, green chiles and the garlic. Cook until soft.",
+    "minutes": 4
+   },
+   {
+    "text": "Stir in the corn and apple, cumin and a pinch of cayenne. Cook until the corn starts to brown.",
+    "minutes": 4
+   },
+   {
+    "text": "Add the black beans, the chicken, the broth and 2 cups of water. Simmer.",
+    "minutes": 15
+   },
+   {
+    "text": "Serve in bowls with a spoon of sour cream on top.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 293,
+   "myplate_kcal": 384,
+   "protein_per_serving": 21.6,
+   "myplate_protein": 21.34
+  }
+ },
+ {
+  "slug": "baked-lentils-casserole",
+  "name": "Baked Lentils Casserole",
+  "servings": 5,
+  "minutes": 75,
+  "source_name": "Let’s Make Meatless Meals University of Wisconsin Cooperative Extension Service",
+  "source_url": "https://www.myplate.gov/recipes/baked-lentils-casserole",
+  "staples": [
+   "3/4 cup water",
+   "1/2 teaspoon salt",
+   "ground black pepper",
+   "garlic powder"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "172420",
+    "usda_name": "Lentils, raw",
+    "grams": 192.0,
+    "lines": [
+     "1 cup lentils, rinsed"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 57.5,
+    "lines": [
+     "1/2 cup medium onion, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 411.1,
+    "lines": [
+     "1 can (14.5 ounces) tomatoes, low-sodium"
+    ]
+   },
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 122.0,
+    "lines": [
+     "2 medium carrots, thinly sliced"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 56.5,
+    "lines": [
+     "1/2 cup cheddar cheese, shredded"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Heat the oven to 350 °F.",
+    "minutes": null
+   },
+   {
+    "text": "Mix the lentils, onion and tomatoes with the water and seasonings in a covered baking dish.",
+    "minutes": null
+   },
+   {
+    "text": "Bake covered.",
+    "minutes": 30
+   },
+   {
+    "text": "Stir in the carrot, cover again and bake until tender.",
+    "minutes": 30
+   },
+   {
+    "text": "Top with the cheddar and bake uncovered until it melts.",
+    "minutes": 5
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 210,
+   "myplate_kcal": 204,
+   "protein_per_serving": 13.1,
+   "myplate_protein": 13.69
+  }
+ },
+ {
+  "slug": "bean-and-rice-burritos",
+  "name": "Bean and Rice Burritos",
+  "servings": 8,
+  "minutes": 25,
+  "source_name": "Pennsylvania Nutrition Education Network",
+  "source_url": "https://www.myplate.gov/recipes/bean-and-rice-burritos",
+  "staples": [
+   "1/2 cup salsa"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "168878",
+    "usda_name": "White rice, cooked",
+    "grams": 316.0,
+    "lines": [
+     "2 cups cooked rice"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 70.0,
+    "lines": [
+     "1 small onion, chopped"
+    ]
+   },
+   {
+    "fdc_id": "174285",
+    "usda_name": "Beans, kidney, red, mature seeds, canned, drained solids",
+    "grams": 354.0,
+    "lines": [
+     "2 cups cooked kidney beans"
+    ]
+   },
+   {
+    "fdc_id": "175037",
+    "usda_name": "Flour tortilla",
+    "grams": 360.0,
+    "lines": [
+     "8 medium flour tortillas"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 56.5,
+    "lines": [
+     "1/2 cup cheese, shredded"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "174524",
+    "usda_name": "Sauce, salsa, ready-to-serve",
+    "grams": 129.5,
+    "lines": [
+     "1/2 cup salsa"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 300 °F.",
+    "minutes": null
+   },
+   {
+    "text": "Mix the rice, kidney beans and onion in a bowl.",
+    "minutes": null
+   },
+   {
+    "text": "Spoon the filling onto the tortillas, fold in the sides and roll up.",
+    "minutes": null
+   },
+   {
+    "text": "Bake the burritos seam side down.",
+    "minutes": 15
+   },
+   {
+    "text": "Top with salsa and the cheddar and serve warm.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 281,
+   "myplate_kcal": 279,
+   "protein_per_serving": 10.2,
+   "myplate_protein": 10.0
+  }
+ },
+ {
+  "slug": "bean-enchiladas",
+  "name": "Bean Enchiladas",
+  "servings": 8,
+  "minutes": 31,
+  "source_name": "In the Kitchen with Chef Stephanie Green Arizona Nutrition Network",
+  "source_url": "https://www.myplate.gov/recipes/bean-enchiladas",
+  "staples": [
+   "1 tablespoon chili powder",
+   "salsa"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "173797",
+    "usda_name": "Beans, pinto, mature seeds, canned, drained solids, rinsed in tap water",
+    "grams": 676.0,
+    "lines": [
+     "4 cups canned pinto beans, low-sodium"
+    ]
+   },
+   {
+    "fdc_id": "170844",
+    "usda_name": "Cheese, monterey",
+    "grams": 56.5,
+    "lines": [
+     "1/2 cup Monterey Jack cheese, reduced-fat"
+    ]
+   },
+   {
+    "fdc_id": "175037",
+    "usda_name": "Flour tortilla",
+    "grams": 256.0,
+    "lines": [
+     "8 (6 inch) flour tortillas"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "174524",
+    "usda_name": "Sauce, salsa, ready-to-serve",
+    "grams": 259.0,
+    "lines": [
+     "salsa"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 350 °F. Mash the pinto beans with the chili powder.",
+    "minutes": null
+   },
+   {
+    "text": "Warm the tortillas in the microwave until soft.",
+    "minutes": 1
+   },
+   {
+    "text": "Spread the beans down each tortilla, add the cheddar and roll up.",
+    "minutes": null
+   },
+   {
+    "text": "Bake the enchiladas covered, seam side down.",
+    "minutes": 20
+   },
+   {
+    "text": "Serve warm with salsa.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 233,
+   "myplate_kcal": 224,
+   "protein_per_serving": 10.8,
+   "myplate_protein": 10.35
+  }
+ },
+ {
+  "slug": "beef-and-cabbage-dinner-tonight",
+  "name": "Beef and Cabbage",
+  "servings": 4,
+  "minutes": 32,
+  "source_name": "\"Beef and Cabbage for Dinner Tonight\" University of Maryland Cooperative Extension Food Supplement Nutrition Education Program",
+  "source_url": "https://www.myplate.gov/recipes/beef-and-cabbage-dinner-tonight",
+  "staples": [
+   "2 sprays of non-stick cooking spray",
+   "1 teaspoon garlic powder",
+   "1/4 teaspoon black pepper",
+   "salt",
+   "red pepper flakes"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169975",
+    "usda_name": "Cabbage, raw",
+    "grams": 900.0,
+    "lines": [
+     "1 green cabbage head"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 110.0,
+    "lines": [
+     "1 onion, medium"
+    ]
+   },
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 453.6,
+    "lines": [
+     "1 pound ground beef"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "170932",
+    "usda_name": "Spices, pepper, red or cayenne",
+    "grams": 5.3,
+    "lines": [
+     "red pepper flakes"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Brown the ground beef in a large skillet, drain the fat and set it aside.",
+    "minutes": 8
+   },
+   {
+    "text": "Cook the onion in the same skillet until soft.",
+    "minutes": 4
+   },
+   {
+    "text": "Add the cabbage and cook until it starts to brown.",
+    "minutes": 8
+   },
+   {
+    "text": "Stir the ground beef back in, season with garlic powder and pepper, and heat through.",
+    "minutes": 2
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 271,
+   "myplate_kcal": 235,
+   "protein_per_serving": 26.0,
+   "myplate_protein": 23.16
+  }
+ },
+ {
+  "slug": "beef-and-vegetable-soup",
+  "name": "Beef and Vegetable Soup",
+  "servings": 8,
+  "minutes": 59,
+  "source_name": "A Harvest of Recipes with USDA Foods USDA Food Distribution Program on Indian Reservations Adapted from a recipe submitted by Alicson Scott, Chickasaw Nation, Get Fresh! Nutrition Education Program",
+  "source_url": "https://www.myplate.gov/recipes/beef-and-vegetable-soup",
+  "staples": [
+   "1 teaspoon garlic powder",
+   "1 teaspoon onion powder"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 453.6,
+    "lines": [
+     "1 pound ground beef"
+    ]
+   },
+   {
+    "fdc_id": "168398",
+    "usda_name": "Corn, sweet, yellow, frozen, kernels cut off cob, unprepared (Includes foods for USDA's Food Distribution Program)",
+    "grams": 375.0,
+    "lines": [
+     "1 1/2 cans reduced sodium whole kernel corn"
+    ]
+   },
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 250.0,
+    "lines": [
+     "1 can reduced sodium carrots"
+    ]
+   },
+   {
+    "fdc_id": "170026",
+    "usda_name": "Potatoes, flesh and skin, raw",
+    "grams": 300.0,
+    "lines": [
+     "1 can potatoes"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 411.0,
+    "lines": [
+     "1 can no salt added diced tomatoes"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 70.0,
+    "lines": [
+     "1 small onion, diced"
+    ]
+   },
+   {
+    "fdc_id": "169736",
+    "usda_name": "Pasta, dry, enriched",
+    "grams": 45.0,
+    "lines": [
+     "1/2 cup macaroni, dry"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Brown the ground beef in a large pot and drain the fat.",
+    "minutes": 9
+   },
+   {
+    "text": "Add the corn, carrot, potato, tomatoes, onion and 4 cups of water. Simmer, stirring now and then.",
+    "minutes": 25
+   },
+   {
+    "text": "Add the pasta, garlic powder and onion powder. Simmer until the pasta is tender.",
+    "minutes": 15
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 216,
+   "myplate_kcal": 202,
+   "protein_per_serving": 15.1,
+   "myplate_protein": 13.83
+  }
+ },
+ {
+  "slug": "beef-noodles",
+  "name": "Beef & Noodles",
+  "servings": 4,
+  "minutes": 33,
+  "source_name": "Eating Smart, Being Active Colorado State University and University of California at Davis",
+  "source_url": "https://www.myplate.gov/recipes/beef-noodles",
+  "staples": [
+   "1 1/2 cups water",
+   "1/2 Eating Smart Seasoning Mix",
+   "salt"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 340.2,
+    "lines": [
+     "3/4 pound 85% lean ground beef"
+    ]
+   },
+   {
+    "fdc_id": "169732",
+    "usda_name": "Noodles, egg, enriched, cooked",
+    "grams": 197.6,
+    "lines": [
+     "2 cups egg noodles, uncooked"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Brown the ground beef in a large skillet and drain the fat.",
+    "minutes": 8
+   },
+   {
+    "text": "Add the water, the noodles and the seasoning. Stir.",
+    "minutes": null
+   },
+   {
+    "text": "Bring to a boil, then cover and simmer until the noodles are tender.",
+    "minutes": 15
+   },
+   {
+    "text": "Taste and add a little salt if needed.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 218,
+   "myplate_kcal": 235,
+   "protein_per_serving": 19.2,
+   "myplate_protein": 19.07
+  }
+ },
+ {
+  "slug": "beef-potatoes",
+  "name": "Beef & Potatoes",
+  "servings": 4,
+  "minutes": 46,
+  "source_name": "Eating Smart Being Active Recipes Colorado State University and University of California at Davis",
+  "source_url": "https://www.myplate.gov/recipes/beef-potatoes",
+  "staples": [
+   "1 1/3 cups water",
+   "3/4 Eating Smart Seasoning Mix",
+   "salt"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 453.6,
+    "lines": [
+     "1 pound 90% lean ground beef"
+    ]
+   },
+   {
+    "fdc_id": "170026",
+    "usda_name": "Potatoes, flesh and skin, raw",
+    "grams": 1491.0,
+    "lines": [
+     "7 medium potatoes, peeled and thinly sliced"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Peel and slice the potato.",
+    "minutes": null
+   },
+   {
+    "text": "Brown the ground beef in a large skillet and drain the fat.",
+    "minutes": 8
+   },
+   {
+    "text": "Add the potato, the water and the seasoning. Cover and simmer until the potatoes are tender.",
+    "minutes": 25
+   },
+   {
+    "text": "Uncover and cook off the extra liquid, then season to taste.",
+    "minutes": 3
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 487,
+   "myplate_kcal": 493,
+   "protein_per_serving": 30.3,
+   "myplate_protein": 31.46
+  }
+ },
+ {
+  "slug": "beef-vegetable-six-layer-dinner",
+  "name": "Beef & Vegetable Six-Layer Dinner",
+  "servings": 6,
+  "minutes": 70,
+  "source_name": "Adapted from Sensational Six-Layer Dinner, One Dish Meals University of Wisconsin Cooperative Extension Service A Family Living Program",
+  "source_url": "https://www.myplate.gov/recipes/beef-vegetable-six-layer-dinner",
+  "staples": [
+   "1/4 teaspoon black pepper",
+   "1 can low-sodium tomato soup"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "170026",
+    "usda_name": "Potatoes, flesh and skin, raw",
+    "grams": 426.0,
+    "lines": [
+     "2 medium potatoes, sliced"
+    ]
+   },
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 244.0,
+    "lines": [
+     "2 cups carrots, sliced"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 57.5,
+    "lines": [
+     "1/2 cup onion, sliced"
+    ]
+   },
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 453.6,
+    "lines": [
+     "1 pound 90% lean ground beef, browned and drained"
+    ]
+   },
+   {
+    "fdc_id": "169961",
+    "usda_name": "Beans, snap, green, raw",
+    "grams": 150.0,
+    "lines": [
+     "1 1/2 cups green beans"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Heat the oven to 350 °F and oil a baking dish.",
+    "minutes": null
+   },
+   {
+    "text": "Layer the potato, carrot, onion, ground beef, green beans and tomatoes in that order and cover.",
+    "minutes": null
+   },
+   {
+    "text": "Bake until everything is tender.",
+    "minutes": 45
+   },
+   {
+    "text": "Uncover and bake a little longer to brown the top.",
+    "minutes": 15
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 216,
+   "myplate_kcal": 222,
+   "protein_per_serving": 17.5,
+   "myplate_protein": 16.34
+  }
+ },
+ {
+  "slug": "beef-vegetable-soup",
+  "name": "Beef & Vegetable Soup",
+  "servings": 6,
+  "minutes": 39,
+  "source_name": "Cans Get You Cooking",
+  "source_url": "https://www.myplate.gov/recipes/beef-vegetable-soup",
+  "staples": [
+   "1 tablespoon vegetable oil",
+   "2 cloves garlic, minced",
+   "1 can low sodium beef broth",
+   "1 teaspoon dried basil"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 453.6,
+    "lines": [
+     "1 pound lean ground beef"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 110.0,
+    "lines": [
+     "1 medium onion, diced"
+    ]
+   },
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 250.0,
+    "lines": [
+     "1 can reduced sodium sliced carrots, drained"
+    ]
+   },
+   {
+    "fdc_id": "169961",
+    "usda_name": "Beans, snap, green, raw",
+    "grams": 240.0,
+    "lines": [
+     "1 can reduced sodium cut green beans"
+    ]
+   },
+   {
+    "fdc_id": "170052",
+    "usda_name": "Tomatoes, red, ripe, canned, stewed",
+    "grams": 411.0,
+    "lines": [
+     "1 can no salt added stewed tomatoes"
+    ]
+   },
+   {
+    "fdc_id": "169732",
+    "usda_name": "Noodles, egg, enriched, cooked",
+    "grams": 160.0,
+    "lines": [
+     "1 cup cooked egg noodles"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "172923",
+    "usda_name": "Soup, beef broth, cubed, prepared with water",
+    "grams": 29.9,
+    "lines": [
+     "1 can low sodium beef broth"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Brown the ground beef in a large pot with a little oil, then lift it out.",
+    "minutes": 8
+   },
+   {
+    "text": "Cook the onion and garlic in the same pot until tender.",
+    "minutes": 4
+   },
+   {
+    "text": "Add the broth, carrot, green beans and canned tomatoes, basil and the beef. Bring to a boil.",
+    "minutes": 5
+   },
+   {
+    "text": "Cover and simmer.",
+    "minutes": 12
+   },
+   {
+    "text": "Stir in the noodles and serve.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 225,
+   "myplate_kcal": 211,
+   "protein_per_serving": 18.3,
+   "myplate_protein": 17.56
+  }
+ },
+ {
+  "slug": "beefy-macaroni-and-cheese",
+  "name": "Beefy Macaroni and Cheese",
+  "servings": 4,
+  "minutes": 33,
+  "source_name": "Eating Smart, Being Active Colorado State University and University of California at Davis",
+  "source_url": "https://www.myplate.gov/recipes/beefy-macaroni-and-cheese",
+  "staples": [
+   "1 1/2 cups water",
+   "1/2 Eating Smart Seasoning Mix",
+   "salt"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 340.2,
+    "lines": [
+     "3/4 pound ground beef, 90% lean"
+    ]
+   },
+   {
+    "fdc_id": "169736",
+    "usda_name": "Pasta, dry, enriched",
+    "grams": 90.0,
+    "lines": [
+     "1 cup macaroni, uncooked"
+    ]
+   },
+   {
+    "fdc_id": "170051",
+    "usda_name": "Tomatoes, red, ripe, canned, packed in tomato juice",
+    "grams": 411.1,
+    "lines": [
+     "1 can (14.5 ounces) diced tomatoes, undrained, low-sodium"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 56.5,
+    "lines": [
+     "1/2 cup shredded cheese, low-fat"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Brown the ground beef in a large skillet and drain the fat.",
+    "minutes": 8
+   },
+   {
+    "text": "Add the water, pasta, canned tomatoes and seasoning. Stir.",
+    "minutes": null
+   },
+   {
+    "text": "Bring to a boil, then cover and simmer until the pasta is tender.",
+    "minutes": 15
+   },
+   {
+    "text": "Take off the heat and stir in the cheddar.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 307,
+   "myplate_kcal": 317,
+   "protein_per_serving": 24.0,
+   "myplate_protein": 25.99
+  }
+ },
+ {
+  "slug": "black-bean-burgers",
+  "name": "Black Bean Burgers",
+  "servings": 4,
+  "minutes": 20,
+  "source_name": "USDA Center for Nutrition Policy and Promotion",
+  "source_url": "https://www.myplate.gov/recipes/black-bean-burgers",
+  "staples": [
+   "2 tablespoons chopped fresh cilantro",
+   "1 clove garlic",
+   "1/4 teaspoon dried oregano or basil",
+   "1 teaspoon vegetable oil",
+   "1/4 teaspoon salt",
+   "1/2 teaspoon black pepper"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "173735",
+    "usda_name": "Black beans, cooked",
+    "grams": 263.6,
+    "lines": [
+     "1 can (15.5 oz) low-sodium black beans"
+    ]
+   },
+   {
+    "fdc_id": "171287",
+    "usda_name": "Egg, whole, raw",
+    "grams": 50.0,
+    "lines": [
+     "1 large egg"
+    ]
+   },
+   {
+    "fdc_id": "169704",
+    "usda_name": "Brown rice, cooked",
+    "grams": 101.0,
+    "lines": [
+     "1/2 cup cooked brown rice"
+    ]
+   },
+   {
+    "fdc_id": "170005",
+    "usda_name": "Onions, spring or scallions (includes tops and bulb), raw",
+    "grams": 30.0,
+    "lines": [
+     "2 scallions"
+    ]
+   },
+   {
+    "fdc_id": "172796",
+    "usda_name": "Rolls, hamburger or hotdog, plain",
+    "grams": 208.0,
+    "lines": [
+     "4 whole-wheat buns"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "169997",
+    "usda_name": "Coriander (cilantro) leaves, raw",
+    "grams": 2.0,
+    "lines": [
+     "2 tablespoons chopped fresh cilantro"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mash the black beans with a fork and mix in the eggs.",
+    "minutes": null
+   },
+   {
+    "text": "Mix in the brown rice and green onions, garlic, oregano, salt and pepper.",
+    "minutes": null
+   },
+   {
+    "text": "Shape into 4 patties about 1 inch thick.",
+    "minutes": null
+   },
+   {
+    "text": "Cook the patties in a hot oiled skillet until browned on both sides.",
+    "minutes": 10
+   },
+   {
+    "text": "Serve on the bun.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 284,
+   "myplate_kcal": 277,
+   "protein_per_serving": 13.3,
+   "myplate_protein": 12.56
+  }
+ },
+ {
+  "slug": "black-bean-quesadillas",
+  "name": "Black Bean Quesadillas",
+  "servings": 8,
+  "minutes": 15,
+  "source_name": "The Best of La Cocina GOYA: Healthy, Tasty, Affordable Latin Cooking/ Lo Mejor de la Cocina GOYA: Cocina Latina Saludable, Rica y Económica GOYA Foods",
+  "source_url": "https://www.myplate.gov/recipes/black-bean-quesadillas",
+  "staples": [
+   "3/4 cup chunky salsa",
+   "2 tablespoons fresh cilantro",
+   "1/2 teaspoon extra virgin olive oil"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "173735",
+    "usda_name": "Black beans, cooked",
+    "grams": 263.6,
+    "lines": [
+     "1 can (15.5 oz) low-sodium black beans"
+    ]
+   },
+   {
+    "fdc_id": "170844",
+    "usda_name": "Cheese, monterey",
+    "grams": 226.0,
+    "lines": [
+     "2 cups shredded reduced-fat Colby & Monterey Jack cheese"
+    ]
+   },
+   {
+    "fdc_id": "175037",
+    "usda_name": "Flour tortilla",
+    "grams": 180.0,
+    "lines": [
+     "4 flour tortillas (8 inch)"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "174524",
+    "usda_name": "Sauce, salsa, ready-to-serve",
+    "grams": 194.2,
+    "lines": [
+     "3/4 cup chunky salsa"
+    ]
+   },
+   {
+    "fdc_id": "169997",
+    "usda_name": "Coriander (cilantro) leaves, raw",
+    "grams": 2.0,
+    "lines": [
+     "2 tablespoons fresh cilantro"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Drain the salsa and mix it with the black beans, cheddar and cilantro.",
+    "minutes": null
+   },
+   {
+    "text": "Spread the filling over half of each tortillas and fold.",
+    "minutes": null
+   },
+   {
+    "text": "Cook in a lightly oiled skillet, flipping once, until crisp and the cheese melts.",
+    "minutes": 5
+   },
+   {
+    "text": "Cut into wedges.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 225,
+   "myplate_kcal": 214,
+   "protein_per_serving": 12.1,
+   "myplate_protein": 13.31
+  }
+ },
+ {
+  "slug": "blueberry-baked-oats",
+  "name": "Blueberry Baked Oats",
+  "servings": 4,
+  "minutes": 38,
+  "source_name": "Created by U.S. Highbush Blueberry Council, a member of the MyPlate National Strategic Partnership Program",
+  "source_url": "https://www.myplate.gov/recipes/blueberry-baked-oats",
+  "staples": [
+   "1 teaspoon baking powder",
+   "1/4 teaspoon salt",
+   "1 teaspoon vanilla extract",
+   "1 tablespoon lemon zest"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "171287",
+    "usda_name": "Egg, whole, raw",
+    "grams": 100.0,
+    "lines": [
+     "2 eggs"
+    ]
+   },
+   {
+    "fdc_id": "173904",
+    "usda_name": "Oats, rolled, dry",
+    "grams": 163.6,
+    "lines": [
+     "2 cups dry quick-cooking rolled oats"
+    ]
+   },
+   {
+    "fdc_id": "171267",
+    "usda_name": "Milk, 2%",
+    "grams": 244.0,
+    "lines": [
+     "1 cup 1% milk"
+    ]
+   },
+   {
+    "fdc_id": "173944",
+    "usda_name": "Banana",
+    "grams": 272.0,
+    "lines": [
+     "2 large bananas"
+    ]
+   },
+   {
+    "fdc_id": "171711",
+    "usda_name": "Blueberries",
+    "grams": 222.0,
+    "lines": [
+     "1 cup fresh or frozen blueberries",
+     "1/2 cup fresh blueberries, divided"
+    ]
+   },
+   {
+    "fdc_id": "169640",
+    "usda_name": "Honey",
+    "grams": 42.0,
+    "lines": [
+     "2 tablespoons honey"
+    ]
+   },
+   {
+    "fdc_id": "170894",
+    "usda_name": "Greek yogurt, nonfat, plain",
+    "grams": 240.0,
+    "lines": [
+     "1 cup fat-free plain Greek yogurt"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "167747",
+    "usda_name": "Lemon juice, raw",
+    "grams": 15.2,
+    "lines": [
+     "1 tablespoon lemon zest"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 350 °F and grease 4 ramekins.",
+    "minutes": null
+   },
+   {
+    "text": "Blend the eggs, oats, milk, baking powder and salt until smooth, then blend in the banana and honey.",
+    "minutes": null
+   },
+   {
+    "text": "Fill the ramekins and top with the blueberries.",
+    "minutes": null
+   },
+   {
+    "text": "Bake until golden and puffed, then let cool a few minutes.",
+    "minutes": 28
+   },
+   {
+    "text": "Serve with a spoon of yogurt.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 382,
+   "myplate_kcal": 378,
+   "protein_per_serving": 17.8,
+   "myplate_protein": 17.69
+  }
+ },
+ {
+  "slug": "brilliant-chili-topped-walnuts",
+  "name": "Brilliant Chili Topped with Walnuts",
+  "servings": 8,
+  "minutes": 44,
+  "source_name": "Created by the California Walnut Commission, a member of the MyPlate National Strategic Partnership Program",
+  "source_url": "https://www.myplate.gov/recipes/brilliant-chili-topped-walnuts",
+  "staples": [
+   "2 tablespoons extra virgin olive oil",
+   "1/4 teaspoon salt",
+   "2 teaspoons cumin",
+   "2 tablespoons chili powder",
+   "parsley, flat leaf, chopped"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 110.0,
+    "lines": [
+     "1 onion, medium-large, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 61.0,
+    "lines": [
+     "1 carrot, large, sliced"
+    ]
+   },
+   {
+    "fdc_id": "171505",
+    "usda_name": "Turkey, Ground, raw",
+    "grams": 453.6,
+    "lines": [
+     "1 pound turkey breast, 85% lean, ground"
+    ]
+   },
+   {
+    "fdc_id": "170108",
+    "usda_name": "Peppers, sweet, red, raw",
+    "grams": 119.0,
+    "lines": [
+     "1 bell pepper, small, red or yellow, minced"
+    ]
+   },
+   {
+    "fdc_id": "174285",
+    "usda_name": "Beans, kidney, red, mature seeds, canned, drained solids",
+    "grams": 544.3,
+    "lines": [
+     "2 cans (16-ounce) red kidney beans, low sodium rinsed, drained"
+    ]
+   },
+   {
+    "fdc_id": "170501",
+    "usda_name": "Tomatoes, crushed, canned",
+    "grams": 822.1,
+    "lines": [
+     "2 cans (14.5-ounce) tomatoes, no salt added, chopped or crushed"
+    ]
+   },
+   {
+    "fdc_id": "170187",
+    "usda_name": "Walnuts",
+    "grams": 180.0,
+    "lines": [
+     "1 1/2 cups walnuts, lightly toasted, chopped"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "170416",
+    "usda_name": "Parsley, fresh",
+    "grams": 1.0,
+    "lines": [
+     "parsley, flat leaf, chopped"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cook the onion in olive oil until translucent.",
+    "minutes": 5
+   },
+   {
+    "text": "Add the carrot and bell pepper, salt and spices and cook until fragrant.",
+    "minutes": 3
+   },
+   {
+    "text": "Add the ground turkey and cook until no longer pink.",
+    "minutes": 6
+   },
+   {
+    "text": "Stir in the kidney beans and canned tomatoes, bring to a boil and simmer partly covered.",
+    "minutes": 20
+   },
+   {
+    "text": "Serve topped with the walnuts.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 361,
+   "myplate_kcal": 406,
+   "protein_per_serving": 22.1,
+   "myplate_protein": 20.58
+  }
+ },
+ {
+  "slug": "broccoli-omelet",
+  "name": "Broccoli Omelet",
+  "servings": 4,
+  "minutes": 19,
+  "source_name": "Produce for Better Health Foundation",
+  "source_url": "https://www.myplate.gov/recipes/broccoli-omelet",
+  "staples": [
+   "cooking spray",
+   "1/8 teaspoon salt",
+   "1/8 teaspoon pepper"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "170379",
+    "usda_name": "Broccoli, raw",
+    "grams": 264.0,
+    "lines": [
+     "3 cups broccoli florets"
+    ]
+   },
+   {
+    "fdc_id": "170108",
+    "usda_name": "Peppers, sweet, red, raw",
+    "grams": 164.0,
+    "lines": [
+     "1 large red bell pepper"
+    ]
+   },
+   {
+    "fdc_id": "169251",
+    "usda_name": "Mushrooms, white, raw",
+    "grams": 288.0,
+    "lines": [
+     "16 button mushrooms"
+    ]
+   },
+   {
+    "fdc_id": "171287",
+    "usda_name": "Egg, whole, raw",
+    "grams": 200.0,
+    "lines": [
+     "4 eggs"
+    ]
+   },
+   {
+    "fdc_id": "172183",
+    "usda_name": "Egg white, raw",
+    "grams": 264.0,
+    "lines": [
+     "8 egg whites"
+    ]
+   },
+   {
+    "fdc_id": "171267",
+    "usda_name": "Milk, 2%",
+    "grams": 61.0,
+    "lines": [
+     "1/4 cup milk"
+    ]
+   },
+   {
+    "fdc_id": "171248",
+    "usda_name": "Cheese, ricotta, part skim milk",
+    "grams": 123.0,
+    "lines": [
+     "1/2 cup ricotta cheese"
+    ]
+   },
+   {
+    "fdc_id": "171247",
+    "usda_name": "Cheese, parmesan, grated",
+    "grams": 10.0,
+    "lines": [
+     "2 tablespoons grated Parmesan cheese"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Whisk the eggs and milk.",
+    "minutes": null
+   },
+   {
+    "text": "Cook the broccoli, bell pepper and mushroom in a sprayed skillet, then set aside.",
+    "minutes": 4
+   },
+   {
+    "text": "Pour in the eggs and cook until almost set.",
+    "minutes": 3
+   },
+   {
+    "text": "Spoon the vegetables and ricotta and parmesan over half, fold and cook until set.",
+    "minutes": 2
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 215,
+   "myplate_kcal": 220,
+   "protein_per_serving": 22.7,
+   "myplate_protein": 22.02
+  }
+ },
+ {
+  "slug": "broccoli-rice-casserole",
+  "name": "Broccoli Rice Casserole",
+  "servings": 12,
+  "minutes": 62,
+  "source_name": "Quick and Healthy Meals: Tips and Tools for Planning Meals for Your Family Ohio State University Cooperative Extension Cuyahoga County",
+  "source_url": "https://www.myplate.gov/recipes/broccoli-rice-casserole",
+  "staples": [
+   "3 1/2 cups water, divided",
+   "3 tablespoons margarine",
+   "1 can (10.75 ounce) condensed cream of mushroom soup, reduced sodium"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "168877",
+    "usda_name": "Rice, white, long-grain, regular, raw, enriched",
+    "grams": 277.5,
+    "lines": [
+     "1 1/2 cups rice, uncooked"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 110.0,
+    "lines": [
+     "1 medium onion, chopped"
+    ]
+   },
+   {
+    "fdc_id": "171267",
+    "usda_name": "Milk, 2%",
+    "grams": 366.0,
+    "lines": [
+     "1 1/2 cups 1% milk"
+    ]
+   },
+   {
+    "fdc_id": "170471",
+    "usda_name": "Vegetables, mixed, frozen, unprepared",
+    "grams": 1012.5,
+    "lines": [
+     "7 1/2 cups frozen broccoli or cauliflower or mixed vegetables, chopped"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 226.8,
+    "lines": [
+     "8 ounces low-fat cheddar cheese, grated"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "172346",
+    "usda_name": "Margarine, regular, 80% fat, composite, stick, with salt",
+    "grams": 42.0,
+    "lines": [
+     "3 tablespoons margarine"
+    ]
+   },
+   {
+    "fdc_id": "171155",
+    "usda_name": "Soup, cream of mushroom, canned, condensed",
+    "grams": 304.8,
+    "lines": [
+     "1 can (10.75 ounce) condensed cream of mushroom soup, reduced sodium"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 350 °F and grease a baking pan.",
+    "minutes": null
+   },
+   {
+    "text": "Simmer the rice in salted water until tender.",
+    "minutes": 20
+   },
+   {
+    "text": "Cook the onion in butter until tender.",
+    "minutes": 4
+   },
+   {
+    "text": "Mix the soup, milk, onion and rice and spread in the pan.",
+    "minutes": null
+   },
+   {
+    "text": "Top with the mixed vegetables and cheddar and bake until bubbly.",
+    "minutes": 28
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 285,
+   "myplate_kcal": 234,
+   "protein_per_serving": 10.2,
+   "myplate_protein": 12.15
+  }
+ },
+ {
+  "slug": "brown-rice-sizzling-chicken-and-vegetables",
+  "name": "Brown Rice with Sizzling Chicken and Vegetables",
+  "servings": 4,
+  "minutes": 24,
+  "source_name": "Meeting Your MyPlate Goals on a Budget MyPlate National Strategic Partners Toolkit",
+  "source_url": "https://www.myplate.gov/recipes/brown-rice-sizzling-chicken-and-vegetables",
+  "staples": [
+   "3 tablespoons reduced-sodium soy sauce",
+   "1/4 cup water",
+   "1 tablespoon cornstarch",
+   "1 1/2 tablespoons canola or corn oil",
+   "2 cloves garlic"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169704",
+    "usda_name": "Brown rice, cooked",
+    "grams": 606.0,
+    "lines": [
+     "3 cups hot cooked brown rice"
+    ]
+   },
+   {
+    "fdc_id": "169640",
+    "usda_name": "Honey",
+    "grams": 21.0,
+    "lines": [
+     "1 tablespoon honey"
+    ]
+   },
+   {
+    "fdc_id": "171077",
+    "usda_name": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+    "grams": 453.6,
+    "lines": [
+     "16 ounces boneless chicken breast"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 70.0,
+    "lines": [
+     "1 small white onion, cut into small wedges"
+    ]
+   },
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 183.0,
+    "lines": [
+     "3 medium carrots, peeled and thinly sliced"
+    ]
+   },
+   {
+    "fdc_id": "170379",
+    "usda_name": "Broccoli, raw",
+    "grams": 132.0,
+    "lines": [
+     "1 1/2 cups small broccoli florets"
+    ]
+   },
+   {
+    "fdc_id": "170108",
+    "usda_name": "Peppers, sweet, red, raw",
+    "grams": 119.0,
+    "lines": [
+     "1 medium red bell pepper"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "169698",
+    "usda_name": "Cornstarch",
+    "grams": 8.0,
+    "lines": [
+     "1 tablespoon cornstarch"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix the soy sauce, water, honey and cornstarch.",
+    "minutes": null
+   },
+   {
+    "text": "Cook the garlic in hot oil, then add the chicken and cook through.",
+    "minutes": 6
+   },
+   {
+    "text": "Add the onion, carrot, broccoli, bell pepper, corn and cook until just tender.",
+    "minutes": 6
+   },
+   {
+    "text": "Pour in the sauce and stir until it thickens.",
+    "minutes": 2
+   },
+   {
+    "text": "Serve over the brown rice.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 391,
+   "myplate_kcal": 436,
+   "protein_per_serving": 31.5,
+   "myplate_protein": 30.33
+  }
+ },
+ {
+  "slug": "chicken-and-broccoli-bake",
+  "name": "Chicken and Broccoli Bake",
+  "servings": 8,
+  "minutes": 44,
+  "source_name": "Supermarket Smarts: The 5 A Day Way Produce for Better Health and Connecticut Departments of Public Health and Social Services",
+  "source_url": "https://www.myplate.gov/recipes/chicken-and-broccoli-bake",
+  "staples": [
+   "2 tablespoons margarine",
+   "1/4 cup flour",
+   "2 cups chicken broth, low-sodium"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "168877",
+    "usda_name": "Rice, white, long-grain, regular, raw, enriched",
+    "grams": 185.0,
+    "lines": [
+     "1 cup rice, uncooked"
+    ]
+   },
+   {
+    "fdc_id": "171247",
+    "usda_name": "Cheese, parmesan, grated",
+    "grams": 25.0,
+    "lines": [
+     "1/4 cup Parmesan cheese, optional"
+    ]
+   },
+   {
+    "fdc_id": "170379",
+    "usda_name": "Broccoli, raw",
+    "grams": 283.5,
+    "lines": [
+     "1 package (10 ounces) frozen broccoli, thawed"
+    ]
+   },
+   {
+    "fdc_id": "171477",
+    "usda_name": "Chicken breast, roasted",
+    "grams": 420.0,
+    "lines": [
+     "3 cups boneless chicken, cooked"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "172346",
+    "usda_name": "Margarine, regular, 80% fat, composite, stick, with salt",
+    "grams": 28.0,
+    "lines": [
+     "2 tablespoons margarine"
+    ]
+   },
+   {
+    "fdc_id": "168894",
+    "usda_name": "Wheat flour, white, all-purpose, enriched, bleached",
+    "grams": 31.2,
+    "lines": [
+     "1/4 cup flour"
+    ]
+   },
+   {
+    "fdc_id": "174536",
+    "usda_name": "Soup, chicken broth, ready-to-serve",
+    "grams": 498.0,
+    "lines": [
+     "2 cups chicken broth, low-sodium"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 350 °F.",
+    "minutes": null
+   },
+   {
+    "text": "Melt the margarine, stir in the flour, then slowly whisk in the broth until thick.",
+    "minutes": 4
+   },
+   {
+    "text": "Stir in the parmesan, rice, broccoli and chicken.",
+    "minutes": null
+   },
+   {
+    "text": "Spread in a baking dish and bake until hot through.",
+    "minutes": 30
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 239,
+   "myplate_kcal": 227,
+   "protein_per_serving": 20.6,
+   "myplate_protein": 20.03
+  }
+ },
+ {
+  "slug": "chicken-and-dumpling-soup",
+  "name": "Chicken and Dumpling Soup",
+  "servings": 8,
+  "minutes": 56,
+  "source_name": "MyPlate National Strategic Partners The Grain Chain",
+  "source_url": "https://www.myplate.gov/recipes/chicken-and-dumpling-soup",
+  "staples": [
+   "2 tablespoons vegetable oil",
+   "8 cups chicken broth, fat free, low sodium",
+   "1/2 teaspoon black peppercorns",
+   "1 teaspoon dried thyme",
+   "2 bay leaves",
+   "1 cup whole wheat flour",
+   "1 cup all-purpose flour"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 244.0,
+    "lines": [
+     "2 cups carrots, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 115.0,
+    "lines": [
+     "1 cup onion, chopped"
+    ]
+   },
+   {
+    "fdc_id": "169988",
+    "usda_name": "Celery, raw",
+    "grams": 101.0,
+    "lines": [
+     "1 cup celery, chopped, including some leaves"
+    ]
+   },
+   {
+    "fdc_id": "171477",
+    "usda_name": "Chicken breast, roasted",
+    "grams": 280.0,
+    "lines": [
+     "2 cups cooked chicken breast, shredded"
+    ]
+   },
+   {
+    "fdc_id": "168462",
+    "usda_name": "Spinach, raw",
+    "grams": 60.0,
+    "lines": [
+     "2 cups fresh spinach leaves, coarsely chopped"
+    ]
+   },
+   {
+    "fdc_id": "171269",
+    "usda_name": "Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)",
+    "grams": 183.8,
+    "lines": [
+     "3/4 cup skim milk"
+    ]
+   },
+   {
+    "fdc_id": "171287",
+    "usda_name": "Egg, whole, raw",
+    "grams": 50.0,
+    "lines": [
+     "1 egg, large"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "174536",
+    "usda_name": "Soup, chicken broth, ready-to-serve",
+    "grams": 1992.0,
+    "lines": [
+     "8 cups chicken broth, fat free, low sodium"
+    ]
+   },
+   {
+    "fdc_id": "168894",
+    "usda_name": "Wheat flour, white, all-purpose, enriched, bleached",
+    "grams": 250.0,
+    "lines": [
+     "1 cup whole wheat flour",
+     "1 cup all-purpose flour"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cook the carrot, onion and celery in oil.",
+    "minutes": 5
+   },
+   {
+    "text": "Add the broth, chicken, thyme and bay leaves and simmer partly covered.",
+    "minutes": 20
+   },
+   {
+    "text": "Mix the flour, eggs and milk into a soft dough and drop small spoonfuls into the soup.",
+    "minutes": null
+   },
+   {
+    "text": "Cover and cook until the dumplings float.",
+    "minutes": 20
+   },
+   {
+    "text": "Stir in the spinach, remove the bay leaves and serve.",
+    "minutes": 1
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 225,
+   "myplate_kcal": 274,
+   "protein_per_serving": 18.0,
+   "myplate_protein": 21.03
+  }
+ },
+ {
+  "slug": "chicken-and-spanish-rice",
+  "name": "Chicken and Spanish Rice",
+  "servings": 5,
+  "minutes": 21,
+  "source_name": "A Healthier You: Based on the Dietary Guidelines for Americans US Department of Health and Human Services Office of Disease Prevention and Health Promotion",
+  "source_url": "https://www.myplate.gov/recipes/chicken-and-spanish-rice",
+  "staples": [
+   "2 teaspoons vegetable oil",
+   "1/3 tablespoon parsley, chopped",
+   "1/2 teaspoon black pepper",
+   "1 1/4 teaspoons garlic, minced"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 115.0,
+    "lines": [
+     "1 cup onion, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170427",
+    "usda_name": "Peppers, sweet, green, raw",
+    "grams": 23.0,
+    "lines": [
+     "1/4 cup green pepper, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170054",
+    "usda_name": "Tomato products, canned, sauce",
+    "grams": 226.8,
+    "lines": [
+     "1 can (8 ounces) tomato sauce, low sodium"
+    ]
+   },
+   {
+    "fdc_id": "169704",
+    "usda_name": "Brown rice, cooked",
+    "grams": 1010.0,
+    "lines": [
+     "5 cups cooked brown rice"
+    ]
+   },
+   {
+    "fdc_id": "171477",
+    "usda_name": "Chicken breast, roasted",
+    "grams": 490.0,
+    "lines": [
+     "3 1/2 cups cooked chicken breast, diced, skin and bone removed"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "170416",
+    "usda_name": "Parsley, fresh",
+    "grams": 1.3,
+    "lines": [
+     "1/3 tablespoon parsley, chopped"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cook the onion and bell pepper in oil.",
+    "minutes": 5
+   },
+   {
+    "text": "Add the tomato sauce and spices and heat through.",
+    "minutes": 2
+   },
+   {
+    "text": "Stir in the brown rice and chicken and heat through.",
+    "minutes": 4
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 431,
+   "myplate_kcal": 437,
+   "protein_per_serving": 36.8,
+   "myplate_protein": 35.2
+  }
+ },
+ {
+  "slug": "chicken-casserole",
+  "name": "Chicken Casserole",
+  "servings": 8,
+  "minutes": 50,
+  "source_name": "A Harvest of Recipes with USDA Foods USDA Food Distribution Program on Indian Reservations",
+  "source_url": "https://www.myplate.gov/recipes/chicken-casserole",
+  "staples": [],
+  "ingredients": [
+   {
+    "fdc_id": "169736",
+    "usda_name": "Pasta, dry, enriched",
+    "grams": 453.6,
+    "lines": [
+     "1 pound rotini or macaroni pasta"
+    ]
+   },
+   {
+    "fdc_id": "171077",
+    "usda_name": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+    "grams": 255.0,
+    "lines": [
+     "1 can chicken"
+    ]
+   },
+   {
+    "fdc_id": "170054",
+    "usda_name": "Tomato products, canned, sauce",
+    "grams": 227.0,
+    "lines": [
+     "1 can low-sodium tomato sauce"
+    ]
+   },
+   {
+    "fdc_id": "170016",
+    "usda_name": "Peas, green, frozen, unprepared (Includes foods for USDA's Food Distribution Program)",
+    "grams": 125.0,
+    "lines": [
+     "1/2 can low-sodium green peas, drained"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 84.0,
+    "lines": [
+     "3 slices pasteurized processed American cheese"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Heat the oven to 350 °F.",
+    "minutes": null
+   },
+   {
+    "text": "Boil the pasta until tender and drain.",
+    "minutes": 10
+   },
+   {
+    "text": "Mix the chicken, tomato sauce, peas and pasta in a baking dish.",
+    "minutes": null
+   },
+   {
+    "text": "Top with the cheddar and bake.",
+    "minutes": 30
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 310,
+   "myplate_kcal": 389,
+   "protein_per_serving": 18.1,
+   "myplate_protein": 23.08
+  }
+ },
+ {
+  "slug": "chicken-club-salad",
+  "name": "Chicken Club Salad",
+  "servings": 4,
+  "minutes": 20,
+  "source_name": "Eat Better. Buy Better: Iowa State University Extension 2009 Calendar Iowa State University Extension and Montana State University",
+  "source_url": "https://www.myplate.gov/recipes/chicken-club-salad",
+  "staples": [
+   "1/2 Lite Italian Dressing"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169738",
+    "usda_name": "Pasta, whole-wheat, dry (Includes foods for USDA's Food Distribution Program)",
+    "grams": 90.0,
+    "lines": [
+     "1 cup whole wheat pasta, uncooked"
+    ]
+   },
+   {
+    "fdc_id": "169247",
+    "usda_name": "Romaine lettuce",
+    "grams": 282.0,
+    "lines": [
+     "6 cups Romaine lettuce, washed and torn"
+    ]
+   },
+   {
+    "fdc_id": "170427",
+    "usda_name": "Peppers, sweet, green, raw",
+    "grams": 184.0,
+    "lines": [
+     "2 cups green peppers, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 360.0,
+    "lines": [
+     "2 cups tomatoes, chopped"
+    ]
+   },
+   {
+    "fdc_id": "171477",
+    "usda_name": "Chicken breast, roasted",
+    "grams": 210.0,
+    "lines": [
+     "1 1/2 cups cubed cooked skinless chicken"
+    ]
+   },
+   {
+    "fdc_id": "171287",
+    "usda_name": "Egg, whole, raw",
+    "grams": 50.0,
+    "lines": [
+     "1 egg, hard cooked"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 28.2,
+    "lines": [
+     "1/4 cup shredded cheese"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "171019",
+    "usda_name": "Salad dressing, italian dressing, commercial, regular",
+    "grams": 117.5,
+    "lines": [
+     "1/2 Lite Italian Dressing"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Boil the pasta, drain and cool.",
+    "minutes": 10
+   },
+   {
+    "text": "Divide the lettuce among plates.",
+    "minutes": null
+   },
+   {
+    "text": "Toss the bell pepper, tomatoes, chicken and pasta with the dressing and pile on the lettuce.",
+    "minutes": null
+   },
+   {
+    "text": "Top with sliced eggs and the cheddar.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 320,
+   "myplate_kcal": 303,
+   "protein_per_serving": 24.8,
+   "myplate_protein": 23.19
+  }
+ },
+ {
+  "slug": "chicken-noodle-soup",
+  "name": "Chicken Noodle Soup",
+  "servings": 6,
+  "minutes": 58,
+  "source_name": "Simply Good Eating Recipe Cards, Vol. 1, 2000 University of Minnesota Cooperative Extension Service",
+  "source_url": "https://www.myplate.gov/recipes/chicken-noodle-soup",
+  "staples": [
+   "1/2 teaspoon salt",
+   "1/4 teaspoon black pepper",
+   "thyme or sage"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "171077",
+    "usda_name": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+    "grams": 907.2,
+    "lines": [
+     "2 pounds chicken pieces, skin removed"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 110.0,
+    "lines": [
+     "1 onion, chopped"
+    ]
+   },
+   {
+    "fdc_id": "169988",
+    "usda_name": "Celery, raw",
+    "grams": 101.0,
+    "lines": [
+     "1 cup celery, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 216.0,
+    "lines": [
+     "3 large carrots, thinly sliced"
+    ]
+   },
+   {
+    "fdc_id": "169732",
+    "usda_name": "Noodles, egg, enriched, cooked",
+    "grams": 395.2,
+    "lines": [
+     "4 cups egg noodles, dry"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "170935",
+    "usda_name": "Spices, sage, ground",
+    "grams": 2.0,
+    "lines": [
+     "thyme or sage"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Simmer the chicken in water until cooked, then shred it.",
+    "minutes": 25
+   },
+   {
+    "text": "Add the onion, celery and carrot, salt, pepper and thyme to the pot.",
+    "minutes": null
+   },
+   {
+    "text": "Simmer until the vegetables are tender.",
+    "minutes": 15
+   },
+   {
+    "text": "Add the noodles and chicken and cook until the noodles are done.",
+    "minutes": 8
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 298,
+   "myplate_kcal": 329,
+   "protein_per_serving": 37.7,
+   "myplate_protein": 36.07
+  }
+ },
+ {
+  "slug": "chicken-pasta-salad",
+  "name": "Chicken Pasta Salad",
+  "servings": 7,
+  "minutes": 80,
+  "source_name": "Color Me Healthy North Carolina Department of Public Health and North Carolina Cooperative Extension",
+  "source_url": "https://www.myplate.gov/recipes/chicken-pasta-salad",
+  "staples": [
+   "1/2 cup fat-free Italian dressing"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169737",
+    "usda_name": "Pasta, cooked",
+    "grams": 232.0,
+    "lines": [
+     "2 cups cooked small pasta"
+    ]
+   },
+   {
+    "fdc_id": "171077",
+    "usda_name": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+    "grams": 279.3,
+    "lines": [
+     "1 1/2 cups canned chicken, drained"
+    ]
+   },
+   {
+    "fdc_id": "170108",
+    "usda_name": "Peppers, sweet, red, raw",
+    "grams": 92.0,
+    "lines": [
+     "1 cup diced bell pepper"
+    ]
+   },
+   {
+    "fdc_id": "170005",
+    "usda_name": "Onions, spring or scallions (includes tops and bulb), raw",
+    "grams": 50.0,
+    "lines": [
+     "1/2 cup sliced green onion"
+    ]
+   },
+   {
+    "fdc_id": "168464",
+    "usda_name": "Squash, summer, crookneck and straightneck, raw",
+    "grams": 127.0,
+    "lines": [
+     "1 cup shredded yellow squash"
+    ]
+   },
+   {
+    "fdc_id": "168398",
+    "usda_name": "Corn, sweet, yellow, frozen, kernels cut off cob, unprepared (Includes foods for USDA's Food Distribution Program)",
+    "grams": 68.0,
+    "lines": [
+     "1/2 cup canned corn kernels, low-sodium, drained"
+    ]
+   },
+   {
+    "fdc_id": "170016",
+    "usda_name": "Peas, green, frozen, unprepared (Includes foods for USDA's Food Distribution Program)",
+    "grams": 67.0,
+    "lines": [
+     "1/2 cup frozen peas, thawed"
+    ]
+   },
+   {
+    "fdc_id": "173735",
+    "usda_name": "Black beans, cooked",
+    "grams": 255.1,
+    "lines": [
+     "1 can (15 ounces) black beans, low-sodium, rinsed and drained"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "171019",
+    "usda_name": "Salad dressing, italian dressing, commercial, regular",
+    "grams": 117.5,
+    "lines": [
+     "1/2 cup fat-free Italian dressing"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Boil the pasta, drain and rinse.",
+    "minutes": 10
+   },
+   {
+    "text": "Combine the pasta, chicken, bell pepper, green onions, yellow squash, corn, peas and black beans in a large bowl.",
+    "minutes": null
+   },
+   {
+    "text": "Toss with the dressing.",
+    "minutes": null
+   },
+   {
+    "text": "Chill before serving.",
+    "minutes": 60
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 214,
+   "myplate_kcal": 234,
+   "protein_per_serving": 15.4,
+   "myplate_protein": 18.57
+  }
+ },
+ {
+  "slug": "chicken-rice-salad",
+  "name": "Chicken Rice Salad",
+  "servings": 4,
+  "minutes": 10,
+  "source_name": "Cooking Demo II Food and Health Communications, Inc.",
+  "source_url": "https://www.myplate.gov/recipes/chicken-rice-salad",
+  "staples": [
+   "1 tablespoon olive oil",
+   "1 lemon, juiced",
+   "2 tablespoons vinegar, flavored",
+   "hot pepper sauce",
+   "Italian herb mix and black pepper to taste"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169247",
+    "usda_name": "Romaine lettuce",
+    "grams": 188.0,
+    "lines": [
+     "4 cups lettuce"
+    ]
+   },
+   {
+    "fdc_id": "169704",
+    "usda_name": "Brown rice, cooked",
+    "grams": 404.0,
+    "lines": [
+     "2 cups brown rice, cooked"
+    ]
+   },
+   {
+    "fdc_id": "171077",
+    "usda_name": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+    "grams": 372.4,
+    "lines": [
+     "2 cups skinless chicken breast, roasted"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 123.0,
+    "lines": [
+     "1 tomato, cored and diced"
+    ]
+   },
+   {
+    "fdc_id": "170427",
+    "usda_name": "Peppers, sweet, green, raw",
+    "grams": 119.0,
+    "lines": [
+     "1 green pepper, cored and diced"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "167747",
+    "usda_name": "Lemon juice, raw",
+    "grams": 5.9,
+    "lines": [
+     "1 lemon, juiced"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Toss the lettuce, brown rice, chicken, tomatoes and bell pepper in a large bowl.",
+    "minutes": null
+   },
+   {
+    "text": "Dress with olive oil, lemon juice, vinegar, herbs and pepper.",
+    "minutes": null
+   },
+   {
+    "text": "Serve right away.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 256,
+   "myplate_kcal": 280,
+   "protein_per_serving": 24.8,
+   "myplate_protein": 24.11
+  }
+ },
+ {
+  "slug": "chicken-spaghetti",
+  "name": "Chicken Spaghetti",
+  "servings": 4,
+  "minutes": 55,
+  "source_name": "Power to End Stroke: 46 Healthy Soul Food Recipes Cookbook American Heart Association",
+  "source_url": "https://www.myplate.gov/recipes/chicken-spaghetti",
+  "staples": [
+   "4 sprays of vegetable oil spray",
+   "1 teaspoon olive oil",
+   "1 can (10.75 ounces) cream of chicken soup, low-sodium",
+   "1/4 teaspoon black pepper"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169736",
+    "usda_name": "Pasta, dry, enriched",
+    "grams": 113.4,
+    "lines": [
+     "4 ounces spaghetti, whole wheat uncooked"
+    ]
+   },
+   {
+    "fdc_id": "170108",
+    "usda_name": "Peppers, sweet, red, raw",
+    "grams": 119.0,
+    "lines": [
+     "1 medium red bell pepper, thinly sliced"
+    ]
+   },
+   {
+    "fdc_id": "170427",
+    "usda_name": "Peppers, sweet, green, raw",
+    "grams": 119.0,
+    "lines": [
+     "1 medium green bell pepper, thinly sliced"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 110.0,
+    "lines": [
+     "1 onion, chopped"
+    ]
+   },
+   {
+    "fdc_id": "171477",
+    "usda_name": "Chicken breast, roasted",
+    "grams": 280.0,
+    "lines": [
+     "2 cups cooked chicken breast, skinless and diced"
+    ]
+   },
+   {
+    "fdc_id": "170051",
+    "usda_name": "Tomatoes, red, ripe, canned, packed in tomato juice",
+    "grams": 411.1,
+    "lines": [
+     "1 can (14.5 ounces) tomatoes, low-sodium, diced undrained"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 56.5,
+    "lines": [
+     "1/2 cup cheddar cheese, reduced-fat shredded"
+    ]
+   },
+   {
+    "fdc_id": "171247",
+    "usda_name": "Cheese, parmesan, grated",
+    "grams": 25.0,
+    "lines": [
+     "1/4 cup Parmesan cheese, shredded or grated"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "171146",
+    "usda_name": "Soup, cream of chicken, canned, condensed",
+    "grams": 304.8,
+    "lines": [
+     "1 can (10.75 ounces) cream of chicken soup, low-sodium"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 350 °F and spray a baking dish.",
+    "minutes": null
+   },
+   {
+    "text": "Boil the pasta and drain.",
+    "minutes": 10
+   },
+   {
+    "text": "Cook the bell pepper and onion in oil until soft.",
+    "minutes": 5
+   },
+   {
+    "text": "Mix in the soup, chicken, canned tomatoes, cheddar, pepper and pasta, and spread in the dish.",
+    "minutes": null
+   },
+   {
+    "text": "Bake covered, then uncovered until golden, topped with the parmesan.",
+    "minutes": 30
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 414,
+   "myplate_kcal": 398,
+   "protein_per_serving": 33.9,
+   "myplate_protein": 33.81
+  }
+ },
+ {
+  "slug": "chicken-waldorf-salad",
+  "name": "Chicken Waldorf Salad",
+  "servings": 4,
+  "minutes": 10,
+  "source_name": "EatingWell Magazine",
+  "source_url": "https://www.myplate.gov/recipes/chicken-waldorf-salad",
+  "staples": [
+   "1/3 cup low-fat mayonnaise",
+   "2 teaspoons lemon juice",
+   "1/4 teaspoon salt"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "170886",
+    "usda_name": "Yogurt, plain, low fat",
+    "grams": 81.7,
+    "lines": [
+     "1/3 cup low-fat plain yogurt"
+    ]
+   },
+   {
+    "fdc_id": "171477",
+    "usda_name": "Chicken breast, roasted",
+    "grams": 420.0,
+    "lines": [
+     "3 cups cooked chicken breast, chopped"
+    ]
+   },
+   {
+    "fdc_id": "171688",
+    "usda_name": "Apple, with skin",
+    "grams": 182.0,
+    "lines": [
+     "1 medium red apple, diced"
+    ]
+   },
+   {
+    "fdc_id": "174683",
+    "usda_name": "Grapes, red or green (European type, such as Thompson seedless), raw",
+    "grams": 151.0,
+    "lines": [
+     "1 cup red or green grapes, halved"
+    ]
+   },
+   {
+    "fdc_id": "169988",
+    "usda_name": "Celery, raw",
+    "grams": 101.0,
+    "lines": [
+     "1 cup celery, sliced"
+    ]
+   },
+   {
+    "fdc_id": "170187",
+    "usda_name": "Walnuts",
+    "grams": 60.0,
+    "lines": [
+     "1/2 cup chopped walnuts, divided"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "171009",
+    "usda_name": "Salad dressing, mayonnaise, regular",
+    "grams": 73.3,
+    "lines": [
+     "1/3 cup low-fat mayonnaise"
+    ]
+   },
+   {
+    "fdc_id": "167747",
+    "usda_name": "Lemon juice, raw",
+    "grams": 10.2,
+    "lines": [
+     "2 teaspoons lemon juice"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk the mayonnaise, yogurt, lemon juice and salt.",
+    "minutes": null
+   },
+   {
+    "text": "Stir in the chicken, apple, grapes, celery and half the walnuts.",
+    "minutes": null
+   },
+   {
+    "text": "Serve topped with the rest of the walnuts.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 463,
+   "myplate_kcal": 385,
+   "protein_per_serving": 36.7,
+   "myplate_protein": 34.81
+  }
+ },
+ {
+  "slug": "chickpeas-and-spinach-saute",
+  "name": "Chickpeas and Spinach Sauté",
+  "servings": 4,
+  "minutes": 29,
+  "source_name": "USDA Center for Nutrition Policy and Promotion",
+  "source_url": "https://www.myplate.gov/recipes/chickpeas-and-spinach-saute",
+  "staples": [
+   "1 tablespoon vegetable oil",
+   "1 clove garlic",
+   "1/4 cup water",
+   "1 teaspoon fresh lemon juice",
+   "1/4 teaspoon crushed red pepper flakes"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 110.0,
+    "lines": [
+     "1 yellow onion"
+    ]
+   },
+   {
+    "fdc_id": "169988",
+    "usda_name": "Celery, raw",
+    "grams": 40.0,
+    "lines": [
+     "1 celery stalk"
+    ]
+   },
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 61.0,
+    "lines": [
+     "1 carrot"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 411.1,
+    "lines": [
+     "1 can (14.5 oz) diced tomatoes, no salt added"
+    ]
+   },
+   {
+    "fdc_id": "173757",
+    "usda_name": "Chickpeas, cooked",
+    "grams": 272.2,
+    "lines": [
+     "1 can (16 oz) low-sodium chickpeas"
+    ]
+   },
+   {
+    "fdc_id": "168462",
+    "usda_name": "Spinach, raw",
+    "grams": 283.5,
+    "lines": [
+     "1 package (10 oz) frozen spinach"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "167747",
+    "usda_name": "Lemon juice, raw",
+    "grams": 5.1,
+    "lines": [
+     "1 teaspoon fresh lemon juice"
+    ]
+   },
+   {
+    "fdc_id": "170932",
+    "usda_name": "Spices, pepper, red or cayenne",
+    "grams": 0.5,
+    "lines": [
+     "1/4 teaspoon crushed red pepper flakes"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cook the onion, celery, carrot and garlic in oil until soft.",
+    "minutes": 12
+   },
+   {
+    "text": "Turn up the heat and add the tomatoes, chickpeas and a splash of water.",
+    "minutes": 5
+   },
+   {
+    "text": "Stir in the spinach until it wilts.",
+    "minutes": 2
+   },
+   {
+    "text": "Finish with lemon juice and red pepper flakes.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 166,
+   "myplate_kcal": 193,
+   "protein_per_serving": 9.5,
+   "myplate_protein": 9.72
+  }
+ },
+ {
+  "slug": "chili-tomato-macaroni",
+  "name": "Chili Tomato Macaroni",
+  "servings": 4,
+  "minutes": 37,
+  "source_name": "Eating Smart, Being Active Colorado State University and University of California at Davis",
+  "source_url": "https://www.myplate.gov/recipes/chili-tomato-macaroni",
+  "staples": [
+   "1 1/2 cups water",
+   "2 teaspoons chili powder, mild",
+   "1/2 Eating Smart Seasoning Mix",
+   "salt"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 340.2,
+    "lines": [
+     "3/4 pound ground beef, 90% lean"
+    ]
+   },
+   {
+    "fdc_id": "169736",
+    "usda_name": "Pasta, dry, enriched",
+    "grams": 90.0,
+    "lines": [
+     "1 cup macaroni, uncooked"
+    ]
+   },
+   {
+    "fdc_id": "170051",
+    "usda_name": "Tomatoes, red, ripe, canned, packed in tomato juice",
+    "grams": 411.1,
+    "lines": [
+     "1 can (14.5 ounces) diced tomatoes, low-sodium, undrained"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 56.7,
+    "lines": [
+     "2 ounces cheddar cheese, reduced-fat, shredded"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Brown the ground beef and drain the fat.",
+    "minutes": 8
+   },
+   {
+    "text": "Add the water, pasta, canned tomatoes, chili powder and seasoning.",
+    "minutes": null
+   },
+   {
+    "text": "Bring to a boil, then cover and simmer until the pasta is tender.",
+    "minutes": 18
+   },
+   {
+    "text": "Top with the cheddar and cover for a minute until it melts.",
+    "minutes": 1
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 307,
+   "myplate_kcal": 321,
+   "protein_per_serving": 24.0,
+   "myplate_protein": 26.19
+  }
+ },
+ {
+  "slug": "citrus-salmon-fillets",
+  "name": "Citrus Salmon Fillets",
+  "servings": 4,
+  "minutes": 33,
+  "source_name": "Recipe adapted from First Nations Development Institute",
+  "source_url": "https://www.myplate.gov/recipes/citrus-salmon-fillets",
+  "staples": [
+   "2 tablespoons vegetable oil",
+   "1/4 cup parsley, chopped",
+   "Salt and pepper to taste"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "175167",
+    "usda_name": "Fish, salmon, Atlantic, farmed, raw",
+    "grams": 453.6,
+    "lines": [
+     "1 pound salmon (3-4 fillets), pat dry"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 110.0,
+    "lines": [
+     "1 red onion, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 122.0,
+    "lines": [
+     "1 cup baby carrots (or sweet potato)"
+    ]
+   },
+   {
+    "fdc_id": "169098",
+    "usda_name": "Orange juice, raw (Includes foods for USDA's Food Distribution Program)",
+    "grams": 248.0,
+    "lines": [
+     "1 cup orange juice (divided)"
+    ]
+   },
+   {
+    "fdc_id": "169640",
+    "usda_name": "Honey",
+    "grams": 21.0,
+    "lines": [
+     "1 tablespoon honey"
+    ]
+   },
+   {
+    "fdc_id": "169097",
+    "usda_name": "Orange",
+    "grams": 131.0,
+    "lines": [
+     "1 orange or lemon, cut into wedges (optional)"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "170416",
+    "usda_name": "Parsley, fresh",
+    "grams": 15.0,
+    "lines": [
+     "1/4 cup parsley, chopped"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 400 °F.",
+    "minutes": null
+   },
+   {
+    "text": "Cook the onion and carrot in oil with half the orange juice.",
+    "minutes": 6
+   },
+   {
+    "text": "Mix the rest of the juice with the honey.",
+    "minutes": null
+   },
+   {
+    "text": "Add the salmon to the pan, pour the glaze over and bake until it flakes.",
+    "minutes": 17
+   },
+   {
+    "text": "Serve with the orange slices.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 320,
+   "myplate_kcal": 334,
+   "protein_per_serving": 24.6,
+   "myplate_protein": 22.58
+  }
+ },
+ {
+  "slug": "citrus-tuna-melt",
+  "name": "Citrus Tuna Melt",
+  "servings": 6,
+  "minutes": 16,
+  "source_name": "A Harvest of Recipes with USDA Foods USDA Food Distribution Program on Indian Reservations",
+  "source_url": "https://www.myplate.gov/recipes/citrus-tuna-melt",
+  "staples": [
+   "2 tablespoons lime (or lemon) juice",
+   "1/4 teaspoon black pepper",
+   "1/4 cup fresh parsley or cilantro, chopped"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "173709",
+    "usda_name": "Tuna, canned in water",
+    "grams": 255.0,
+    "lines": [
+     "1 can (about 12 ounces) tuna, drained"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 57.5,
+    "lines": [
+     "1/2 cup onion, diced"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 135.0,
+    "lines": [
+     "1/4 cup tomatoes, diced",
+     "6 slices tomatoes"
+    ]
+   },
+   {
+    "fdc_id": "171688",
+    "usda_name": "Apple, with skin",
+    "grams": 54.5,
+    "lines": [
+     "1/2 cup apple, diced"
+    ]
+   },
+   {
+    "fdc_id": "169988",
+    "usda_name": "Celery, raw",
+    "grams": 25.2,
+    "lines": [
+     "1/4 cup celery, diced"
+    ]
+   },
+   {
+    "fdc_id": "172688",
+    "usda_name": "Whole-wheat bread",
+    "grams": 192.0,
+    "lines": [
+     "6 slices whole grain bread"
+    ]
+   },
+   {
+    "fdc_id": "168576",
+    "usda_name": "Peppers, jalapeno, raw",
+    "grams": 5.6,
+    "lines": [
+     "1 tablespoon cayenne or jalapeño chilies, diced"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 84.0,
+    "lines": [
+     "3 slices pasteurized process American cheese, cut into halves"
+    ]
+   },
+   {
+    "fdc_id": "169247",
+    "usda_name": "Romaine lettuce",
+    "grams": 60.0,
+    "lines": [
+     "6 leaves lettuce"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "168156",
+    "usda_name": "Lime juice, raw",
+    "grams": 30.2,
+    "lines": [
+     "2 tablespoons lime (or lemon) juice"
+    ]
+   },
+   {
+    "fdc_id": "169997",
+    "usda_name": "Coriander (cilantro) leaves, raw",
+    "grams": 4.0,
+    "lines": [
+     "1/4 cup fresh parsley or cilantro, chopped"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 350 °F.",
+    "minutes": null
+   },
+   {
+    "text": "Mix the tuna with lime juice and the onion, tomatoes, apple, celery and jalapeno.",
+    "minutes": null
+   },
+   {
+    "text": "Toast the bread.",
+    "minutes": 3
+   },
+   {
+    "text": "Spread the tuna on the toast, top with the cheddar and bake until it melts.",
+    "minutes": 3
+   },
+   {
+    "text": "Add tomatoes and lettuce on top and serve hot.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 190,
+   "myplate_kcal": 185,
+   "protein_per_serving": 16.0,
+   "myplate_protein": 14.91
+  }
+ },
+ {
+  "slug": "classic-macaroni-and-cheese",
+  "name": "Classic Macaroni and Cheese",
+  "servings": 8,
+  "minutes": 48,
+  "source_name": "Heart Healthy Home Cooking: African American Style US Department of Health and Human Services National Heart, Lung, and Blood Institute",
+  "source_url": "https://www.myplate.gov/recipes/classic-macaroni-and-cheese",
+  "staples": [
+   "2 sprays of cooking oil spray",
+   "1/4 teaspoon black pepper"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169736",
+    "usda_name": "Pasta, dry, enriched",
+    "grams": 180.0,
+    "lines": [
+     "2 cups macaroni"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 57.5,
+    "lines": [
+     "1/2 cup onion, chopped"
+    ]
+   },
+   {
+    "fdc_id": "171267",
+    "usda_name": "Milk, 2%",
+    "grams": 122.0,
+    "lines": [
+     "1/2 cup non-fat evaporated milk"
+    ]
+   },
+   {
+    "fdc_id": "171287",
+    "usda_name": "Egg, whole, raw",
+    "grams": 50.0,
+    "lines": [
+     "1 large egg, beaten"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 141.2,
+    "lines": [
+     "1 1/4 cups finely shredded low-fat sharp cheddar cheese"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Heat the oven to 350 °F and spray a baking dish.",
+    "minutes": null
+   },
+   {
+    "text": "Boil the pasta and drain.",
+    "minutes": 10
+   },
+   {
+    "text": "Cook the onion in a sprayed pan until soft.",
+    "minutes": 3
+   },
+   {
+    "text": "Mix the pasta, onion, milk, beaten eggs and cheddar and pour into the dish.",
+    "minutes": null
+   },
+   {
+    "text": "Bake until set and golden.",
+    "minutes": 25
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 174,
+   "myplate_kcal": 183,
+   "protein_per_serving": 8.3,
+   "myplate_protein": 10.65
+  }
+ },
+ {
+  "slug": "creamy-chicken-hash",
+  "name": "Creamy Chicken Hash",
+  "servings": 4,
+  "minutes": 30,
+  "source_name": "Recipe Corner American Institute for Cancer Research",
+  "source_url": "https://www.myplate.gov/recipes/creamy-chicken-hash",
+  "staples": [
+   "2 tablespoons butter, divided",
+   "1 small garlic clove, finely chopped",
+   "2 sprays of canola cooking spray",
+   "1/8 teaspoon cayenne pepper",
+   "salt and freshly ground black pepper, to taste",
+   "4 tablespoons prepared barbecue sauce"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "170027",
+    "usda_name": "Potatoes, russet, flesh and skin, raw (Includes foods for USDA's Food Distribution Program)",
+    "grams": 170.1,
+    "lines": [
+     "1 medium (6 ounces) russet potato, scrubbed"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 35.0,
+    "lines": [
+     "1/2 small onion, finely chopped"
+    ]
+   },
+   {
+    "fdc_id": "170427",
+    "usda_name": "Peppers, sweet, green, raw",
+    "grams": 23.0,
+    "lines": [
+     "1/4 cup green bell pepper, finely chopped"
+    ]
+   },
+   {
+    "fdc_id": "170108",
+    "usda_name": "Peppers, sweet, red, raw",
+    "grams": 23.0,
+    "lines": [
+     "1/4 cup red bell pepper, finely chopped"
+    ]
+   },
+   {
+    "fdc_id": "169988",
+    "usda_name": "Celery, raw",
+    "grams": 25.2,
+    "lines": [
+     "1/4 cup celery, finely chopped"
+    ]
+   },
+   {
+    "fdc_id": "171477",
+    "usda_name": "Chicken breast, roasted",
+    "grams": 280.0,
+    "lines": [
+     "2 cups skinless cooked chicken breast, diced"
+    ]
+   },
+   {
+    "fdc_id": "171267",
+    "usda_name": "Milk, 2%",
+    "grams": 30.5,
+    "lines": [
+     "2 tablespoons 2% milk"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "173410",
+    "usda_name": "Butter, salted",
+    "grams": 28.4,
+    "lines": [
+     "2 tablespoons butter, divided"
+    ]
+   },
+   {
+    "fdc_id": "174523",
+    "usda_name": "Sauce, barbecue",
+    "grams": 68.0,
+    "lines": [
+     "4 tablespoons prepared barbecue sauce"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Shred the potato.",
+    "minutes": null
+   },
+   {
+    "text": "Cook the onion, bell pepper, celery and garlic in butter until soft.",
+    "minutes": 5
+   },
+   {
+    "text": "Mix in the potato, chicken, milk, cayenne, salt and pepper, and press into a flat cake.",
+    "minutes": null
+   },
+   {
+    "text": "Cook until the bottom is crisp, flip in sections and cook until browned.",
+    "minutes": 15
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 240,
+   "myplate_kcal": 250,
+   "protein_per_serving": 23.3,
+   "myplate_protein": 22.56
+  }
+ },
+ {
+  "slug": "cuban-beans-and-rice",
+  "name": "Cuban Beans and Rice",
+  "servings": 4,
+  "minutes": 23,
+  "source_name": "Cooking Demo II Food and Health Communications, Inc.",
+  "source_url": "https://www.myplate.gov/recipes/cuban-beans-and-rice",
+  "staples": [
+   "1 teaspoon olive oil",
+   "1 tablespoon garlic, minced",
+   "2 cups chicken broth, low-sodium",
+   "1 tablespoon vinegar",
+   "1/2 teaspoon dried oregano",
+   "black pepper"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 115.0,
+    "lines": [
+     "1 cup onion, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170427",
+    "usda_name": "Peppers, sweet, green, raw",
+    "grams": 92.0,
+    "lines": [
+     "1 cup green bell pepper, diced"
+    ]
+   },
+   {
+    "fdc_id": "173735",
+    "usda_name": "Black beans, cooked",
+    "grams": 516.0,
+    "lines": [
+     "3 cups black beans, canned, low-sodium"
+    ]
+   },
+   {
+    "fdc_id": "169704",
+    "usda_name": "Brown rice, cooked",
+    "grams": 606.0,
+    "lines": [
+     "3 cups brown rice, cooked"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "174536",
+    "usda_name": "Soup, chicken broth, ready-to-serve",
+    "grams": 498.0,
+    "lines": [
+     "2 cups chicken broth, low-sodium"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cook the garlic and onion and bell pepper in olive oil until golden.",
+    "minutes": 5
+   },
+   {
+    "text": "Stir in the black beans, broth, vinegar and seasoning and bring to a boil.",
+    "minutes": 3
+   },
+   {
+    "text": "Cover and simmer.",
+    "minutes": 5
+   },
+   {
+    "text": "Spoon over the brown rice.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 380,
+   "myplate_kcal": 403,
+   "protein_per_serving": 16.9,
+   "myplate_protein": 18.2
+  }
+ },
+ {
+  "slug": "curried-chicken-raisins-and-mushrooms",
+  "name": "Curried Chicken with Raisins and Mushrooms",
+  "servings": 4,
+  "minutes": 40,
+  "source_name": "Produce for Better Health Foundation",
+  "source_url": "https://www.myplate.gov/recipes/curried-chicken-raisins-and-mushrooms",
+  "staples": [
+   "1 1/2 teaspoons olive oil",
+   "2 cups low sodium chicken broth",
+   "1 1/2 tablespoons curry powder"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "171077",
+    "usda_name": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+    "grams": 400.0,
+    "lines": [
+     "2 boneless, skinless chicken breasts"
+    ]
+   },
+   {
+    "fdc_id": "169251",
+    "usda_name": "Mushrooms, white, raw",
+    "grams": 280.0,
+    "lines": [
+     "2 cups sliced fresh white mushrooms",
+     "2 cups sliced cremini mushrooms"
+    ]
+   },
+   {
+    "fdc_id": "170108",
+    "usda_name": "Peppers, sweet, red, raw",
+    "grams": 59.5,
+    "lines": [
+     "1/2 medium red bell pepper"
+    ]
+   },
+   {
+    "fdc_id": "168165",
+    "usda_name": "Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)",
+    "grams": 145.0,
+    "lines": [
+     "1 cup raisins"
+    ]
+   },
+   {
+    "fdc_id": "168878",
+    "usda_name": "White rice, cooked",
+    "grams": 316.0,
+    "lines": [
+     "2 cups instant whole-grain rice"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "174536",
+    "usda_name": "Soup, chicken broth, ready-to-serve",
+    "grams": 498.0,
+    "lines": [
+     "2 cups low sodium chicken broth"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cook the chicken in olive oil, covered.",
+    "minutes": 5
+   },
+   {
+    "text": "Add the mushroom, bell pepper and cook until soft.",
+    "minutes": 4
+   },
+   {
+    "text": "Add the broth, raisins, rice and curry powder and bring to a boil.",
+    "minutes": 3
+   },
+   {
+    "text": "Cover and simmer until the rice is done, then fluff.",
+    "minutes": 18
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 358,
+   "myplate_kcal": 374,
+   "protein_per_serving": 28.9,
+   "myplate_protein": 22.31
+  }
+ },
+ {
+  "slug": "delicious-lentil-stew",
+  "name": "Delicious Lentil Stew",
+  "servings": 8,
+  "minutes": 86,
+  "source_name": "Go With Beans University of Wisconsin Cooperative Extension Service Eau Claire County",
+  "source_url": "https://www.myplate.gov/recipes/delicious-lentil-stew",
+  "staples": [
+   "2 tablespoons butter",
+   "6 cups water",
+   "1 teaspoon Worcestershire sauce",
+   "1/2 teaspoon oregano",
+   "1/4 teaspoon garlic powder",
+   "1 teaspoon salt"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 115.0,
+    "lines": [
+     "1 cup onion, chopped"
+    ]
+   },
+   {
+    "fdc_id": "172420",
+    "usda_name": "Lentils, raw",
+    "grams": 384.0,
+    "lines": [
+     "2 cups dry lentils, washed"
+    ]
+   },
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 432.0,
+    "lines": [
+     "6 large carrots, cut into 1/2-inch pieces"
+    ]
+   },
+   {
+    "fdc_id": "169988",
+    "usda_name": "Celery, raw",
+    "grams": 320.0,
+    "lines": [
+     "8 medium celery stalks"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 411.1,
+    "lines": [
+     "1 can (14.5 ounces) whole tomatoes, low-sodium, cut into pieces"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "173410",
+    "usda_name": "Butter, salted",
+    "grams": 28.4,
+    "lines": [
+     "2 tablespoons butter"
+    ]
+   },
+   {
+    "fdc_id": "171610",
+    "usda_name": "Sauce, worcestershire",
+    "grams": 5.7,
+    "lines": [
+     "1 teaspoon Worcestershire sauce"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cook the onion in butter until tender.",
+    "minutes": 4
+   },
+   {
+    "text": "Add the water, lentils, Worcestershire sauce, oregano and garlic powder. Cover and simmer.",
+    "minutes": 45
+   },
+   {
+    "text": "Add the carrot, celery and salt and simmer until tender.",
+    "minutes": 25
+   },
+   {
+    "text": "Stir in the tomatoes and heat through.",
+    "minutes": 2
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 238,
+   "myplate_kcal": 227,
+   "protein_per_serving": 13.2,
+   "myplate_protein": 13.88
+  }
+ },
+ {
+  "slug": "dirty-rice",
+  "name": "Dirty Rice",
+  "servings": 6,
+  "minutes": 34,
+  "source_name": "A Harvest of Recipes with USDA Foods USDA Food Distribution Program on Indian Reservations",
+  "source_url": "https://www.myplate.gov/recipes/dirty-rice",
+  "staples": [
+   "1/4 cup water",
+   "2 tablespoons vegetable oil",
+   "1/4 teaspoon black pepper"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "171287",
+    "usda_name": "Egg, whole, raw",
+    "grams": 30.4,
+    "lines": [
+     "2 tablespoons dried egg mix (or 1 egg)"
+    ]
+   },
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 113.4,
+    "lines": [
+     "1/4 pound ground beef"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 55.0,
+    "lines": [
+     "1/2 onion, finely chopped"
+    ]
+   },
+   {
+    "fdc_id": "170427",
+    "usda_name": "Peppers, sweet, green, raw",
+    "grams": 59.5,
+    "lines": [
+     "1/2 green pepper, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170016",
+    "usda_name": "Peas, green, frozen, unprepared (Includes foods for USDA's Food Distribution Program)",
+    "grams": 125.0,
+    "lines": [
+     "1/2 can reduced-sodium peas, drained"
+    ]
+   },
+   {
+    "fdc_id": "174285",
+    "usda_name": "Beans, kidney, red, mature seeds, canned, drained solids",
+    "grams": 127.5,
+    "lines": [
+     "1/2 can low-sodium kidney beans, drained"
+    ]
+   },
+   {
+    "fdc_id": "168878",
+    "usda_name": "White rice, cooked",
+    "grams": 632.0,
+    "lines": [
+     "4 cups cooked rice, cold"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Cook the ground beef, onion and bell pepper in oil.",
+    "minutes": 10
+   },
+   {
+    "text": "Add the beaten eggs and scramble.",
+    "minutes": 4
+   },
+   {
+    "text": "Add the peas, kidney beans and cook.",
+    "minutes": 5
+   },
+   {
+    "text": "Stir in the rice and pepper, breaking up any clumps, until hot.",
+    "minutes": 5
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 225,
+   "myplate_kcal": 284,
+   "protein_per_serving": 10.2,
+   "myplate_protein": 10.33
+  }
+ },
+ {
+  "slug": "easy-beef-supper",
+  "name": "Easy Beef Supper",
+  "servings": 6,
+  "minutes": 44,
+  "source_name": "A Harvest of Recipes with USDA Foods USDA Food Distribution Program on Indian Reservations Adapted from a recipe by Phyllis Blackbear, Cheyenne Arapaho Tribes FDP",
+  "source_url": "https://www.myplate.gov/recipes/easy-beef-supper",
+  "staples": [
+   "1/4 teaspoon black pepper",
+   "1/2 teaspoon chili powder",
+   "1 teaspoon oregano"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 453.6,
+    "lines": [
+     "1 pound ground beef"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 70.0,
+    "lines": [
+     "1 small onion, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170108",
+    "usda_name": "Peppers, sweet, red, raw",
+    "grams": 119.0,
+    "lines": [
+     "1 bell pepper, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 540.0,
+    "lines": [
+     "2 cans (about 30 ounces) no salt added diced tomatoes, drained"
+    ]
+   },
+   {
+    "fdc_id": "169736",
+    "usda_name": "Pasta, dry, enriched",
+    "grams": 90.0,
+    "lines": [
+     "1 cup macaroni, uncooked"
+    ]
+   },
+   {
+    "fdc_id": "170545",
+    "usda_name": "Tomato juice, canned, without salt added",
+    "grams": 607.5,
+    "lines": [
+     "2 1/2 cups low-sodium tomato juice"
+    ]
+   },
+   {
+    "fdc_id": "174285",
+    "usda_name": "Beans, kidney, red, mature seeds, canned, drained solids",
+    "grams": 255.0,
+    "lines": [
+     "1 can (about 15 ounces) low-sodium kidney beans, drained"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Cook the ground beef and drain the fat.",
+    "minutes": 9
+   },
+   {
+    "text": "Add the onion, bell pepper, tomatoes and cook until the onion browns.",
+    "minutes": 5
+   },
+   {
+    "text": "Lower the heat and stir in the pasta, tomato juice, spices and kidney beans.",
+    "minutes": null
+   },
+   {
+    "text": "Cover and simmer.",
+    "minutes": 20
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 285,
+   "myplate_kcal": 306,
+   "protein_per_serving": 22.4,
+   "myplate_protein": 21.24
+  }
+ },
+ {
+  "slug": "enchilada-rice",
+  "name": "Enchilada Rice",
+  "servings": 6,
+  "minutes": 33,
+  "source_name": "Food Hero Oregon State University Cooperative Extension Service",
+  "source_url": "https://www.myplate.gov/recipes/enchilada-rice",
+  "staples": [
+   "4 tablespoons taco seasoning mix",
+   "mushrooms, olives or any favorite vegetable"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 453.6,
+    "lines": [
+     "1 pound 90% lean ground beef"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 57.5,
+    "lines": [
+     "1/2 cup onion"
+    ]
+   },
+   {
+    "fdc_id": "168398",
+    "usda_name": "Corn, sweet, yellow, frozen, kernels cut off cob, unprepared (Includes foods for USDA's Food Distribution Program)",
+    "grams": 250.0,
+    "lines": [
+     "1 can whole corn, low-sodium"
+    ]
+   },
+   {
+    "fdc_id": "169704",
+    "usda_name": "Brown rice, cooked",
+    "grams": 404.0,
+    "lines": [
+     "2 cups brown rice, cooked"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 56.5,
+    "lines": [
+     "1/2 cup cheese"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Cook the ground beef with the onion until browned, then drain.",
+    "minutes": 8
+   },
+   {
+    "text": "Stir in the corn and mushroom, taco seasoning and brown rice.",
+    "minutes": null
+   },
+   {
+    "text": "Simmer.",
+    "minutes": 10
+   },
+   {
+    "text": "Top with the cheddar, cover and let it melt.",
+    "minutes": 5
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 294,
+   "myplate_kcal": 296,
+   "protein_per_serving": 20.5,
+   "myplate_protein": 19.04
+  }
+ },
+ {
+  "slug": "eves-tasty-turkey-tetrazzini",
+  "name": "Eve’s Tasty Turkey Tetrazzini",
+  "servings": 8,
+  "minutes": 47,
+  "source_name": "USDA Center for Nutrition Policy and Promotion Recipe submitted by Eve, USDA Nutritionist",
+  "source_url": "https://www.myplate.gov/recipes/eves-tasty-turkey-tetrazzini",
+  "staples": [
+   "4 tablespoons light butter",
+   "1 teaspoon dried thyme",
+   "1/2 cup all-purpose flour",
+   "2 cups reduced-sodium chicken broth"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169736",
+    "usda_name": "Pasta, dry, enriched",
+    "grams": 226.8,
+    "lines": [
+     "8 ounces whole-wheat fettuccine, spaghetti, macaroni, or other noodles"
+    ]
+   },
+   {
+    "fdc_id": "169251",
+    "usda_name": "Mushrooms, white, raw",
+    "grams": 140.0,
+    "lines": [
+     "2 cups mushrooms, sliced"
+    ]
+   },
+   {
+    "fdc_id": "171269",
+    "usda_name": "Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)",
+    "grams": 367.5,
+    "lines": [
+     "1 1/2 cups skim milk"
+    ]
+   },
+   {
+    "fdc_id": "171481",
+    "usda_name": "Turkey, whole, meat only, cooked, roasted",
+    "grams": 560.0,
+    "lines": [
+     "4 cups chopped cooked turkey"
+    ]
+   },
+   {
+    "fdc_id": "170567",
+    "usda_name": "Almonds",
+    "grams": 47.5,
+    "lines": [
+     "1/2 cup slivered almonds, toasted"
+    ]
+   },
+   {
+    "fdc_id": "170016",
+    "usda_name": "Peas, green, frozen, unprepared (Includes foods for USDA's Food Distribution Program)",
+    "grams": 134.0,
+    "lines": [
+     "1 cup peas"
+    ]
+   },
+   {
+    "fdc_id": "171247",
+    "usda_name": "Cheese, parmesan, grated",
+    "grams": 10.0,
+    "lines": [
+     "2 tablespoons grated Parmesan cheese"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "173410",
+    "usda_name": "Butter, salted",
+    "grams": 56.8,
+    "lines": [
+     "4 tablespoons light butter"
+    ]
+   },
+   {
+    "fdc_id": "168894",
+    "usda_name": "Wheat flour, white, all-purpose, enriched, bleached",
+    "grams": 62.5,
+    "lines": [
+     "1/2 cup all-purpose flour"
+    ]
+   },
+   {
+    "fdc_id": "174536",
+    "usda_name": "Soup, chicken broth, ready-to-serve",
+    "grams": 498.0,
+    "lines": [
+     "2 cups reduced-sodium chicken broth"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 400 °F and grease a baking dish.",
+    "minutes": null
+   },
+   {
+    "text": "Boil the pasta until just tender and drain.",
+    "minutes": 9
+   },
+   {
+    "text": "Cook the mushroom and thyme in butter, stir in the flour, then whisk in the broth and milk until thick.",
+    "minutes": 8
+   },
+   {
+    "text": "Mix in the turkey, peas and pasta, spread in the dish and top with the almonds and parmesan.",
+    "minutes": null
+   },
+   {
+    "text": "Bake until bubbly and golden.",
+    "minutes": 20
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 372,
+   "myplate_kcal": 379,
+   "protein_per_serving": 29.9,
+   "myplate_protein": 31.95
+  }
+ },
+ {
+  "slug": "fish-tacos",
+  "name": "Fish Tacos",
+  "servings": 4,
+  "minutes": 15,
+  "source_name": "Oklahoma Nutrition Information and Education ONIE Project",
+  "source_url": "https://www.myplate.gov/recipes/fish-tacos",
+  "staples": [
+   "1/2 cup cilantro, chopped",
+   "1 teaspoon chili powder"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 110.0,
+    "lines": [
+     "1 red onion, chopped"
+    ]
+   },
+   {
+    "fdc_id": "169975",
+    "usda_name": "Cabbage, raw",
+    "grams": 70.0,
+    "lines": [
+     "1 cup green cabbage, sliced and chopped"
+    ]
+   },
+   {
+    "fdc_id": "175176",
+    "usda_name": "Fish, tilapia, raw",
+    "grams": 464.0,
+    "lines": [
+     "4 (4-ounces each) tilapia fillets"
+    ]
+   },
+   {
+    "fdc_id": "175036",
+    "usda_name": "Tortillas, ready-to-bake or -fry, corn",
+    "grams": 208.0,
+    "lines": [
+     "8 small corn tortillas"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "169997",
+    "usda_name": "Coriander (cilantro) leaves, raw",
+    "grams": 8.0,
+    "lines": [
+     "1/2 cup cilantro, chopped"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix the chopped onion and cabbage with cilantro.",
+    "minutes": null
+   },
+   {
+    "text": "Season the white fish with chili powder and broil until it flakes.",
+    "minutes": 4
+   },
+   {
+    "text": "Warm the corn tortillas in a skillet.",
+    "minutes": 1
+   },
+   {
+    "text": "Fill the tortillas with the fish and slaw.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 241,
+   "myplate_kcal": 204,
+   "protein_per_serving": 26.8,
+   "myplate_protein": 24.03
+  }
+ },
+ {
+  "slug": "fried-rice",
+  "name": "Fried Rice",
+  "servings": 4,
+  "minutes": 20,
+  "source_name": "Food Hero, Adapted from Easy Fried Rice Oregon State University Cooperative Extension Service",
+  "source_url": "https://www.myplate.gov/recipes/fried-rice",
+  "staples": [
+   "1 tablespoon vegetable oil, divided",
+   "soy sauce or hot sauce"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "171287",
+    "usda_name": "Egg, whole, raw",
+    "grams": 100.0,
+    "lines": [
+     "2 eggs, beaten"
+    ]
+   },
+   {
+    "fdc_id": "169704",
+    "usda_name": "Brown rice, cooked",
+    "grams": 707.0,
+    "lines": [
+     "3 1/2 cups cooked brown rice"
+    ]
+   },
+   {
+    "fdc_id": "171477",
+    "usda_name": "Chicken breast, roasted",
+    "grams": 140.0,
+    "lines": [
+     "1 cup cooked chopped chicken breast"
+    ]
+   },
+   {
+    "fdc_id": "170471",
+    "usda_name": "Vegetables, mixed, frozen, unprepared",
+    "grams": 135.0,
+    "lines": [
+     "1 cup frozen mixed vegetables"
+    ]
+   },
+   {
+    "fdc_id": "170005",
+    "usda_name": "Onions, spring or scallions (includes tops and bulb), raw",
+    "grams": 30.0,
+    "lines": [
+     "2 green onions"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Scramble the eggs in a little oil and set aside.",
+    "minutes": 2
+   },
+   {
+    "text": "Stir-fry the brown rice in the rest of the oil, breaking up lumps.",
+    "minutes": 4
+   },
+   {
+    "text": "Add the chicken, mixed vegetables and stir-fry until hot.",
+    "minutes": 4
+   },
+   {
+    "text": "Stir in the green onions, the eggs and soy sauce and serve.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 338,
+   "myplate_kcal": 363,
+   "protein_per_serving": 20.1,
+   "myplate_protein": 19.48
+  }
+ },
+ {
+  "slug": "fried-rice-chicken-vegetables",
+  "name": "Fried Rice with Chicken and Vegetables",
+  "servings": 6,
+  "minutes": 25,
+  "source_name": "Adapted from Fried Rice , Colorado State University and University of California at Davis. Eating Smart Being Active Recipes.",
+  "source_url": "https://www.myplate.gov/recipes/fried-rice-chicken-vegetables",
+  "staples": [
+   "2 tablespoons vegetable oil",
+   "2 tablespoons low-sodium soy sauce",
+   "1/2 teaspoon black pepper",
+   "1 teaspoon garlic powder"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169704",
+    "usda_name": "Brown rice, cooked",
+    "grams": 606.0,
+    "lines": [
+     "3 cups cooked brown rice"
+    ]
+   },
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 61.0,
+    "lines": [
+     "1 carrot"
+    ]
+   },
+   {
+    "fdc_id": "170108",
+    "usda_name": "Peppers, sweet, red, raw",
+    "grams": 59.5,
+    "lines": [
+     "1/2 bell pepper"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 57.5,
+    "lines": [
+     "1/2 cup chopped onion"
+    ]
+   },
+   {
+    "fdc_id": "170379",
+    "usda_name": "Broccoli, raw",
+    "grams": 44.0,
+    "lines": [
+     "1/2 cup chopped broccoli"
+    ]
+   },
+   {
+    "fdc_id": "171287",
+    "usda_name": "Egg, whole, raw",
+    "grams": 88.0,
+    "lines": [
+     "2 medium eggs"
+    ]
+   },
+   {
+    "fdc_id": "171077",
+    "usda_name": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+    "grams": 139.7,
+    "lines": [
+     "3/4 cup cooked bite-size pieces of chicken"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Stir-fry the brown rice in oil.",
+    "minutes": 5
+   },
+   {
+    "text": "Add the carrot, bell pepper, onion and broccoli, soy sauce, pepper and garlic powder and cook until tender, then set aside.",
+    "minutes": 5
+   },
+   {
+    "text": "Scramble the eggs in the pan.",
+    "minutes": 2
+   },
+   {
+    "text": "Return the rice and vegetables, add the chicken and cook until hot.",
+    "minutes": 3
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 186,
+   "myplate_kcal": 233,
+   "protein_per_serving": 10.3,
+   "myplate_protein": 10.99
+  }
+ },
+ {
+  "slug": "garden-chili",
+  "name": "Garden Chili",
+  "servings": 4,
+  "minutes": 43,
+  "source_name": "Fix it Fresh! Recipe Series Kansas State University Research and Extension",
+  "source_url": "https://www.myplate.gov/recipes/garden-chili",
+  "staples": [
+   "1 dash black pepper",
+   "1/2 teaspoon garlic powder",
+   "2 teaspoons chili powder"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 340.2,
+    "lines": [
+     "3/4 pound ground beef"
+    ]
+   },
+   {
+    "fdc_id": "170427",
+    "usda_name": "Peppers, sweet, green, raw",
+    "grams": 46.0,
+    "lines": [
+     "1/2 cup green pepper"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 75.0,
+    "lines": [
+     "1/2 large onion"
+    ]
+   },
+   {
+    "fdc_id": "169988",
+    "usda_name": "Celery, raw",
+    "grams": 50.5,
+    "lines": [
+     "1/2 cup celery"
+    ]
+   },
+   {
+    "fdc_id": "174285",
+    "usda_name": "Beans, kidney, red, mature seeds, canned, drained solids",
+    "grams": 118.0,
+    "lines": [
+     "2/3 cup kidney beans, canned, low-sodium"
+    ]
+   },
+   {
+    "fdc_id": "168398",
+    "usda_name": "Corn, sweet, yellow, frozen, kernels cut off cob, unprepared (Includes foods for USDA's Food Distribution Program)",
+    "grams": 68.0,
+    "lines": [
+     "1/2 cup corn"
+    ]
+   },
+   {
+    "fdc_id": "170054",
+    "usda_name": "Tomato products, canned, sauce",
+    "grams": 227.0,
+    "lines": [
+     "1 can tomato sauce, low-sodium"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 180.0,
+    "lines": [
+     "1 cup fresh tomatoes"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Brown the ground beef in a sprayed skillet.",
+    "minutes": 8
+   },
+   {
+    "text": "Add the bell pepper, onion, celery and cook until soft.",
+    "minutes": 5
+   },
+   {
+    "text": "Stir in the kidney beans, corn, tomato sauce and tomatoes, pepper, garlic powder and chili powder.",
+    "minutes": null
+   },
+   {
+    "text": "Simmer on low.",
+    "minutes": 20
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 235,
+   "myplate_kcal": 211,
+   "protein_per_serving": 21.4,
+   "myplate_protein": 19.42
+  }
+ },
+ {
+  "slug": "lentil-tacos",
+  "name": "Lentil Tacos",
+  "servings": 6,
+  "minutes": 45,
+  "source_name": "Washington State WIC Program",
+  "source_url": "https://www.myplate.gov/recipes/lentil-tacos",
+  "staples": [
+   "4 cups water",
+   "4 cloves garlic",
+   "hot pepper flakes",
+   "1 teaspoon chili powder",
+   "1 teaspoon cumin",
+   "1/2 teaspoon basil"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "172420",
+    "usda_name": "Lentils, raw",
+    "grams": 288.0,
+    "lines": [
+     "1 1/2 cups dry lentils"
+    ]
+   },
+   {
+    "fdc_id": "170427",
+    "usda_name": "Peppers, sweet, green, raw",
+    "grams": 59.5,
+    "lines": [
+     "1/2 green pepper"
+    ]
+   },
+   {
+    "fdc_id": "170459",
+    "usda_name": "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)",
+    "grams": 174.7,
+    "lines": [
+     "2/3 cup tomato paste, low-sodium"
+    ]
+   },
+   {
+    "fdc_id": "168165",
+    "usda_name": "Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)",
+    "grams": 36.2,
+    "lines": [
+     "1/4 cup raisins (optional)"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "172232",
+    "usda_name": "Basil, fresh",
+    "grams": 0.2,
+    "lines": [
+     "1/2 teaspoon basil"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Simmer the lentils in 3 cups of water.",
+    "minutes": 10
+   },
+   {
+    "text": "Add the bell pepper, tomato paste, raisins and spices and simmer, adding water if needed.",
+    "minutes": 25
+   },
+   {
+    "text": "Spoon into warm tortillas or over rice.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 213,
+   "myplate_kcal": 193,
+   "protein_per_serving": 13.4,
+   "myplate_protein": 14.17
+  }
+ },
+ {
+  "slug": "macaroni-cheese-broccoli",
+  "name": "Macaroni & Cheese with Broccoli",
+  "servings": 6,
+  "minutes": 30,
+  "source_name": "Eating Smart, Being Active Colorado State University and University of California at Davis",
+  "source_url": "https://www.myplate.gov/recipes/macaroni-cheese-broccoli",
+  "staples": [
+   "4 tablespoons all-purpose flour",
+   "1/2 teaspoon black pepper"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169736",
+    "usda_name": "Pasta, dry, enriched",
+    "grams": 180.0,
+    "lines": [
+     "2 cups uncooked elbow macaroni"
+    ]
+   },
+   {
+    "fdc_id": "171267",
+    "usda_name": "Milk, 2%",
+    "grams": 488.0,
+    "lines": [
+     "2 cups 1% milk"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 226.0,
+    "lines": [
+     "2 cups low-fat cheddar cheese, shredded"
+    ]
+   },
+   {
+    "fdc_id": "170379",
+    "usda_name": "Broccoli, raw",
+    "grams": 176.0,
+    "lines": [
+     "2 cups cooked broccoli, chopped"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "168894",
+    "usda_name": "Wheat flour, white, all-purpose, enriched, bleached",
+    "grams": 31.2,
+    "lines": [
+     "4 tablespoons all-purpose flour"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Boil the pasta, drain and return to the pot.",
+    "minutes": 10
+   },
+   {
+    "text": "Sprinkle in the flour and stir well.",
+    "minutes": null
+   },
+   {
+    "text": "Slowly stir in the milk over medium heat, then add the cheddar and pepper.",
+    "minutes": null
+   },
+   {
+    "text": "Stir until creamy.",
+    "minutes": 8
+   },
+   {
+    "text": "Stir in the broccoli and heat through.",
+    "minutes": 2
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 333,
+   "myplate_kcal": 326,
+   "protein_per_serving": 16.6,
+   "myplate_protein": 20.51
+  }
+ },
+ {
+  "slug": "macaroni-chick-pea-soup",
+  "name": "Macaroni Chick-Pea Soup",
+  "servings": 4,
+  "minutes": 24,
+  "source_name": "University of Connecticut Family Nutrition Program Senior Nutrition Awareness Project (SNAP) Newsletters",
+  "source_url": "https://www.myplate.gov/recipes/macaroni-chick-pea-soup",
+  "staples": [
+   "3 1/2 cups low-sodium chicken broth",
+   "1 cup water",
+   "1/2 teaspoon celery flakes",
+   "1/2 teaspoon oregano",
+   "1/4 teaspoon garlic powder"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169736",
+    "usda_name": "Pasta, dry, enriched",
+    "grams": 157.5,
+    "lines": [
+     "1 3/4 cups dry macaroni"
+    ]
+   },
+   {
+    "fdc_id": "170052",
+    "usda_name": "Tomatoes, red, ripe, canned, stewed",
+    "grams": 255.0,
+    "lines": [
+     "1 cup low-sodium stewed tomatoes"
+    ]
+   },
+   {
+    "fdc_id": "169961",
+    "usda_name": "Beans, snap, green, raw",
+    "grams": 100.0,
+    "lines": [
+     "1 cup green beans"
+    ]
+   },
+   {
+    "fdc_id": "173757",
+    "usda_name": "Chickpeas, cooked",
+    "grams": 255.1,
+    "lines": [
+     "1 can (15 ounces) low-sodium chickpeas, drained"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "174536",
+    "usda_name": "Soup, chicken broth, ready-to-serve",
+    "grams": 871.5,
+    "lines": [
+     "3 1/2 cups low-sodium chicken broth"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Bring the broth and water to a boil, then lower the heat.",
+    "minutes": 5
+   },
+   {
+    "text": "Add the pasta, celery and oregano and simmer.",
+    "minutes": 4
+   },
+   {
+    "text": "Add the canned tomatoes, green beans, chickpeas and garlic powder.",
+    "minutes": null
+   },
+   {
+    "text": "Simmer until everything is tender.",
+    "minutes": 5
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 288,
+   "myplate_kcal": 326,
+   "protein_per_serving": 13.2,
+   "myplate_protein": 17.1
+  }
+ },
+ {
+  "slug": "one-pan-potatoes-chicken",
+  "name": "One Pan Potatoes & Chicken",
+  "servings": 6,
+  "minutes": 32,
+  "source_name": "Kentucky Families on the Move: Food and Nutrition Calendar, 2005 University of Kentucky Cooperative Extension Service",
+  "source_url": "https://www.myplate.gov/recipes/one-pan-potatoes-chicken",
+  "staples": [
+   "2 tablespoons vegetable oil",
+   "1 cup salsa"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "170026",
+    "usda_name": "Potatoes, flesh and skin, raw",
+    "grams": 852.0,
+    "lines": [
+     "4 medium potatoes"
+    ]
+   },
+   {
+    "fdc_id": "171077",
+    "usda_name": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+    "grams": 453.6,
+    "lines": [
+     "16 ounces chicken breasts, boned and skinned"
+    ]
+   },
+   {
+    "fdc_id": "168398",
+    "usda_name": "Corn, sweet, yellow, frozen, kernels cut off cob, unprepared (Includes foods for USDA's Food Distribution Program)",
+    "grams": 258.5,
+    "lines": [
+     "1 can (15.2 ounces) low-sodium whole kernel corn, drained"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "174524",
+    "usda_name": "Sauce, salsa, ready-to-serve",
+    "grams": 259.0,
+    "lines": [
+     "1 cup salsa"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cut the potato and chicken into cubes.",
+    "minutes": null
+   },
+   {
+    "text": "Microwave the potatoes until tender.",
+    "minutes": 9
+   },
+   {
+    "text": "Brown the chicken in oil over high heat.",
+    "minutes": 5
+   },
+   {
+    "text": "Add the potatoes and cook until lightly browned.",
+    "minutes": 5
+   },
+   {
+    "text": "Stir in salsa and the corn and heat through.",
+    "minutes": 3
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 250,
+   "myplate_kcal": 286,
+   "protein_per_serving": 21.9,
+   "myplate_protein": 20.1
+  }
+ },
+ {
+  "slug": "one-pan-spaghetti",
+  "name": "One Pan Spaghetti",
+  "servings": 10,
+  "minutes": 33,
+  "source_name": "Food Hero Oregon State University Cooperative Extension Service",
+  "source_url": "https://www.myplate.gov/recipes/one-pan-spaghetti",
+  "staples": [
+   "3 1/2 cups water",
+   "1/2 teaspoon sugar",
+   "2 teaspoons dried oregano",
+   "1/2 teaspoon garlic powder",
+   "1/2 teaspoon rosemary",
+   "1/4 teaspoon black pepper"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 453.6,
+    "lines": [
+     "1 pound 90% lean ground beef"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 110.0,
+    "lines": [
+     "1 medium onion, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170054",
+    "usda_name": "Tomato products, canned, sauce",
+    "grams": 425.2,
+    "lines": [
+     "1 can (15 ounces) low-sodium tomato sauce"
+    ]
+   },
+   {
+    "fdc_id": "169736",
+    "usda_name": "Pasta, dry, enriched",
+    "grams": 453.6,
+    "lines": [
+     "16 ounces spaghetti noodles, broken"
+    ]
+   },
+   {
+    "fdc_id": "171247",
+    "usda_name": "Cheese, parmesan, grated",
+    "grams": 100.0,
+    "lines": [
+     "1 cup Parmesan cheese, shredded"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "169655",
+    "usda_name": "Sugar, granulated",
+    "grams": 2.1,
+    "lines": [
+     "1/2 teaspoon sugar"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Brown the ground beef and onion and drain the fat.",
+    "minutes": 8
+   },
+   {
+    "text": "Stir in the water, tomato sauce, sugar and spices and bring to a boil.",
+    "minutes": 3
+   },
+   {
+    "text": "Add the pasta, cover and simmer, stirring often.",
+    "minutes": 12
+   },
+   {
+    "text": "Top with the parmesan.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 306,
+   "myplate_kcal": 317,
+   "protein_per_serving": 18.5,
+   "myplate_protein": 18.43
+  }
+ },
+ {
+  "slug": "one-pan-taco-rice",
+  "name": "One Pan Taco Rice",
+  "servings": 6,
+  "minutes": 23,
+  "source_name": "Adapted from Spanish Rice, Simple Healthy Recipes Oklahoma Nutrition Information and Education ONIE Project",
+  "source_url": "https://www.myplate.gov/recipes/one-pan-taco-rice",
+  "staples": [
+   "4 tablespoons Chili and Spice Seasoning"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "171505",
+    "usda_name": "Turkey, Ground, raw",
+    "grams": 453.6,
+    "lines": [
+     "1 pound 85% lean ground turkey"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 115.0,
+    "lines": [
+     "1 cup onion, chopped"
+    ]
+   },
+   {
+    "fdc_id": "168577",
+    "usda_name": "Peppers, chili, green, canned",
+    "grams": 278.0,
+    "lines": [
+     "2 cans (10 ounces each) tomatoes and green chiles"
+    ]
+   },
+   {
+    "fdc_id": "169704",
+    "usda_name": "Brown rice, cooked",
+    "grams": 606.0,
+    "lines": [
+     "3 cups brown rice, cooked"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 56.5,
+    "lines": [
+     "1/2 cup low-fat shredded cheese"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Brown the ground turkey with the onion and blot off the grease.",
+    "minutes": 8
+   },
+   {
+    "text": "Stir in the green chiles, brown rice and seasoning.",
+    "minutes": null
+   },
+   {
+    "text": "Heat until very hot.",
+    "minutes": 5
+   },
+   {
+    "text": "Top with the cheddar.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 291,
+   "myplate_kcal": 323,
+   "protein_per_serving": 20.3,
+   "myplate_protein": 19.98
+  }
+ },
+ {
+  "slug": "pasta-bolognese",
+  "name": "Pasta Bolognese",
+  "servings": 4,
+  "minutes": 46,
+  "source_name": "USDA Center for Nutrition Policy and Promotion",
+  "source_url": "https://www.myplate.gov/recipes/pasta-bolognese",
+  "staples": [
+   "1 tablespoon vegetable oil",
+   "1 cup water"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 61.0,
+    "lines": [
+     "1 carrot, diced into 1/4-inch pieces"
+    ]
+   },
+   {
+    "fdc_id": "169988",
+    "usda_name": "Celery, raw",
+    "grams": 40.0,
+    "lines": [
+     "1 celery stalk, diced into 1/4-inch pieces"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 110.0,
+    "lines": [
+     "1 yellow onion, chopped into 1/4 inch pieces"
+    ]
+   },
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 340.2,
+    "lines": [
+     "3/4 pound lean ground beef"
+    ]
+   },
+   {
+    "fdc_id": "170501",
+    "usda_name": "Tomatoes, crushed, canned",
+    "grams": 822.0,
+    "lines": [
+     "2 14.5-ounce cans no salt added crushed or diced tomatoes"
+    ]
+   },
+   {
+    "fdc_id": "170459",
+    "usda_name": "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)",
+    "grams": 65.5,
+    "lines": [
+     "1/4 cup no salt added tomato paste"
+    ]
+   },
+   {
+    "fdc_id": "171267",
+    "usda_name": "Milk, 2%",
+    "grams": 244.0,
+    "lines": [
+     "1 cup 2% milk"
+    ]
+   },
+   {
+    "fdc_id": "169736",
+    "usda_name": "Pasta, dry, enriched",
+    "grams": 226.8,
+    "lines": [
+     "8 ounces whole wheat pasta"
+    ]
+   },
+   {
+    "fdc_id": "171247",
+    "usda_name": "Cheese, parmesan, grated",
+    "grams": 25.0,
+    "lines": [
+     "1/4 cup grated Parmesan cheese"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Cook the carrot, celery and onion in oil until soft.",
+    "minutes": 10
+   },
+   {
+    "text": "Turn up the heat and add the ground beef in small pieces, stirring until browned.",
+    "minutes": 6
+   },
+   {
+    "text": "Add the water, canned tomatoes and tomato paste and simmer until thick.",
+    "minutes": 10
+   },
+   {
+    "text": "Slowly stir in the milk and simmer.",
+    "minutes": 10
+   },
+   {
+    "text": "Toss with the pasta and top with the parmesan.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 515,
+   "myplate_kcal": 509,
+   "protein_per_serving": 32.8,
+   "myplate_protein": 30.85
+  }
+ },
+ {
+  "slug": "pasta-frittata-peas",
+  "name": "Pasta Frittata with Peas",
+  "servings": 5,
+  "minutes": 40,
+  "source_name": "Healthy Eating Recipes University of Nebraska Cooperative Extension",
+  "source_url": "https://www.myplate.gov/recipes/pasta-frittata-peas",
+  "staples": [
+   "dash nutmeg",
+   "1/8 teaspoon black pepper",
+   "salt, 1/8 teaspoon"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169736",
+    "usda_name": "Pasta, dry, enriched",
+    "grams": 113.4,
+    "lines": [
+     "4 ounces whole grain spaghetti, regular or thin"
+    ]
+   },
+   {
+    "fdc_id": "171287",
+    "usda_name": "Egg, whole, raw",
+    "grams": 200.0,
+    "lines": [
+     "4 eggs, lightly beaten"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 75.3,
+    "lines": [
+     "2/3 cup cheese, shredded"
+    ]
+   },
+   {
+    "fdc_id": "170016",
+    "usda_name": "Peas, green, frozen, unprepared (Includes foods for USDA's Food Distribution Program)",
+    "grams": 134.0,
+    "lines": [
+     "1 cup frozen peas, thawed"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Heat the oven to 350 °F and spray a pie plate.",
+    "minutes": null
+   },
+   {
+    "text": "Boil the pasta, drain and spread in the plate.",
+    "minutes": 10
+   },
+   {
+    "text": "Beat the eggs with the seasonings, cheddar and peas and pour over the pasta.",
+    "minutes": null
+   },
+   {
+    "text": "Bake until set in the middle, then rest before slicing.",
+    "minutes": 20
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 223,
+   "myplate_kcal": 240,
+   "protein_per_serving": 12.8,
+   "myplate_protein": 13.97
+  }
+ },
+ {
+  "slug": "pineapple-chicken",
+  "name": "Pineapple Chicken",
+  "servings": 5,
+  "minutes": 33,
+  "source_name": "Pennsylvania Nutrition Education Network",
+  "source_url": "https://www.myplate.gov/recipes/pineapple-chicken",
+  "staples": [
+   "1/4 teaspoon salt",
+   "1/8 teaspoon black pepper",
+   "2 us fluid ounces water"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "171077",
+    "usda_name": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+    "grams": 1134.0,
+    "lines": [
+     "2 1/2 pounds boneless skinless chicken breast"
+    ]
+   },
+   {
+    "fdc_id": "169124",
+    "usda_name": "Pineapple, raw, all varieties",
+    "grams": 567.0,
+    "lines": [
+     "1 can (20 ounces) pineapple, crushed or chunks"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Cook the chicken in a sprayed pan over low heat with salt and pepper until it starts to brown.",
+    "minutes": 8
+   },
+   {
+    "text": "Add the pineapple and a splash of water.",
+    "minutes": null
+   },
+   {
+    "text": "Cover and cook until tender.",
+    "minutes": 15
+   },
+   {
+    "text": "Serve, over rice if you like.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 329,
+   "myplate_kcal": 301,
+   "protein_per_serving": 51.6,
+   "myplate_protein": 46.77
+  }
+ },
+ {
+  "slug": "pizza-meat-loaf",
+  "name": "Pizza Meat Loaf",
+  "servings": 4,
+  "minutes": 18,
+  "source_name": "Ohio State University Cooperative Extension",
+  "source_url": "https://www.myplate.gov/recipes/pizza-meat-loaf",
+  "staples": [],
+  "ingredients": [
+   {
+    "fdc_id": "171505",
+    "usda_name": "Turkey, Ground, raw",
+    "grams": 453.6,
+    "lines": [
+     "1 pound ground turkey"
+    ]
+   },
+   {
+    "fdc_id": "171192",
+    "usda_name": "Sauce, pasta, spaghetti/marinara, ready-to-serve",
+    "grams": 99.0,
+    "lines": [
+     "3/4 cup spaghetti sauce"
+    ]
+   },
+   {
+    "fdc_id": "170847",
+    "usda_name": "Mozzarella, part skim",
+    "grams": 28.2,
+    "lines": [
+     "1/4 cup mozzarella cheese, part-skim"
+    ]
+   },
+   {
+    "fdc_id": "170427",
+    "usda_name": "Peppers, sweet, green, raw",
+    "grams": 46.0,
+    "lines": [
+     "1/2 cup green pepper"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 28.8,
+    "lines": [
+     "1/4 cup onion"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Pat the ground turkey into a greased pie plate.",
+    "minutes": null
+   },
+   {
+    "text": "Microwave until cooked through, turning once.",
+    "minutes": 6
+   },
+   {
+    "text": "Top with the bell pepper and onion, pasta sauce and mozzarella.",
+    "minutes": null
+   },
+   {
+    "text": "Heat until the cheese melts.",
+    "minutes": 2
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 203,
+   "myplate_kcal": 258,
+   "protein_per_serving": 24.5,
+   "myplate_protein": 22.54
+  }
+ },
+ {
+  "slug": "potato-beef-casserole",
+  "name": "Potato Beef Casserole",
+  "servings": 5,
+  "minutes": 63,
+  "source_name": "Simple Healthy Recipes Oklahoma Nutrition Information and Education ONIE Project",
+  "source_url": "https://www.myplate.gov/recipes/potato-beef-casserole",
+  "staples": [
+   "1 can cream of mushroom soup, reduced sodium",
+   "5 ounces water"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 110.0,
+    "lines": [
+     "1 onion"
+    ]
+   },
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 226.8,
+    "lines": [
+     "1/2 pound ground beef"
+    ]
+   },
+   {
+    "fdc_id": "170026",
+    "usda_name": "Potatoes, flesh and skin, raw",
+    "grams": 1065.0,
+    "lines": [
+     "5 potatoes"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "171155",
+    "usda_name": "Soup, cream of mushroom, canned, condensed",
+    "grams": 252.0,
+    "lines": [
+     "1 can cream of mushroom soup, reduced sodium"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 350 °F.",
+    "minutes": null
+   },
+   {
+    "text": "Brown the ground beef with the onion and drain.",
+    "minutes": 8
+   },
+   {
+    "text": "Stir in the mushroom soup and half a can of water.",
+    "minutes": null
+   },
+   {
+    "text": "Slice the potato into a baking dish and spread the meat mixture over it.",
+    "minutes": null
+   },
+   {
+    "text": "Bake until the potatoes are tender.",
+    "minutes": 45
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 292,
+   "myplate_kcal": 275,
+   "protein_per_serving": 14.4,
+   "myplate_protein": 12.84
+  }
+ },
+ {
+  "slug": "potato-skins-buffalo-chicken",
+  "name": "Potato Skins with Buffalo Chicken",
+  "servings": 4,
+  "minutes": 50,
+  "source_name": "Produce for Better Health Foundation",
+  "source_url": "https://www.myplate.gov/recipes/potato-skins-buffalo-chicken",
+  "staples": [
+   "1 cup water",
+   "9 teaspoons hot pepper sauce",
+   "2 tablespoons margarine"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "171077",
+    "usda_name": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+    "grams": 340.2,
+    "lines": [
+     "12 ounces boneless, skinless chicken breast"
+    ]
+   },
+   {
+    "fdc_id": "170027",
+    "usda_name": "Potatoes, russet, flesh and skin, raw (Includes foods for USDA's Food Distribution Program)",
+    "grams": 852.0,
+    "lines": [
+     "4 medium russet potatoes"
+    ]
+   },
+   {
+    "fdc_id": "171267",
+    "usda_name": "Milk, 2%",
+    "grams": 61.0,
+    "lines": [
+     "1/4 cup non-fat milk"
+    ]
+   },
+   {
+    "fdc_id": "171256",
+    "usda_name": "Cream, sour, reduced fat, cultured",
+    "grams": 60.5,
+    "lines": [
+     "1/4 cup light sour cream"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 28.2,
+    "lines": [
+     "1/4 cup crumbled blue cheese"
+    ]
+   },
+   {
+    "fdc_id": "170005",
+    "usda_name": "Onions, spring or scallions (includes tops and bulb), raw",
+    "grams": 30.0,
+    "lines": [
+     "2 green onions"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 246.0,
+    "lines": [
+     "2 medium tomatoes"
+    ]
+   },
+   {
+    "fdc_id": "169988",
+    "usda_name": "Celery, raw",
+    "grams": 160.0,
+    "lines": [
+     "4 celery stalks"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "172346",
+    "usda_name": "Margarine, regular, 80% fat, composite, stick, with salt",
+    "grams": 28.0,
+    "lines": [
+     "2 tablespoons margarine"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 425 °F.",
+    "minutes": null
+   },
+   {
+    "text": "Simmer the chicken in water, covered, then shred it.",
+    "minutes": 20
+   },
+   {
+    "text": "Microwave the potato until tender, then halve and scoop out some of the middle.",
+    "minutes": 10
+   },
+   {
+    "text": "Mash the scooped potato with the milk, sour cream and hot sauce, mix in the chicken and fill the skins.",
+    "minutes": null
+   },
+   {
+    "text": "Top with the cheddar and bake until hot.",
+    "minutes": 10
+   },
+   {
+    "text": "Finish with green onions, tomatoes and celery.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 396,
+   "myplate_kcal": 414,
+   "protein_per_serving": 27.2,
+   "myplate_protein": 34.16
+  }
+ },
+ {
+  "slug": "quick-chili",
+  "name": "Quick Chili",
+  "servings": 4,
+  "minutes": 28,
+  "source_name": "Simply Good Eating Recipe Cards, Vol. 1, 2000 University of Minnesota Cooperative Extension Service",
+  "source_url": "https://www.myplate.gov/recipes/quick-chili",
+  "staples": [
+   "1 1/2 tablespoons chili powder"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 226.8,
+    "lines": [
+     "1/2 pound ground beef, 90% lean"
+    ]
+   },
+   {
+    "fdc_id": "174285",
+    "usda_name": "Beans, kidney, red, mature seeds, canned, drained solids",
+    "grams": 255.0,
+    "lines": [
+     "1 can kidney beans, low-sodium"
+    ]
+   },
+   {
+    "fdc_id": "170054",
+    "usda_name": "Tomato products, canned, sauce",
+    "grams": 245.0,
+    "lines": [
+     "1 cup tomato sauce, low-sodium"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 10.0,
+    "lines": [
+     "1 tablespoon onion, instant minced"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Brown the ground beef and drain the fat.",
+    "minutes": 8
+   },
+   {
+    "text": "Stir in the kidney beans, tomato sauce, onion and chili powder.",
+    "minutes": null
+   },
+   {
+    "text": "Bring to a boil, then cover and simmer.",
+    "minutes": 10
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 195,
+   "myplate_kcal": 195,
+   "protein_per_serving": 17.2,
+   "myplate_protein": 16.81
+  }
+ },
+ {
+  "slug": "rainbow-bell-pepper-boats-garbanzo-beans-and-kale",
+  "name": "Rainbow Bell Pepper Boats with Garbanzo Beans and Kale",
+  "servings": 4,
+  "minutes": 45,
+  "source_name": "Produce for Better Health Foundation",
+  "source_url": "https://www.myplate.gov/recipes/rainbow-bell-pepper-boats-garbanzo-beans-and-kale",
+  "staples": [
+   "1/4 teaspoon salt",
+   "1/8 teaspoon pepper"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169704",
+    "usda_name": "Brown rice, cooked",
+    "grams": 404.0,
+    "lines": [
+     "2 cups instant brown rice, cooked"
+    ]
+   },
+   {
+    "fdc_id": "170108",
+    "usda_name": "Peppers, sweet, red, raw",
+    "grams": 476.0,
+    "lines": [
+     "4 medium bell peppers"
+    ]
+   },
+   {
+    "fdc_id": "168421",
+    "usda_name": "Kale, raw",
+    "grams": 42.0,
+    "lines": [
+     "2 cups kale, chopped"
+    ]
+   },
+   {
+    "fdc_id": "173757",
+    "usda_name": "Chickpeas, cooked",
+    "grams": 255.0,
+    "lines": [
+     "1 15 oz can garbanzo beans, low-sodium"
+    ]
+   },
+   {
+    "fdc_id": "170187",
+    "usda_name": "Walnuts",
+    "grams": 60.0,
+    "lines": [
+     "1/2 cup walnuts, chopped"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Heat the oven to 375 °F.",
+    "minutes": null
+   },
+   {
+    "text": "Halve the bell pepper and remove the seeds.",
+    "minutes": null
+   },
+   {
+    "text": "Mash half the chickpeas and mix with the rest, the brown rice, kale, walnuts, salt and pepper.",
+    "minutes": null
+   },
+   {
+    "text": "Fill the peppers, cover and bake.",
+    "minutes": 30
+   },
+   {
+    "text": "Uncover and bake a little longer.",
+    "minutes": 5
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 362,
+   "myplate_kcal": 347,
+   "protein_per_serving": 12.2,
+   "myplate_protein": 11.58
+  }
+ },
+ {
+  "slug": "red-beans-and-rice-0",
+  "name": "Red Beans and Rice",
+  "servings": 4,
+  "minutes": 25,
+  "source_name": "USDA Center for Nutrition Policy and Promotion",
+  "source_url": "https://www.myplate.gov/recipes/red-beans-and-rice-0",
+  "staples": [
+   "2 teaspoons vegetable oil",
+   "2 cloves garlic",
+   "1 1/2 ounces water",
+   "1/4 teaspoon salt",
+   "1/8 teaspoon ground cumin",
+   "1 1/2 cups water",
+   "2 tablespoons fresh cilantro"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169703",
+    "usda_name": "Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)",
+    "grams": 185.0,
+    "lines": [
+     "1 cup uncooked brown rice"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 70.0,
+    "lines": [
+     "1 small yellow onion"
+    ]
+   },
+   {
+    "fdc_id": "170108",
+    "usda_name": "Peppers, sweet, red, raw",
+    "grams": 119.0,
+    "lines": [
+     "1 bell pepper"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 123.0,
+    "lines": [
+     "1 fresh tomato"
+    ]
+   },
+   {
+    "fdc_id": "174285",
+    "usda_name": "Beans, kidney, red, mature seeds, canned, drained solids",
+    "grams": 527.3,
+    "lines": [
+     "2 cans (15.5 ounce) low-sodium red kidney beans"
+    ]
+   },
+   {
+    "fdc_id": "171705",
+    "usda_name": "Avocado",
+    "grams": 150.0,
+    "lines": [
+     "1 avocado"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "169997",
+    "usda_name": "Coriander (cilantro) leaves, raw",
+    "grams": 2.0,
+    "lines": [
+     "2 tablespoons fresh cilantro"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cook the onion and bell pepper in a little oil until soft.",
+    "minutes": 5
+   },
+   {
+    "text": "Add the tomatoes, kidney beans and spices and simmer.",
+    "minutes": 10
+   },
+   {
+    "text": "Serve over the brown rice with the avocado.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 414,
+   "myplate_kcal": 479,
+   "protein_per_serving": 15.5,
+   "myplate_protein": 17.52
+  }
+ },
+ {
+  "slug": "red-lentil-latkes",
+  "name": "Red Lentil Latkes",
+  "servings": 4,
+  "minutes": 33,
+  "source_name": "The Big Book of Lentils Cookbook Canadian Lentils",
+  "source_url": "https://www.myplate.gov/recipes/red-lentil-latkes",
+  "staples": [
+   "1 garlic clove, finely sliced",
+   "hot sauce",
+   "1/4 teaspoon salt",
+   "black pepper",
+   "2 tablespoons canola oil"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "172420",
+    "usda_name": "Lentils, raw",
+    "grams": 96.0,
+    "lines": [
+     "1/2 cup dry red lentils"
+    ]
+   },
+   {
+    "fdc_id": "170026",
+    "usda_name": "Potatoes, flesh and skin, raw",
+    "grams": 213.0,
+    "lines": [
+     "1 medium potato, grated"
+    ]
+   },
+   {
+    "fdc_id": "171287",
+    "usda_name": "Egg, whole, raw",
+    "grams": 50.0,
+    "lines": [
+     "1 large egg"
+    ]
+   },
+   {
+    "fdc_id": "171247",
+    "usda_name": "Cheese, parmesan, grated",
+    "grams": 10,
+    "lines": [
+     "Parmesan cheese, grated"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Simmer the lentils in water until soft, then drain.",
+    "minutes": 15
+   },
+   {
+    "text": "Grate the potato and squeeze out the water.",
+    "minutes": null
+   },
+   {
+    "text": "Beat the eggs and mix in the potato, lentils, garlic and parmesan.",
+    "minutes": null
+   },
+   {
+    "text": "Fry spoonfuls in oil until golden on both sides.",
+    "minutes": 8
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 154,
+   "myplate_kcal": 202,
+   "protein_per_serving": 9.3,
+   "myplate_protein": 8.94
+  }
+ },
+ {
+  "slug": "shrimp-confetti-salad-sandwich-grapes",
+  "name": "Shrimp Confetti Salad Sandwich with Grapes",
+  "servings": 4,
+  "minutes": 10,
+  "source_name": "Produce for Better Health Foundation",
+  "source_url": "https://www.myplate.gov/recipes/shrimp-confetti-salad-sandwich-grapes",
+  "staples": [
+   "2 tablespoons reduced-fat mayonnaise",
+   "1/2 tablespoon salt-free Caribbean citrus seasoning"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "175179",
+    "usda_name": "Crustaceans, shrimp, raw",
+    "grams": 226.8,
+    "lines": [
+     "1/2 pound frozen cooked cocktail shrimp"
+    ]
+   },
+   {
+    "fdc_id": "168398",
+    "usda_name": "Corn, sweet, yellow, frozen, kernels cut off cob, unprepared (Includes foods for USDA's Food Distribution Program)",
+    "grams": 250.0,
+    "lines": [
+     "1 8-oz can yellow corn kernels"
+    ]
+   },
+   {
+    "fdc_id": "173735",
+    "usda_name": "Black beans, cooked",
+    "grams": 172.0,
+    "lines": [
+     "1 cup canned black beans"
+    ]
+   },
+   {
+    "fdc_id": "169988",
+    "usda_name": "Celery, raw",
+    "grams": 40.0,
+    "lines": [
+     "1 stalk celery"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 20.0,
+    "lines": [
+     "2 tablespoons chopped onion"
+    ]
+   },
+   {
+    "fdc_id": "172688",
+    "usda_name": "Whole-wheat bread",
+    "grams": 256.0,
+    "lines": [
+     "8 slices whole-grain bread"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 246.0,
+    "lines": [
+     "2 tomatoes"
+    ]
+   },
+   {
+    "fdc_id": "169247",
+    "usda_name": "Romaine lettuce",
+    "grams": 40.0,
+    "lines": [
+     "4 leaves Bibb lettuce or other leaf lettuce"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "171009",
+    "usda_name": "Salad dressing, mayonnaise, regular",
+    "grams": 27.6,
+    "lines": [
+     "2 tablespoons reduced-fat mayonnaise"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Chop the shrimp.",
+    "minutes": null
+   },
+   {
+    "text": "Mix the shrimp with the corn, black beans, celery, onion and dressing.",
+    "minutes": null
+   },
+   {
+    "text": "Spread on the bread and top with tomatoes, lettuce and a second slice.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 384,
+   "myplate_kcal": 362,
+   "protein_per_serving": 25.9,
+   "myplate_protein": 24.21
+  }
+ },
+ {
+  "slug": "simple-fish-tacos",
+  "name": "Simple Fish Tacos",
+  "servings": 6,
+  "minutes": 16,
+  "source_name": "US Department of Health and Human Services Centers for Disease Control and Prevention (CDC)",
+  "source_url": "https://www.myplate.gov/recipes/simple-fish-tacos",
+  "staples": [
+   "1/4 cup fat-free mayonnaise",
+   "1/2 cup fresh cilantro, chopped",
+   "1/2 packet taco seasoning, divided",
+   "1 tablespoon olive oil",
+   "2 tablespoons lemon juice",
+   "lime wedges"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "171256",
+    "usda_name": "Cream, sour, reduced fat, cultured",
+    "grams": 121.0,
+    "lines": [
+     "1/2 cup fat-free sour cream"
+    ]
+   },
+   {
+    "fdc_id": "171955",
+    "usda_name": "Fish, cod, Atlantic, raw",
+    "grams": 453.6,
+    "lines": [
+     "1 pound cod or white fish fillets, cut into 1-inch pieces"
+    ]
+   },
+   {
+    "fdc_id": "175036",
+    "usda_name": "Tortillas, ready-to-bake or -fry, corn",
+    "grams": 312.0,
+    "lines": [
+     "12 corn tortillas, 6-inch, warmed"
+    ]
+   },
+   {
+    "fdc_id": "169975",
+    "usda_name": "Cabbage, raw",
+    "grams": 140.0,
+    "lines": [
+     "2 cups red and green cabbage, shredded"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 360.0,
+    "lines": [
+     "2 cups tomato, diced"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "171009",
+    "usda_name": "Salad dressing, mayonnaise, regular",
+    "grams": 55.0,
+    "lines": [
+     "1/4 cup fat-free mayonnaise"
+    ]
+   },
+   {
+    "fdc_id": "169997",
+    "usda_name": "Coriander (cilantro) leaves, raw",
+    "grams": 8.0,
+    "lines": [
+     "1/2 cup fresh cilantro, chopped"
+    ]
+   },
+   {
+    "fdc_id": "167747",
+    "usda_name": "Lemon juice, raw",
+    "grams": 30.5,
+    "lines": [
+     "2 tablespoons lemon juice"
+    ]
+   },
+   {
+    "fdc_id": "168156",
+    "usda_name": "Lime juice, raw",
+    "grams": 44.0,
+    "lines": [
+     "lime wedges"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix the sour cream with mayonnaise, cilantro and some of the seasoning.",
+    "minutes": null
+   },
+   {
+    "text": "Cook the white fish in oil with lemon juice and the rest of the seasoning until it flakes.",
+    "minutes": 6
+   },
+   {
+    "text": "Fill the warm corn tortillas with the fish.",
+    "minutes": null
+   },
+   {
+    "text": "Top with cabbage, tomatoes and the sauce.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 285,
+   "myplate_kcal": 239,
+   "protein_per_serving": 18.0,
+   "myplate_protein": 15.56
+  }
+ },
+ {
+  "slug": "skinny-pizza",
+  "name": "Skinny Pizza",
+  "servings": 4,
+  "minutes": 35,
+  "source_name": "The Best of La Cocina GOYA: Healthy, Tasty, Affordable Latin Cooking/ Lo Mejor de la Cocina GOYA: Cocina Latina Saludable, Rica y Económica GOYA Foods",
+  "source_url": "https://www.myplate.gov/recipes/skinny-pizza",
+  "staples": [
+   "1/2 teaspoon extra virgin olive oil",
+   "2 teaspoons minced garlic"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "175037",
+    "usda_name": "Flour tortilla",
+    "grams": 128.0,
+    "lines": [
+     "4 6\" flour tortillas"
+    ]
+   },
+   {
+    "fdc_id": "169251",
+    "usda_name": "Mushrooms, white, raw",
+    "grams": 140.0,
+    "lines": [
+     "2 cups sliced mushrooms"
+    ]
+   },
+   {
+    "fdc_id": "170427",
+    "usda_name": "Peppers, sweet, green, raw",
+    "grams": 119.0,
+    "lines": [
+     "1 green bell pepper, thinly sliced"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 110.0,
+    "lines": [
+     "1 red onion, thinly sliced"
+    ]
+   },
+   {
+    "fdc_id": "170054",
+    "usda_name": "Tomato products, canned, sauce",
+    "grams": 122.5,
+    "lines": [
+     "1/2 cup tomato sauce, no salt added"
+    ]
+   },
+   {
+    "fdc_id": "170847",
+    "usda_name": "Mozzarella, part skim",
+    "grams": 56.5,
+    "lines": [
+     "1/2 cup shredded fat-free mozzarella cheese"
+    ]
+   },
+   {
+    "fdc_id": "171247",
+    "usda_name": "Cheese, parmesan, grated",
+    "grams": 4.2,
+    "lines": [
+     "2 teaspoons grated reduced-fat Parmesan cheese"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Heat the oven to 400 °F.",
+    "minutes": null
+   },
+   {
+    "text": "Bake the tortillas on baking sheets until crisp, flipping once.",
+    "minutes": 10
+   },
+   {
+    "text": "Cook the mushroom, bell pepper, onion and garlic in oil until soft.",
+    "minutes": 10
+   },
+   {
+    "text": "Top each crust with tomato sauce, vegetables, mozzarella and parmesan.",
+    "minutes": null
+   },
+   {
+    "text": "Bake until the cheese melts.",
+    "minutes": 5
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 170,
+   "myplate_kcal": 211,
+   "protein_per_serving": 8.4,
+   "myplate_protein": 10.68
+  }
+ },
+ {
+  "slug": "slow-cooker-hamburger-stew",
+  "name": "Slow Cooker Hamburger Stew",
+  "servings": 4,
+  "minutes": 258,
+  "source_name": "Montana State University Extension Service Nutrition Education Program",
+  "source_url": "https://www.myplate.gov/recipes/slow-cooker-hamburger-stew",
+  "staples": [
+   "4 cups water",
+   "oregano, basil, or other herbs"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 453.6,
+    "lines": [
+     "1 pound 90% lean ground beef"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 57.5,
+    "lines": [
+     "1/2 cup onion, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 122.0,
+    "lines": [
+     "1 cup carrot, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170026",
+    "usda_name": "Potatoes, flesh and skin, raw",
+    "grams": 300.0,
+    "lines": [
+     "2 cups potatoes, chopped"
+    ]
+   },
+   {
+    "fdc_id": "169988",
+    "usda_name": "Celery, raw",
+    "grams": 101.0,
+    "lines": [
+     "1 cup celery, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 411.1,
+    "lines": [
+     "1 can (14.5 ounces) tomatoes"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "172232",
+    "usda_name": "Basil, fresh",
+    "grams": 24.0,
+    "lines": [
+     "oregano, basil, or other herbs"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Brown the ground beef and drain the fat.",
+    "minutes": 8
+   },
+   {
+    "text": "Put the beef, onion, carrot, potato, celery, tomatoes and water in the slow cooker.",
+    "minutes": null
+   },
+   {
+    "text": "Cook on high until the vegetables are tender.",
+    "minutes": 240
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 299,
+   "myplate_kcal": 257,
+   "protein_per_serving": 25.9,
+   "myplate_protein": 22.75
+  }
+ },
+ {
+  "slug": "spaghetti-and-spinach-pesto",
+  "name": "Spaghetti and Spinach Pesto",
+  "servings": 8,
+  "minutes": 20,
+  "source_name": "MyPlate National Strategic Partners The Grain Chain",
+  "source_url": "https://www.myplate.gov/recipes/spaghetti-and-spinach-pesto",
+  "staples": [
+   "2 tablespoons canola oil",
+   "2 tablespoons chopped parsley",
+   "2 cloves garlic",
+   "1/2 teaspoon salt",
+   "1/2 teaspoon dried basil",
+   "2 tablespoons tub margarine",
+   "1/3 cup water"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169736",
+    "usda_name": "Pasta, dry, enriched",
+    "grams": 453.6,
+    "lines": [
+     "1 pound whole wheat spaghetti, uncooked"
+    ]
+   },
+   {
+    "fdc_id": "168462",
+    "usda_name": "Spinach, raw",
+    "grams": 284.0,
+    "lines": [
+     "1 package 10-ounce frozen spinach, thawed, well drained"
+    ]
+   },
+   {
+    "fdc_id": "171247",
+    "usda_name": "Cheese, parmesan, grated",
+    "grams": 25.0,
+    "lines": [
+     "1/4 cup grated Parmesan cheese"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 56.7,
+    "lines": [
+     "2 ounces crumbled feta cheese"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "170416",
+    "usda_name": "Parsley, fresh",
+    "grams": 7.6,
+    "lines": [
+     "2 tablespoons chopped parsley"
+    ]
+   },
+   {
+    "fdc_id": "172346",
+    "usda_name": "Margarine, regular, 80% fat, composite, stick, with salt",
+    "grams": 28.0,
+    "lines": [
+     "2 tablespoons tub margarine"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Blend the spinach, oil, parmesan, parsley, garlic, salt and basil.",
+    "minutes": null
+   },
+   {
+    "text": "Boil the pasta and drain.",
+    "minutes": 10
+   },
+   {
+    "text": "Toss the pesto with the pasta.",
+    "minutes": null
+   },
+   {
+    "text": "Top with the cheddar.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 286,
+   "myplate_kcal": 331,
+   "protein_per_serving": 10.9,
+   "myplate_protein": 12.85
+  }
+ },
+ {
+  "slug": "spanish-omelet",
+  "name": "Spanish Omelet",
+  "servings": 5,
+  "minutes": 51,
+  "source_name": "Control Your Diabetes for Life: Recipes and Meal Planner Guide US Department of Health and Human Services Centers for Disease Control and Prevention (CDC) National Diabetes Education Program",
+  "source_url": "https://www.myplate.gov/recipes/spanish-omelet",
+  "staples": [
+   "1 tablespoon olive oil",
+   "black pepper and garlic salt with herbs"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "170026",
+    "usda_name": "Potatoes, flesh and skin, raw",
+    "grams": 850.0,
+    "lines": [
+     "5 small potatoes, peeled and sliced"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 55.0,
+    "lines": [
+     "1/2 medium onion, minced"
+    ]
+   },
+   {
+    "fdc_id": "169291",
+    "usda_name": "Squash, summer, zucchini, includes skin, raw",
+    "grams": 196.0,
+    "lines": [
+     "1 medium zucchini, sliced"
+    ]
+   },
+   {
+    "fdc_id": "170108",
+    "usda_name": "Peppers, sweet, red, raw",
+    "grams": 138.0,
+    "lines": [
+     "1 1/2 cups green/red peppers, sliced thin"
+    ]
+   },
+   {
+    "fdc_id": "169251",
+    "usda_name": "Mushrooms, white, raw",
+    "grams": 90.0,
+    "lines": [
+     "5 medium mushrooms, sliced"
+    ]
+   },
+   {
+    "fdc_id": "171287",
+    "usda_name": "Egg, whole, raw",
+    "grams": 150.0,
+    "lines": [
+     "3 eggs"
+    ]
+   },
+   {
+    "fdc_id": "172183",
+    "usda_name": "Egg white, raw",
+    "grams": 165.0,
+    "lines": [
+     "5 egg whites"
+    ]
+   },
+   {
+    "fdc_id": "170847",
+    "usda_name": "Mozzarella, part skim",
+    "grams": 85.0,
+    "lines": [
+     "3 ounces part skim mozzarella cheese, shredded"
+    ]
+   },
+   {
+    "fdc_id": "171247",
+    "usda_name": "Cheese, parmesan, grated",
+    "grams": 5.0,
+    "lines": [
+     "1 tablespoon Parmesan cheese"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Heat the oven to 375 °F.",
+    "minutes": null
+   },
+   {
+    "text": "Boil the potato until tender, then dice.",
+    "minutes": 15
+   },
+   {
+    "text": "Cook the onion until brown, then add the zucchini, bell pepper and mushroom until tender.",
+    "minutes": 6
+   },
+   {
+    "text": "Beat the eggs with pepper and the mozzarella and stir in the vegetables and potato.",
+    "minutes": null
+   },
+   {
+    "text": "Pour into an oiled pan, top with the parmesan and bake until set.",
+    "minutes": 20
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 261,
+   "myplate_kcal": 298,
+   "protein_per_serving": 16.7,
+   "myplate_protein": 16.48
+  }
+ },
+ {
+  "slug": "stuffed-pasta-shells",
+  "name": "Stuffed Pasta Shells",
+  "servings": 8,
+  "minutes": 45,
+  "source_name": "Spend Smart. Eat Smart, Adapted from Easy Stuffed Pasta Shells Iowa State University Extension",
+  "source_url": "https://www.myplate.gov/recipes/stuffed-pasta-shells",
+  "staples": [
+   "1 1/2 teaspoons dried oregano",
+   "1/4 teaspoon black pepper",
+   "1 cup water"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "168462",
+    "usda_name": "Spinach, raw",
+    "grams": 283.5,
+    "lines": [
+     "1 package (10 ounces) frozen chopped spinach, thawed"
+    ]
+   },
+   {
+    "fdc_id": "172182",
+    "usda_name": "Cottage cheese, 2%",
+    "grams": 340.2,
+    "lines": [
+     "12 ounces low-fat cottage cheese"
+    ]
+   },
+   {
+    "fdc_id": "170847",
+    "usda_name": "Mozzarella, part skim",
+    "grams": 169.5,
+    "lines": [
+     "1 1/2 cups part skim mozzarella cheese, shredded, divided"
+    ]
+   },
+   {
+    "fdc_id": "171192",
+    "usda_name": "Sauce, pasta, spaghetti/marinara, ready-to-serve",
+    "grams": 680.4,
+    "lines": [
+     "1 (24 ounce) jar low-sodium spaghetti sauce"
+    ]
+   },
+   {
+    "fdc_id": "169737",
+    "usda_name": "Pasta, cooked",
+    "grams": 170.1,
+    "lines": [
+     "6 ounces large pasta shells, uncooked"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Heat the oven to 375 °F and spray a baking dish.",
+    "minutes": null
+   },
+   {
+    "text": "Squeeze the spinach dry and mix with the cottage cheese, most of the mozzarella, oregano and pepper.",
+    "minutes": null
+   },
+   {
+    "text": "Spread half the pasta sauce with a little water in the dish.",
+    "minutes": null
+   },
+   {
+    "text": "Fill the pasta with the cheese mixture and set them in the dish.",
+    "minutes": null
+   },
+   {
+    "text": "Cover with the rest of the sauce and cheese and bake.",
+    "minutes": 35
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 173,
+   "myplate_kcal": 226,
+   "protein_per_serving": 13.0,
+   "myplate_protein": 15.65
+  }
+ },
+ {
+  "slug": "summer-vegetable-spaghetti",
+  "name": "Summer Vegetable Spaghetti",
+  "servings": 9,
+  "minutes": 30,
+  "source_name": "Stay Young at Heart: Cooking the Heart-Healthy Way US Department of Health and Human Services National Heart, Lung, and Blood Institute",
+  "source_url": "https://www.myplate.gov/recipes/summer-vegetable-spaghetti",
+  "staples": [
+   "2/3 cup water",
+   "2 tablespoons fresh parsley, minced",
+   "1 clove garlic, minced",
+   "1/2 teaspoon chili powder",
+   "1/4 teaspoon salt",
+   "1 dash black pepper",
+   "3 leaves basil, raw"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 230.0,
+    "lines": [
+     "2 cups small yellow onions, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 360.0,
+    "lines": [
+     "2 cups fresh tomatoes, peeled and chopped"
+    ]
+   },
+   {
+    "fdc_id": "168464",
+    "usda_name": "Squash, summer, crookneck and straightneck, raw",
+    "grams": 254.0,
+    "lines": [
+     "2 cups summer squash, thinly sliced"
+    ]
+   },
+   {
+    "fdc_id": "169961",
+    "usda_name": "Beans, snap, green, raw",
+    "grams": 150.0,
+    "lines": [
+     "1 1/2 cups fresh green beans"
+    ]
+   },
+   {
+    "fdc_id": "170459",
+    "usda_name": "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)",
+    "grams": 170.1,
+    "lines": [
+     "1 can (6 ounces) low-sodium tomato paste"
+    ]
+   },
+   {
+    "fdc_id": "169736",
+    "usda_name": "Pasta, dry, enriched",
+    "grams": 453.6,
+    "lines": [
+     "1 pound uncooked spaghetti"
+    ]
+   },
+   {
+    "fdc_id": "171247",
+    "usda_name": "Cheese, parmesan, grated",
+    "grams": 50.0,
+    "lines": [
+     "1/2 cup Parmesan cheese, grated"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "170416",
+    "usda_name": "Parsley, fresh",
+    "grams": 7.6,
+    "lines": [
+     "2 tablespoons fresh parsley, minced"
+    ]
+   },
+   {
+    "fdc_id": "172232",
+    "usda_name": "Basil, fresh",
+    "grams": 72.0,
+    "lines": [
+     "3 leaves basil, raw"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cook the onion, tomatoes, yellow squash, green beans, tomato paste and seasonings in a large pan.",
+    "minutes": 10
+   },
+   {
+    "text": "Boil the pasta and drain.",
+    "minutes": 10
+   },
+   {
+    "text": "Spoon the sauce over the pasta and top with the parmesan.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 256,
+   "myplate_kcal": 293,
+   "protein_per_serving": 10.5,
+   "myplate_protein": 11.97
+  }
+ },
+ {
+  "slug": "taco-soup",
+  "name": "Taco Soup",
+  "servings": 10,
+  "minutes": 63,
+  "source_name": "2009 Recipe Calendar University of Maryland Extension Food Supplement Nutrition Education Program",
+  "source_url": "https://www.myplate.gov/recipes/taco-soup",
+  "staples": [
+   "1 1/2 teaspoons chili powder",
+   "3/4 teaspoon cumin powder",
+   "3/4 teaspoon garlic powder",
+   "1/3 cup water"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 453.6,
+    "lines": [
+     "1 pound lean ground beef"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 822.0,
+    "lines": [
+     "2 cans diced tomatoes"
+    ]
+   },
+   {
+    "fdc_id": "168398",
+    "usda_name": "Corn, sweet, yellow, frozen, kernels cut off cob, unprepared (Includes foods for USDA's Food Distribution Program)",
+    "grams": 408.0,
+    "lines": [
+     "3 cups corn"
+    ]
+   },
+   {
+    "fdc_id": "174285",
+    "usda_name": "Beans, kidney, red, mature seeds, canned, drained solids",
+    "grams": 510.0,
+    "lines": [
+     "2 cans red kidney beans, low-sodium"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Brown the ground beef and drain the fat.",
+    "minutes": 8
+   },
+   {
+    "text": "Add the tomatoes, corn, kidney beans and seasoning.",
+    "minutes": null
+   },
+   {
+    "text": "Simmer on low.",
+    "minutes": 45
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 194,
+   "myplate_kcal": 184,
+   "protein_per_serving": 15.1,
+   "myplate_protein": 14.29
+  }
+ },
+ {
+  "slug": "tastee-burgers",
+  "name": "Tastee Burgers",
+  "servings": 8,
+  "minutes": 48,
+  "source_name": "Favorite Recipes for Family Meals Washington State University Extension",
+  "source_url": "https://www.myplate.gov/recipes/tastee-burgers",
+  "staples": [
+   "3 cups water",
+   "3 cups bread crumbs",
+   "1 teaspoon garlic powder",
+   "1/2 teaspoon oregano",
+   "1/2 teaspoon salt",
+   "3 tablespoons margarine or butter"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "172420",
+    "usda_name": "Lentils, raw",
+    "grams": 240.0,
+    "lines": [
+     "1 1/4 cups dry lentils"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 115.0,
+    "lines": [
+     "1 cup onion"
+    ]
+   },
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 122.0,
+    "lines": [
+     "1 cup carrot"
+    ]
+   },
+   {
+    "fdc_id": "171287",
+    "usda_name": "Egg, whole, raw",
+    "grams": 50.0,
+    "lines": [
+     "1 egg"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 113.4,
+    "lines": [
+     "4 ounces cheddar cheese"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "174928",
+    "usda_name": "Bread, crumbs, dry, grated, plain",
+    "grams": 324.0,
+    "lines": [
+     "3 cups bread crumbs"
+    ]
+   },
+   {
+    "fdc_id": "172346",
+    "usda_name": "Margarine, regular, 80% fat, composite, stick, with salt",
+    "grams": 42.0,
+    "lines": [
+     "3 tablespoons margarine or butter"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Simmer the lentils in water, covered.",
+    "minutes": 15
+   },
+   {
+    "text": "Add the onion, carrot and cook until tender, then cool slightly.",
+    "minutes": 15
+   },
+   {
+    "text": "Stir in bread crumbs, the eggs, garlic powder, oregano and salt.",
+    "minutes": null
+   },
+   {
+    "text": "Shape into patties and brown in butter on both sides.",
+    "minutes": 8
+   },
+   {
+    "text": "Top with the cheddar and serve.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 381,
+   "myplate_kcal": 371,
+   "protein_per_serving": 17.1,
+   "myplate_protein": 17.75
+  }
+ },
+ {
+  "slug": "tex-mex-skillet",
+  "name": "Tex-Mex Skillet",
+  "servings": 8,
+  "minutes": 26,
+  "source_name": "Meeting Your MyPlate Goals on a Budget MyPlate National Strategic Partners Toolkit",
+  "source_url": "https://www.myplate.gov/recipes/tex-mex-skillet",
+  "staples": [
+   "2 cloves garlic",
+   "1/2 cup water",
+   "3/4 teaspoon chili powder",
+   "1/4 teaspoon salt",
+   "1/4 teaspoon ground cumin",
+   "ground black pepper"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169247",
+    "usda_name": "Romaine lettuce",
+    "grams": 270.0,
+    "lines": [
+     "1/2 medium head lettuce"
+    ]
+   },
+   {
+    "fdc_id": "170427",
+    "usda_name": "Peppers, sweet, green, raw",
+    "grams": 119.0,
+    "lines": [
+     "1 medium green bell pepper"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 182.0,
+    "lines": [
+     "1 large tomato"
+    ]
+   },
+   {
+    "fdc_id": "168576",
+    "usda_name": "Peppers, jalapeno, raw",
+    "grams": 14.0,
+    "lines": [
+     "1 small jalapeño pepper"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 110.0,
+    "lines": [
+     "1 medium red onion"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 56.7,
+    "lines": [
+     "2 ounces reduced fat cheddar cheese"
+    ]
+   },
+   {
+    "fdc_id": "173735",
+    "usda_name": "Black beans, cooked",
+    "grams": 255.0,
+    "lines": [
+     "1 can of low-sodium black beans"
+    ]
+   },
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 453.6,
+    "lines": [
+     "1 pound lean ground beef"
+    ]
+   },
+   {
+    "fdc_id": "168398",
+    "usda_name": "Corn, sweet, yellow, frozen, kernels cut off cob, unprepared (Includes foods for USDA's Food Distribution Program)",
+    "grams": 362.7,
+    "lines": [
+     "2 2/3 cups frozen corn"
+    ]
+   },
+   {
+    "fdc_id": "175037",
+    "usda_name": "Flour tortilla",
+    "grams": 360.0,
+    "lines": [
+     "8 whole wheat flour tortillas"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Chop the lettuce, bell pepper and jalapeno; grate the tomatoes, onion and the cheddar.",
+    "minutes": null
+   },
+   {
+    "text": "Brown the ground beef with the garlic and drain.",
+    "minutes": 8
+   },
+   {
+    "text": "Add the black beans and corn, peppers and grated tomato and onion and simmer.",
+    "minutes": 8
+   },
+   {
+    "text": "Serve in warm tortillas with the lettuce and cheese.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 367,
+   "myplate_kcal": 319,
+   "protein_per_serving": 21.8,
+   "myplate_protein": 20.56
+  }
+ },
+ {
+  "slug": "tuna-apple-salad-sandwich",
+  "name": "Tuna Apple Salad Sandwich",
+  "servings": 4,
+  "minutes": 10,
+  "source_name": "Produce for Better Health Foundation",
+  "source_url": "https://www.myplate.gov/recipes/tuna-apple-salad-sandwich",
+  "staples": [
+   "2 tablespoons light mayonnaise",
+   "1/8 teaspoon ground black pepper",
+   "2 tablespoons chopped fresh parsley",
+   "1/2 teaspoon curry powder"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "171688",
+    "usda_name": "Apple, with skin",
+    "grams": 182.0,
+    "lines": [
+     "1 apple"
+    ]
+   },
+   {
+    "fdc_id": "173709",
+    "usda_name": "Tuna, canned in water",
+    "grams": 255.0,
+    "lines": [
+     "1 12-ounce can chunk light tuna, drained"
+    ]
+   },
+   {
+    "fdc_id": "170886",
+    "usda_name": "Yogurt, plain, low fat",
+    "grams": 30.6,
+    "lines": [
+     "2 tablespoons low-fat plain yogurt"
+    ]
+   },
+   {
+    "fdc_id": "168165",
+    "usda_name": "Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)",
+    "grams": 72.5,
+    "lines": [
+     "1/2 cup raisins"
+    ]
+   },
+   {
+    "fdc_id": "170187",
+    "usda_name": "Walnuts",
+    "grams": 30.0,
+    "lines": [
+     "1/4 cup chopped walnuts"
+    ]
+   },
+   {
+    "fdc_id": "169247",
+    "usda_name": "Romaine lettuce",
+    "grams": 80.0,
+    "lines": [
+     "8 leaves lettuce"
+    ]
+   },
+   {
+    "fdc_id": "172688",
+    "usda_name": "Whole-wheat bread",
+    "grams": 256.0,
+    "lines": [
+     "8 slices whole-grain bread"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "171009",
+    "usda_name": "Salad dressing, mayonnaise, regular",
+    "grams": 27.6,
+    "lines": [
+     "2 tablespoons light mayonnaise"
+    ]
+   },
+   {
+    "fdc_id": "170416",
+    "usda_name": "Parsley, fresh",
+    "grams": 7.6,
+    "lines": [
+     "2 tablespoons chopped fresh parsley"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Core and chop the apple.",
+    "minutes": null
+   },
+   {
+    "text": "Mix the apple with the yogurt, raisins and walnuts, then fold in the tuna.",
+    "minutes": null
+   },
+   {
+    "text": "Make sandwiches on the bread with the lettuce.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 399,
+   "myplate_kcal": 422,
+   "protein_per_serving": 23.0,
+   "myplate_protein": 27.69
+  }
+ },
+ {
+  "slug": "tuna-melt-burger",
+  "name": "Tuna Melt Burger",
+  "servings": 6,
+  "minutes": 25,
+  "source_name": "Texas Cooperative Extension Expanded Nutrition Program The Texas A&M University System",
+  "source_url": "https://www.myplate.gov/recipes/tuna-melt-burger",
+  "staples": [
+   "1/4 cup light mayonnaise",
+   "1/4 teaspoon salt",
+   "1/8 teaspoon black pepper"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "173709",
+    "usda_name": "Tuna, canned in water",
+    "grams": 113.0,
+    "lines": [
+     "1 can tuna, water packed"
+    ]
+   },
+   {
+    "fdc_id": "169988",
+    "usda_name": "Celery, raw",
+    "grams": 80.0,
+    "lines": [
+     "2 celery"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 56.5,
+    "lines": [
+     "1/2 cup American cheese"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 10.0,
+    "lines": [
+     "1 tablespoon instant minced onion"
+    ]
+   },
+   {
+    "fdc_id": "172688",
+    "usda_name": "Whole-wheat bread",
+    "grams": 340.2,
+    "lines": [
+     "12 whole wheat bread"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "171009",
+    "usda_name": "Salad dressing, mayonnaise, regular",
+    "grams": 55.0,
+    "lines": [
+     "1/4 cup light mayonnaise"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 350 °F.",
+    "minutes": null
+   },
+   {
+    "text": "Mix the tuna with the celery, cheddar and onion, light mayonnaise, salt and pepper.",
+    "minutes": null
+   },
+   {
+    "text": "Spread on the bread, top with a second slice and wrap in foil.",
+    "minutes": null
+   },
+   {
+    "text": "Bake until hot and melty.",
+    "minutes": 15
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 262,
+   "myplate_kcal": 261,
+   "protein_per_serving": 13.1,
+   "myplate_protein": 14.31
+  }
+ },
+ {
+  "slug": "tuna-pasta",
+  "name": "Tuna Pasta",
+  "servings": 4,
+  "minutes": 30,
+  "source_name": "Eating Smart, Being Active Colorado State University and University of California at Davis",
+  "source_url": "https://www.myplate.gov/recipes/tuna-pasta",
+  "staples": [
+   "1 tablespoon vegetable oil",
+   "salt",
+   "black pepper"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169736",
+    "usda_name": "Pasta, dry, enriched",
+    "grams": 226.8,
+    "lines": [
+     "8 ounces uncooked spaghetti"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 70.0,
+    "lines": [
+     "1 small onion"
+    ]
+   },
+   {
+    "fdc_id": "170379",
+    "usda_name": "Broccoli, raw",
+    "grams": 44.0,
+    "lines": [
+     "1/2 cup broccoli"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 270.0,
+    "lines": [
+     "1 1/2 cups tomato-based pasta sauce"
+    ]
+   },
+   {
+    "fdc_id": "173709",
+    "usda_name": "Tuna, canned in water",
+    "grams": 113.0,
+    "lines": [
+     "1 can water packed tuna"
+    ]
+   },
+   {
+    "fdc_id": "171247",
+    "usda_name": "Cheese, parmesan, grated",
+    "grams": 10,
+    "lines": [
+     "Parmesan cheese"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Boil the pasta and drain.",
+    "minutes": 10
+   },
+   {
+    "text": "Cook the onion and broccoli in oil until soft.",
+    "minutes": 5
+   },
+   {
+    "text": "Stir in the tomatoes and simmer.",
+    "minutes": 3
+   },
+   {
+    "text": "Add the tuna just to heat it, then toss with the pasta and top with the parmesan.",
+    "minutes": 2
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 268,
+   "myplate_kcal": 350,
+   "protein_per_serving": 14.7,
+   "myplate_protein": 16.54
+  }
+ },
+ {
+  "slug": "tuna-pasta-casserole",
+  "name": "Tuna Pasta Casserole",
+  "servings": 6,
+  "minutes": 55,
+  "source_name": "Simple Healthy Recipes Oklahoma Nutrition Information and Education ONIE Project",
+  "source_url": "https://www.myplate.gov/recipes/tuna-pasta-casserole",
+  "staples": [
+   "1/2 tablespoon oil",
+   "1 can cream of mushroom soup, reduced sodium",
+   "parsley"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169736",
+    "usda_name": "Pasta, dry, enriched",
+    "grams": 340.2,
+    "lines": [
+     "12 ounces pasta shells, or other pasta"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 57.5,
+    "lines": [
+     "1/2 cup onion"
+    ]
+   },
+   {
+    "fdc_id": "170427",
+    "usda_name": "Peppers, sweet, green, raw",
+    "grams": 46.0,
+    "lines": [
+     "1/2 cup green pepper"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 411.0,
+    "lines": [
+     "1 can low-sodium diced tomatoes"
+    ]
+   },
+   {
+    "fdc_id": "173709",
+    "usda_name": "Tuna, canned in water",
+    "grams": 226.0,
+    "lines": [
+     "2 cans water packed tuna"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 28.0,
+    "lines": [
+     "shredded cheese"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "171155",
+    "usda_name": "Soup, cream of mushroom, canned, condensed",
+    "grams": 252.0,
+    "lines": [
+     "1 can cream of mushroom soup, reduced sodium"
+    ]
+   },
+   {
+    "fdc_id": "170416",
+    "usda_name": "Parsley, fresh",
+    "grams": 1.0,
+    "lines": [
+     "parsley"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 350 °F.",
+    "minutes": null
+   },
+   {
+    "text": "Boil the pasta and drain.",
+    "minutes": 10
+   },
+   {
+    "text": "Cook the onion and bell pepper in oil, then stir in the cream soup, tomatoes and tuna.",
+    "minutes": 5
+   },
+   {
+    "text": "Mix with the pasta in a baking dish and bake until bubbly.",
+    "minutes": 25
+   },
+   {
+    "text": "Top with the cheddar and bake until it melts.",
+    "minutes": 5
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 312,
+   "myplate_kcal": 341,
+   "protein_per_serving": 17.1,
+   "myplate_protein": 17.95
+  }
+ },
+ {
+  "slug": "tuna-quesadillas",
+  "name": "Tuna Quesadillas",
+  "servings": 4,
+  "minutes": 15,
+  "source_name": "Utah State University Cooperative Extension",
+  "source_url": "https://www.myplate.gov/recipes/tuna-quesadillas",
+  "staples": [
+   "1 tablespoon light mayonnaise"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "173709",
+    "usda_name": "Tuna, canned in water",
+    "grams": 113.0,
+    "lines": [
+     "1 can tuna fish, packed in water"
+    ]
+   },
+   {
+    "fdc_id": "175037",
+    "usda_name": "Flour tortilla",
+    "grams": 180.0,
+    "lines": [
+     "4 flour tortillas"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 56.5,
+    "lines": [
+     "1/2 cup reduced-fat cheddar cheese"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "171009",
+    "usda_name": "Salad dressing, mayonnaise, regular",
+    "grams": 13.8,
+    "lines": [
+     "1 tablespoon light mayonnaise"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix the tuna with a little mayonnaise.",
+    "minutes": null
+   },
+   {
+    "text": "Spread over half of each tortillas, add the cheddar and fold.",
+    "minutes": null
+   },
+   {
+    "text": "Cook in a dry skillet until golden on both sides and the cheese melts.",
+    "minutes": 5
+   },
+   {
+    "text": "Cut into wedges.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 242,
+   "myplate_kcal": 216,
+   "protein_per_serving": 12.4,
+   "myplate_protein": 13.04
+  }
+ },
+ {
+  "slug": "tuna-veggie-picnic-sandwich",
+  "name": "Tuna Veggie Picnic Sandwich",
+  "servings": 6,
+  "minutes": 10,
+  "source_name": "Created by the Grain Foods Foundation, a member of the MyPlate National Strategic Partnership Program",
+  "source_url": "https://www.myplate.gov/recipes/tuna-veggie-picnic-sandwich",
+  "staples": [
+   "1/4 cup low-fat mayonnaise",
+   "2 tablespoons Dijon mustard",
+   "2 teaspoons lemon juice"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "173709",
+    "usda_name": "Tuna, canned in water",
+    "grams": 340.2,
+    "lines": [
+     "12 ounces albacore tuna"
+    ]
+   },
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 30.5,
+    "lines": [
+     "1/4 cup carrots, shredded"
+    ]
+   },
+   {
+    "fdc_id": "170108",
+    "usda_name": "Peppers, sweet, red, raw",
+    "grams": 23.0,
+    "lines": [
+     "1/4 cup red bell peppers, thinly sliced"
+    ]
+   },
+   {
+    "fdc_id": "169988",
+    "usda_name": "Celery, raw",
+    "grams": 25.2,
+    "lines": [
+     "1/4 cup celery, diced"
+    ]
+   },
+   {
+    "fdc_id": "169247",
+    "usda_name": "Romaine lettuce",
+    "grams": 60.0,
+    "lines": [
+     "6 romaine lettuce leaves, torn in half"
+    ]
+   },
+   {
+    "fdc_id": "172688",
+    "usda_name": "Whole-wheat bread",
+    "grams": 384.0,
+    "lines": [
+     "12 slices whole wheat bread"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "171009",
+    "usda_name": "Salad dressing, mayonnaise, regular",
+    "grams": 55.0,
+    "lines": [
+     "1/4 cup low-fat mayonnaise"
+    ]
+   },
+   {
+    "fdc_id": "167747",
+    "usda_name": "Lemon juice, raw",
+    "grams": 10.2,
+    "lines": [
+     "2 teaspoons lemon juice"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix the tuna with mayonnaise, Dijon mustard and lemon juice.",
+    "minutes": null
+   },
+   {
+    "text": "Stir in the carrot, bell pepper and celery.",
+    "minutes": null
+   },
+   {
+    "text": "Layer the lettuce and tuna on the bread and close the sandwiches.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 278,
+   "myplate_kcal": 266,
+   "protein_per_serving": 19.3,
+   "myplate_protein": 20.21
+  }
+ },
+ {
+  "slug": "turkey-meatloaf",
+  "name": "Turkey Meatloaf",
+  "servings": 5,
+  "minutes": 35,
+  "source_name": "Delicious Heart-Healthy Latino Recipes/ Platillos Latinos Sabrosos y Saludables US Department of Health and Human Services National Heart, Lung, and Blood Institute",
+  "source_url": "https://www.myplate.gov/recipes/turkey-meatloaf",
+  "staples": [
+   "1/4 cup ketchup",
+   "2 garlic cloves"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "171505",
+    "usda_name": "Turkey, Ground, raw",
+    "grams": 453.6,
+    "lines": [
+     "1 pound ground turkey"
+    ]
+   },
+   {
+    "fdc_id": "173904",
+    "usda_name": "Oats, rolled, dry",
+    "grams": 40.9,
+    "lines": [
+     "1/2 cup oats"
+    ]
+   },
+   {
+    "fdc_id": "171287",
+    "usda_name": "Egg, whole, raw",
+    "grams": 50.0,
+    "lines": [
+     "1 egg"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 10.0,
+    "lines": [
+     "1 tablespoon onion"
+    ]
+   },
+   {
+    "fdc_id": "169988",
+    "usda_name": "Celery, raw",
+    "grams": 80.0,
+    "lines": [
+     "2 celery stalks"
+    ]
+   },
+   {
+    "fdc_id": "170427",
+    "usda_name": "Peppers, sweet, green, raw",
+    "grams": 59.5,
+    "lines": [
+     "1/2 green pepper"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "168556",
+    "usda_name": "Catsup",
+    "grams": 60.0,
+    "lines": [
+     "1/4 cup ketchup"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Heat the oven to 350 °F.",
+    "minutes": null
+   },
+   {
+    "text": "Mix the ground turkey, oats, eggs and onion, celery and bell pepper.",
+    "minutes": null
+   },
+   {
+    "text": "Press into a loaf pan and bake until cooked through.",
+    "minutes": 25
+   },
+   {
+    "text": "Slice and serve.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 197,
+   "myplate_kcal": 233,
+   "protein_per_serving": 20.5,
+   "myplate_protein": 18.75
+  }
+ },
+ {
+  "slug": "turkey-patties",
+  "name": "Turkey Patties",
+  "servings": 4,
+  "minutes": 20,
+  "source_name": "Quick and Healthy Meals: Tips and Tools for Planning Meals for Your Family Ohio State University Cooperative Extension Cuyahoga County",
+  "source_url": "https://www.myplate.gov/recipes/turkey-patties",
+  "staples": [
+   "1 cup bread crumbs",
+   "3 teaspoons prepared mustard",
+   "nonstick cooking spray"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "171505",
+    "usda_name": "Turkey, Ground, raw",
+    "grams": 567.0,
+    "lines": [
+     "1 1/4 pounds ground turkey"
+    ]
+   },
+   {
+    "fdc_id": "171287",
+    "usda_name": "Egg, whole, raw",
+    "grams": 50.0,
+    "lines": [
+     "1 egg"
+    ]
+   },
+   {
+    "fdc_id": "170005",
+    "usda_name": "Onions, spring or scallions (includes tops and bulb), raw",
+    "grams": 25.0,
+    "lines": [
+     "1/4 cup green onion"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "174928",
+    "usda_name": "Bread, crumbs, dry, grated, plain",
+    "grams": 108.0,
+    "lines": [
+     "1 cup bread crumbs"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Mix the ground turkey, bread crumbs, eggs, green onions and mustard and shape into 4 patties.",
+    "minutes": null
+   },
+   {
+    "text": "Cook in a sprayed skillet, turning once, until cooked through.",
+    "minutes": 10
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 336,
+   "myplate_kcal": 385,
+   "protein_per_serving": 33.2,
+   "myplate_protein": 30.34
+  }
+ },
+ {
+  "slug": "turkey-stew",
+  "name": "Turkey Stew",
+  "servings": 4,
+  "minutes": 47,
+  "source_name": "Montana State University Extension Service",
+  "source_url": "https://www.myplate.gov/recipes/turkey-stew",
+  "staples": [
+   "2 teaspoons vegetable oil",
+   "1 clove garlic",
+   "2 cups water",
+   "salt and pepper",
+   "Italian seasoning"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 57.5,
+    "lines": [
+     "1/2 cup onion"
+    ]
+   },
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 244.0,
+    "lines": [
+     "4 carrots"
+    ]
+   },
+   {
+    "fdc_id": "169988",
+    "usda_name": "Celery, raw",
+    "grams": 80.0,
+    "lines": [
+     "2 celery stalks"
+    ]
+   },
+   {
+    "fdc_id": "170026",
+    "usda_name": "Potatoes, flesh and skin, raw",
+    "grams": 426.0,
+    "lines": [
+     "2 medium potatoes"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 411.0,
+    "lines": [
+     "1 can diced tomatoes"
+    ]
+   },
+   {
+    "fdc_id": "171505",
+    "usda_name": "Turkey, Ground, raw",
+    "grams": 372.4,
+    "lines": [
+     "2 cups turkey"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Cook the onion, carrot, celery and garlic in oil.",
+    "minutes": 2
+   },
+   {
+    "text": "Add the potato and tomatoes, the ground turkey and water and bring to a boil.",
+    "minutes": 5
+   },
+   {
+    "text": "Simmer until the vegetables are tender.",
+    "minutes": 30
+   },
+   {
+    "text": "Season to taste.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 272,
+   "myplate_kcal": 248,
+   "protein_per_serving": 22.2,
+   "myplate_protein": 23.52
+  }
+ },
+ {
+  "slug": "turkey-stuffed-cabbage",
+  "name": "Turkey Stuffed Cabbage",
+  "servings": 5,
+  "minutes": 63,
+  "source_name": "A Healthier You: Based on the Dietary Guidelines for Americans US Department of Health and Human Services Office of Disease Prevention and Health Promotion",
+  "source_url": "https://www.myplate.gov/recipes/turkey-stuffed-cabbage",
+  "staples": [
+   "1 tablespoon lemon juice",
+   "1 cup water",
+   "1/8 teaspoon black pepper",
+   "1 cup water",
+   "1 tablespoon lemon juice",
+   "2 tablespoons brown sugar",
+   "1 tablespoon corn starch"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169975",
+    "usda_name": "Cabbage, raw",
+    "grams": 900.0,
+    "lines": [
+     "1 head of cabbage"
+    ]
+   },
+   {
+    "fdc_id": "174030",
+    "usda_name": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "grams": 226.8,
+    "lines": [
+     "1/2 pound ground beef"
+    ]
+   },
+   {
+    "fdc_id": "171505",
+    "usda_name": "Turkey, Ground, raw",
+    "grams": 226.8,
+    "lines": [
+     "1/2 pound ground turkey"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 180.0,
+    "lines": [
+     "1 small onion",
+     "1 onion"
+    ]
+   },
+   {
+    "fdc_id": "172688",
+    "usda_name": "Whole-wheat bread",
+    "grams": 32.0,
+    "lines": [
+     "1 slice whole wheat bread"
+    ]
+   },
+   {
+    "fdc_id": "170457",
+    "usda_name": "Tomato, raw",
+    "grams": 411.0,
+    "lines": [
+     "1 can diced tomatoes, low-sodium"
+    ]
+   },
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 61.0,
+    "lines": [
+     "1 carrot"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "167747",
+    "usda_name": "Lemon juice, raw",
+    "grams": 30.4,
+    "lines": [
+     "1 tablespoon lemon juice",
+     "1 tablespoon lemon juice"
+    ]
+   },
+   {
+    "fdc_id": "168833",
+    "usda_name": "Sugars, brown",
+    "grams": 18.1,
+    "lines": [
+     "2 tablespoons brown sugar"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Simmer 10 outer cabbage leaves until soft, and shred a little more.",
+    "minutes": 5
+   },
+   {
+    "text": "Brown the ground beef, ground turkey and onion and drain.",
+    "minutes": 8
+   },
+   {
+    "text": "Mix the meat with bread crumbs, a little tomatoes juice and pepper.",
+    "minutes": null
+   },
+   {
+    "text": "Roll the filling in the leaves and simmer with the tomatoes, carrot, corn and shredded cabbage.",
+    "minutes": 40
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 257,
+   "myplate_kcal": 279,
+   "protein_per_serving": 22.4,
+   "myplate_protein": 20.51
+  }
+ },
+ {
+  "slug": "vegetable-soup-chicken",
+  "name": "Vegetable Soup with Chicken",
+  "servings": 6,
+  "minutes": 45,
+  "source_name": "A Harvest of Recipes with USDA Foods Adapted from a recipe by Natalie Gibson, San Pasqual Reservation",
+  "source_url": "https://www.myplate.gov/recipes/vegetable-soup-chicken",
+  "staples": [
+   "3 cups water"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "171077",
+    "usda_name": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+    "grams": 255.0,
+    "lines": [
+     "1 can chicken"
+    ]
+   },
+   {
+    "fdc_id": "168398",
+    "usda_name": "Corn, sweet, yellow, frozen, kernels cut off cob, unprepared (Includes foods for USDA's Food Distribution Program)",
+    "grams": 300.0,
+    "lines": [
+     "3 ears corn"
+    ]
+   },
+   {
+    "fdc_id": "170016",
+    "usda_name": "Peas, green, frozen, unprepared (Includes foods for USDA's Food Distribution Program)",
+    "grams": 250.0,
+    "lines": [
+     "1 can low-sodium peas"
+    ]
+   },
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 453.6,
+    "lines": [
+     "1 pound fresh carrots, peeled and diced"
+    ]
+   },
+   {
+    "fdc_id": "170026",
+    "usda_name": "Potatoes, flesh and skin, raw",
+    "grams": 907.2,
+    "lines": [
+     "2 pounds potatoes, peeled and diced"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Heat the chicken in water until hot.",
+    "minutes": 5
+   },
+   {
+    "text": "Add the corn, peas, carrot and potato.",
+    "minutes": null
+   },
+   {
+    "text": "Bring to a boil, then simmer until the vegetables are tender.",
+    "minutes": 30
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 274,
+   "myplate_kcal": 342,
+   "protein_per_serving": 17.1,
+   "myplate_protein": 22.65
+  }
+ },
+ {
+  "slug": "veggie-omelet-mug",
+  "name": "Veggie Omelet in a Mug",
+  "servings": 1,
+  "minutes": 12,
+  "source_name": "Food Hero Oregon State University Cooperative Extension Service",
+  "source_url": "https://www.myplate.gov/recipes/veggie-omelet-mug",
+  "staples": [
+   "1 pinch salt",
+   "1 pinch black pepper"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "171287",
+    "usda_name": "Egg, whole, raw",
+    "grams": 100.0,
+    "lines": [
+     "2 eggs"
+    ]
+   },
+   {
+    "fdc_id": "171267",
+    "usda_name": "Milk, 2%",
+    "grams": 30.5,
+    "lines": [
+     "2 tablespoons fat-free (skim) milk"
+    ]
+   },
+   {
+    "fdc_id": "169251",
+    "usda_name": "Mushrooms, white, raw",
+    "grams": 17.5,
+    "lines": [
+     "1/4 cup finely chopped mushrooms"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 14.1,
+    "lines": [
+     "2 tablespoons low-fat cheddar cheese, shredded"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Grease a large microwave-safe mug.",
+    "minutes": null
+   },
+   {
+    "text": "Beat the eggs, milk, salt and pepper in the mug and stir in the mushroom and cheddar.",
+    "minutes": null
+   },
+   {
+    "text": "Microwave, stir, then microwave until puffed and set.",
+    "minutes": 2
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 219,
+   "myplate_kcal": 203,
+   "protein_per_serving": 17.3,
+   "myplate_protein": 17.79
+  }
+ },
+ {
+  "slug": "veggie-pizza-pita-pockets",
+  "name": "Veggie Pizza Pita Pockets",
+  "servings": 1,
+  "minutes": 11,
+  "source_name": "Adapted from CSAAC (Community Services for Autistic Adults and Children)",
+  "source_url": "https://www.myplate.gov/recipes/veggie-pizza-pita-pockets",
+  "staples": [],
+  "ingredients": [
+   {
+    "fdc_id": "174916",
+    "usda_name": "Bread, pita, whole-wheat",
+    "grams": 28.0,
+    "lines": [
+     "1 pita, whole wheat"
+    ]
+   },
+   {
+    "fdc_id": "170054",
+    "usda_name": "Tomato products, canned, sauce",
+    "grams": 30.6,
+    "lines": [
+     "2 tablespoons low-sodium tomato sauce"
+    ]
+   },
+   {
+    "fdc_id": "170847",
+    "usda_name": "Mozzarella, part skim",
+    "grams": 28.4,
+    "lines": [
+     "1 slice part-skim mozzarella cheese"
+    ]
+   },
+   {
+    "fdc_id": "170108",
+    "usda_name": "Peppers, sweet, red, raw",
+    "grams": 119.0,
+    "lines": [
+     "green and red bell peppers, sliced"
+    ]
+   },
+   {
+    "fdc_id": "169251",
+    "usda_name": "Mushrooms, white, raw",
+    "grams": 18.0,
+    "lines": [
+     "mushrooms, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170379",
+    "usda_name": "Broccoli, raw",
+    "grams": 5.5,
+    "lines": [
+     "1/16 cup broccoli, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 10.0,
+    "lines": [
+     "1 tablespoon red onion, chopped"
+    ]
+   },
+   {
+    "fdc_id": "168462",
+    "usda_name": "Spinach, raw",
+    "grams": 30,
+    "lines": [
+     "spinach, shredded"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Spread tomato sauce on one pita half.",
+    "minutes": null
+   },
+   {
+    "text": "Add the bell pepper, mushroom, broccoli, onion, spinach and the mozzarella.",
+    "minutes": null
+   },
+   {
+    "text": "Cover with the other half and microwave until the cheese melts.",
+    "minutes": 1
+   },
+   {
+    "text": "Slice and let cool a moment.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 201,
+   "myplate_kcal": 225,
+   "protein_per_serving": 12.9,
+   "myplate_protein": 11.19
+  }
+ },
+ {
+  "slug": "veggie-quesadillas",
+  "name": "Veggie Quesadillas",
+  "servings": 4,
+  "minutes": 24,
+  "source_name": "University of Maryland Extension Food Supplement Nutrition Education Program",
+  "source_url": "https://www.myplate.gov/recipes/veggie-quesadillas",
+  "staples": [
+   "cooking oil spray",
+   "1/2 cup of fresh salsa"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169291",
+    "usda_name": "Squash, summer, zucchini, includes skin, raw",
+    "grams": 196.0,
+    "lines": [
+     "1 medium zucchini, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170379",
+    "usda_name": "Broccoli, raw",
+    "grams": 300.0,
+    "lines": [
+     "1/2 broccoli head, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170427",
+    "usda_name": "Peppers, sweet, green, raw",
+    "grams": 119.0,
+    "lines": [
+     "1 medium green bell pepper, seeded and chopped"
+    ]
+   },
+   {
+    "fdc_id": "170000",
+    "usda_name": "Onion, raw",
+    "grams": 110.0,
+    "lines": [
+     "1 medium onion, peeled and chopped"
+    ]
+   },
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 61.0,
+    "lines": [
+     "1 medium carrot, shredded"
+    ]
+   },
+   {
+    "fdc_id": "175037",
+    "usda_name": "Flour tortilla",
+    "grams": 180.0,
+    "lines": [
+     "4 medium whole wheat tortillas"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 113.0,
+    "lines": [
+     "1 cup low-fat cheddar cheese, shredded"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "174524",
+    "usda_name": "Sauce, salsa, ready-to-serve",
+    "grams": 129.5,
+    "lines": [
+     "1/2 cup of fresh salsa"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Cook the zucchini, broccoli, bell pepper, onion and carrot in a sprayed pan, then set aside.",
+    "minutes": 5
+   },
+   {
+    "text": "Lay a tortillas in the pan and top with half the vegetables and cheddar and a second tortilla.",
+    "minutes": null
+   },
+   {
+    "text": "Cook until the cheese starts to melt, then flip and cook the other side.",
+    "minutes": 9
+   },
+   {
+    "text": "Cut into wedges.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 318,
+   "myplate_kcal": 304,
+   "protein_per_serving": 14.1,
+   "myplate_protein": 15.73
+  }
+ },
+ {
+  "slug": "veggie-stuffed-pita",
+  "name": "Veggie Stuffed Pita",
+  "servings": 12,
+  "minutes": 15,
+  "source_name": "Wellness Ways Resource Book University of Illinois Extension Service",
+  "source_url": "https://www.myplate.gov/recipes/veggie-stuffed-pita",
+  "staples": [
+   "1/2 teaspoon oregano",
+   "1/4 teaspoon black pepper",
+   "1/4 teaspoon garlic powder",
+   "1/4 teaspoon onion powder",
+   "2 tablespoons vegetable oil"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "170379",
+    "usda_name": "Broccoli, raw",
+    "grams": 176.0,
+    "lines": [
+     "2 cups broccoli, chopped"
+    ]
+   },
+   {
+    "fdc_id": "170393",
+    "usda_name": "Carrots, raw",
+    "grams": 60.0,
+    "lines": [
+     "15 baby carrots or 4 regular"
+    ]
+   },
+   {
+    "fdc_id": "169291",
+    "usda_name": "Squash, summer, zucchini, includes skin, raw",
+    "grams": 392.0,
+    "lines": [
+     "2 medium zucchinis"
+    ]
+   },
+   {
+    "fdc_id": "173414",
+    "usda_name": "Cheddar cheese",
+    "grams": 340.2,
+    "lines": [
+     "12 ounces low-fat cheddar cheese"
+    ]
+   },
+   {
+    "fdc_id": "174916",
+    "usda_name": "Bread, pita, whole-wheat",
+    "grams": 336.0,
+    "lines": [
+     "12 (4-inch) whole wheat mini pitas"
+    ]
+   }
+  ],
+  "staple_foods": [],
+  "steps": [
+   {
+    "text": "Cut the broccoli, carrot and zucchini into small pieces and grate the cheddar.",
+    "minutes": null
+   },
+   {
+    "text": "Stir-fry the vegetables in oil with oregano, pepper, garlic and onion powder until tender.",
+    "minutes": 5
+   },
+   {
+    "text": "Fill the pita with the vegetables and cheese.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 200,
+   "myplate_kcal": 201,
+   "protein_per_serving": 10.1,
+   "myplate_protein": 11.41
+  }
+ },
+ {
+  "slug": "zingy-lemon-chicken-pasta",
+  "name": "Zingy Lemon Chicken Pasta",
+  "servings": 4,
+  "minutes": 22,
+  "source_name": "MyPlate National Strategic Partners The Grain Chain",
+  "source_url": "https://www.myplate.gov/recipes/zingy-lemon-chicken-pasta",
+  "staples": [
+   "1 tablespoon tub margarine",
+   "1 tablespoon olive oil",
+   "1 clove large garlic, minced",
+   "1/4 cup all-purpose flour",
+   "1/4 teaspoon salt",
+   "1/8 teaspoon black pepper",
+   "1/8 teaspoon cayenne pepper",
+   "1 1/3 cups chicken broth",
+   "2 teaspoons prepared mustard",
+   "1/4 cup freshly squeezed lemon juice",
+   "1/4 teaspoon paprika"
+  ],
+  "ingredients": [
+   {
+    "fdc_id": "169736",
+    "usda_name": "Pasta, dry, enriched",
+    "grams": 226.8,
+    "lines": [
+     "8 ounces whole wheat spaghetti, uncooked"
+    ]
+   },
+   {
+    "fdc_id": "171077",
+    "usda_name": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+    "grams": 567.0,
+    "lines": [
+     "1 1/4 lbs. boneless, skinless chicken breast"
+    ]
+   },
+   {
+    "fdc_id": "170005",
+    "usda_name": "Onions, spring or scallions (includes tops and bulb), raw",
+    "grams": 87.0,
+    "lines": [
+     "5 green onions (scallions), sliced",
+     "2 tablespoons chopped chives or green onions (scallions)"
+    ]
+   },
+   {
+    "fdc_id": "171269",
+    "usda_name": "Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)",
+    "grams": 163.3,
+    "lines": [
+     "2/3 cup skim milk"
+    ]
+   },
+   {
+    "fdc_id": "170567",
+    "usda_name": "Almonds",
+    "grams": 23.8,
+    "lines": [
+     "1/4 cup chopped almonds"
+    ]
+   }
+  ],
+  "staple_foods": [
+   {
+    "fdc_id": "172346",
+    "usda_name": "Margarine, regular, 80% fat, composite, stick, with salt",
+    "grams": 14.0,
+    "lines": [
+     "1 tablespoon tub margarine"
+    ]
+   },
+   {
+    "fdc_id": "168894",
+    "usda_name": "Wheat flour, white, all-purpose, enriched, bleached",
+    "grams": 31.2,
+    "lines": [
+     "1/4 cup all-purpose flour"
+    ]
+   },
+   {
+    "fdc_id": "174536",
+    "usda_name": "Soup, chicken broth, ready-to-serve",
+    "grams": 332.0,
+    "lines": [
+     "1 1/3 cups chicken broth"
+    ]
+   },
+   {
+    "fdc_id": "167747",
+    "usda_name": "Lemon juice, raw",
+    "grams": 61.0,
+    "lines": [
+     "1/4 cup freshly squeezed lemon juice"
+    ]
+   }
+  ],
+  "steps": [
+   {
+    "text": "Whisk flour, salt, pepper and cayenne with the broth and milk and cook, stirring, until thick.",
+    "minutes": 5
+   },
+   {
+    "text": "Stir in mustard and lemon juice.",
+    "minutes": null
+   },
+   {
+    "text": "Cook the chicken, green onions and garlic in oil until the chicken is done.",
+    "minutes": 7
+   },
+   {
+    "text": "Toss the pasta with the sauce and chicken and top with the almonds.",
+    "minutes": null
+   }
+  ],
+  "check": {
+   "kcal_per_serving": 498,
+   "myplate_kcal": 561,
+   "protein_per_serving": 43.7,
+   "myplate_protein": 44.79
+  }
+ }
+]
