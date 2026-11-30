@@ -122,7 +122,7 @@ def save_daily_record(
     log_quality = (
         day_totals["entries_with_kcal"] / entries
         if entries
-        else 1.0
+        else 0.0
     )
 
     row = {

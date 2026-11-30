@@ -10,7 +10,6 @@ from routers.readiness import router as readiness_router
 from routers.gap_closer import router as gap_closer_router
 from routers.predict_meal import router as predict_meal_router
 from routers.next_set import router as next_set_router
-from routers.receipt import router as receipt_router
 from routers.barcode import router as barcode_router
 from routers.recompute import router as recompute_router
 
@@ -74,7 +73,6 @@ app.include_router(readiness_router)
 app.include_router(gap_closer_router)
 app.include_router(predict_meal_router)
 app.include_router(next_set_router)
-app.include_router(receipt_router)
 app.include_router(barcode_router)
 app.include_router(recompute_router)
 
