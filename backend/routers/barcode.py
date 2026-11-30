@@ -83,7 +83,7 @@ async def lookup_barcode(
 ):
     barcode = barcode.strip()
     if len(barcode) == 12 and barcode.isdigit():
-         barcode = "0" + barcode
+        barcode = "0" + barcode
 
     """
     Look up a barcode in Supabase first.
@@ -149,7 +149,9 @@ async def lookup_barcode(
     brand = brands.split(",")[0].strip() if brands else None
 
     serving_g = numeric_value(product.get("serving_quantity"))
-    serving_label = product.get("serving_size")
+    serving_label = product.get("serving_size") or (
+        f"{serving_g:g} g" if serving_g is not None else None
+    )
 
     source_id = product.get("code") or barcode
     nutriments = product.get("nutriments") or {}
@@ -203,10 +205,9 @@ async def lookup_barcode(
     nutrient_values = {}
 
     for off_field, nutrient_code in NUTRIENT_FIELDS.items():
-        amount = numeric_value(nutriments.get(off_field))
-
-        if amount is not None:
-            nutrient_values[nutrient_code] = amount
+        nutrient_values[nutrient_code] = numeric_value(
+            nutriments.get(off_field)
+        )
 
     if nutrient_values:
         try:
@@ -233,7 +234,7 @@ async def lookup_barcode(
                         "food_id": food["id"],
                         "nutrient_id": nutrient_id,
                         "amount_per_100g": amount,
-                        "is_known": True,
+                        "is_known": amount is not None,
                     })
 
             if nutrient_rows:
