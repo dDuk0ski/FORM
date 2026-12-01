@@ -7,12 +7,17 @@ import { Button, Screen } from '@/components';
 // expires_on, opened) from Supabase, soonest expiry first.
 // TODO(Pantry): add an item by food search or barcode, with quantity and
 // expiry date. Barcode lookup goes through the server (Open Food Facts, cached in `foods`).
-// TODO(Pantry, stretch goal): receipt scanning — upload to Supabase Storage, then
-// ml.parseReceipt (POST /receipt); confirm every item, flag confidence < 0.6.
+// Receipt scanning: /scan-receipt reads the receipt on the phone (Vision OCR + the on-device
+// model) and adds the items the user ticks.
 export default function PantryScreen() {
   return (
     <Screen title="Pantry">
       <Button title="Add item" onPress={() => router.push('/pantry-item')} />
+      <Button
+        title="Scan receipt"
+        variant="secondary"
+        onPress={() => router.push('/scan-receipt')}
+      />
     </Screen>
   );
 }

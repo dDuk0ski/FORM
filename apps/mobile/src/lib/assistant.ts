@@ -163,6 +163,8 @@ export function labelPer100g(label: NutritionLabel): NutritionLabel | null {
 // Receipt
 
 export interface ReceiptLine {
+  /** The receipt line as the model copied it; used to line the name up with the receipt. */
+  receipt_line?: string;
   name: string;
   quantity: number;
   /** As printed or inferred: "each", "g", "kg", "lb", "pack"… Display only. */
@@ -197,6 +199,9 @@ export function sanitizeReceipt(raw: unknown): ReceiptLine[] | null {
     const grams =
       perUnit !== undefined ? quantity * perUnit : toNutrient(obj.grams_estimate) || null;
     lines.push({
+      ...(typeof obj.receipt_line === 'string' && obj.receipt_line.trim()
+        ? { receipt_line: obj.receipt_line.trim() }
+        : {}),
       name,
       quantity,
       unit,
@@ -272,20 +277,29 @@ export function briefSentences(input: BriefInput): string {
           ? `Your ${name} expires tomorrow, so cook it ${time === 'evening' ? 'tonight' : 'today'}.`
           : `Your ${name} expires in 2 days, so plan it for tomorrow.`;
   }
-  if (input.kcal_left !== null && input.protein_left_g !== null && (input.meals_logged > 0 || time !== 'morning')) {
+  if (
+    input.kcal_left !== null &&
+    input.protein_left_g !== null &&
+    (input.meals_logged > 0 || time !== 'morning')
+  ) {
     const k = Math.round(input.kcal_left);
     const p = Math.round(input.protein_left_g);
     if (k <= 0 && p <= 0) food = "You've hit your calorie and protein targets for today.";
-    else if (p <= 0) food = `You've hit your protein target and have ${k} kcal left, so anything light fits.`;
-    else if (k <= 0) food = `Calories are used up but ${p} g protein is left, so pick something lean and high in protein.`;
-    else if (time === 'evening') food = `You have ${k} kcal and ${p} g protein left, so a protein-heavy dinner fits.`;
-    else food = `You have ${k} kcal and ${p} g protein left; spreading the protein over your next meals is easiest.`;
+    else if (p <= 0)
+      food = `You've hit your protein target and have ${k} kcal left, so anything light fits.`;
+    else if (k <= 0)
+      food = `Calories are used up but ${p} g protein is left, so pick something lean and high in protein.`;
+    else if (time === 'evening')
+      food = `You have ${k} kcal and ${p} g protein left, so a protein-heavy dinner fits.`;
+    else
+      food = `You have ${k} kcal and ${p} g protein left; spreading the protein over your next meals is easiest.`;
   } else if (input.meals_logged === 0 && input.hour >= 12) {
     food = "No meals are logged yet, so log what you've eaten to keep your targets accurate.";
   }
   if (input.training) {
     const name = lower1(input.training);
-    if (input.training_done) training = `${input.training} is done, so protein and sleep will help you recover tonight.`;
+    if (input.training_done)
+      training = `${input.training} is done, so protein and sleep will help you recover tonight.`;
     else if (input.readiness !== null) {
       const v = Math.round(input.readiness);
       training =
@@ -299,7 +313,10 @@ export function briefSentences(input: BriefInput): string {
     training = "It's a rest day, so focus on recovery.";
   }
   const order = time === 'morning' ? [training, pantry, food] : [pantry, food, training];
-  return order.filter((s): s is string => s !== null).slice(0, 2).join(' ');
+  return order
+    .filter((s): s is string => s !== null)
+    .slice(0, 2)
+    .join(' ');
 }
 
 /** The Today brief: the model's line when available, otherwise the code-written one. */
@@ -380,9 +397,13 @@ export function sanitizeStepAnswer(raw: unknown, context: CookingContext): StepA
   const route = ROUTES.includes(obj.route as StepRoute) ? (obj.route as StepRoute) : null;
   if (!route) return null;
   const answer = typeof obj.answer === 'string' && obj.answer.trim() ? obj.answer.trim() : null;
-  if (answer === null && (route === 'answer' || route === 'safety' || route === 'fallback')) return null;
+  if (answer === null && (route === 'answer' || route === 'safety' || route === 'fallback'))
+    return null;
   // A swap must be something the app sent as pantry.
-  const sub = typeof obj.substitute === 'string' && context.pantry.includes(obj.substitute) ? obj.substitute : null;
+  const sub =
+    typeof obj.substitute === 'string' && context.pantry.includes(obj.substitute)
+      ? obj.substitute
+      : null;
   return { answer, substitute: sub, route };
 }
 
@@ -440,7 +461,8 @@ export function sanitizeQuickLog(raw: unknown): QuickLogItem[] | null {
     if (!name || seen.has(name.toLowerCase())) continue;
     seen.add(name.toLowerCase());
     const quantity = toNutrient(obj.quantity) || 1;
-    const unit = typeof obj.unit === 'string' && obj.unit.trim() ? obj.unit.trim().toLowerCase() : 'serving';
+    const unit =
+      typeof obj.unit === 'string' && obj.unit.trim() ? obj.unit.trim().toLowerCase() : 'serving';
     items.push({ name, quantity, unit });
   }
   return items;
