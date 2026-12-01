@@ -24,6 +24,8 @@ export interface ReceiptCandidate {
   price: number | null;
   /** Count printed on the line ("BANANAS 6", "2 @ 1.99"); 1 when none. */
   count: number;
+  /** Weight of ONE of `count`, from a printed "2.1 LB" / "32OZ" / "500G"; null when none. */
+  gramsEach: number | null;
 }
 
 export type ReceiptCategory = 'produce' | 'protein' | 'dairy' | 'bakery' | 'other';
@@ -34,7 +36,7 @@ export interface ReceiptItem {
   raw: string;
   price: number | null;
   count: number;
-  /** Grams for ONE of `count` (weight lines: the whole weight, count 1); null when unknown. */
+  /** Grams for ONE of `count`, read from the receipt line; null when it prints no weight. */
   gramsEach: number | null;
   category: ReceiptCategory;
   shelfDays: number | null;
@@ -122,7 +124,7 @@ export function readReceiptCandidates(ocr: string): ReceiptCandidate[] {
     if (price <= 0) continue;
     const body = line.slice(0, priceMatch.index).trim();
     if (!/[A-Za-z]{2}/.test(body)) continue;
-    out.push({ raw: body, price, count: printedCount(body) });
+    out.push({ raw: body, price, count: printedCount(body), gramsEach: printedGrams(body) });
   }
   return out;
 }
@@ -134,6 +136,29 @@ function printedCount(body: string): number {
   const trailing = body.match(/\s(\d{1,2})$/);
   if (trailing) return Math.max(1, Number(trailing[1]));
   return 1;
+}
+
+const GRAMS_PER: Record<string, number> = {
+  G: 1,
+  KG: 1000,
+  OZ: 28.3495,
+  LB: 453.592,
+  LBS: 453.592,
+};
+
+/** "2.1 LB" -> 953, "32OZ" -> 907. The model is not trusted with numbers, so code reads them. */
+function printedGrams(body: string): number | null {
+  const m = body.toUpperCase().match(/(\d+(?:\.\d+)?)\s*(LBS|LB|OZ|KG|G)\b/);
+  if (!m) return null;
+  const grams = Number(m[1]) * GRAMS_PER[m[2]!]!;
+  return grams > 0 ? Math.round(grams) : null;
+}
+
+function normalizeLine(text: string): string {
+  return text
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, ' ')
+    .trim();
 }
 
 function letterTokens(raw: string): string[] {
@@ -176,7 +201,10 @@ export function alignWithReceipt(
   const pairs: { m: number; c: number; score: number }[] = [];
   model.forEach((line, m) =>
     candidates.forEach((candidate, c) => {
-      const score = abbreviationScore(line.name, candidate.raw);
+      const copied =
+        line.receipt_line !== undefined &&
+        normalizeLine(line.receipt_line).startsWith(normalizeLine(candidate.raw));
+      const score = copied ? 1 : abbreviationScore(line.name, candidate.raw);
       if (score >= 0.5) pairs.push({ m, c, score });
     }),
   );
@@ -248,42 +276,23 @@ export function buildReceiptItems(
   const candidates = readReceiptCandidates(ocr);
   const base = model
     ? alignWithReceipt(model, candidates).map(({ line, candidate }) => ({
-        name: line.name,
+        // The model only names the item; count and weight come from the receipt line.
+        name: tidyName(line.name),
         candidate,
-        // A printed weight wins; otherwise the model's count when the receipt printed none.
-        count:
-          line.grams_estimate !== null && isMassUnit(line.unit)
-            ? 1
-            : candidate.count > 1
-              ? candidate.count
-              : Math.max(1, Math.round(line.quantity)),
-        gramsTotal: line.grams_estimate,
-        weighed: isMassUnit(line.unit),
       }))
     : candidates
         .filter((candidate) => !NON_FOOD.test(candidate.raw))
-        .map((candidate) => ({
-          name: cleanReceiptName(candidate.raw),
-          candidate,
-          count: candidate.count,
-          gramsTotal: null as number | null,
-          weighed: false,
-        }));
+        .map((candidate) => ({ name: cleanReceiptName(candidate.raw), candidate }));
 
-  const items = base.map(({ name, candidate, count, gramsTotal, weighed }, index) => {
+  const items = base.map(({ name, candidate }, index) => {
     const { category, shelfDays } = categorize(name);
     return {
       key: `${index}-${candidate.raw}`,
       name,
       raw: candidate.raw,
       price: candidate.price,
-      count,
-      gramsEach:
-        gramsTotal === null
-          ? null
-          : weighed
-            ? gramsTotal
-            : Math.round(gramsTotal / Math.max(1, count)),
+      count: candidate.count,
+      gramsEach: candidate.gramsEach,
       category,
       shelfDays,
       food: null,
@@ -293,8 +302,12 @@ export function buildReceiptItems(
   return { items, linesRead: candidates.length };
 }
 
-function isMassUnit(unit: string): boolean {
-  return ['g', 'gram', 'grams', 'kg', 'oz', 'lb', 'lbs'].includes(unit);
+/** "Honeycrisp Apples" stays; "GREEK YOGURT" becomes "Greek yogurt". */
+function tidyName(name: string): string {
+  const trimmed = name.trim();
+  if (trimmed !== trimmed.toUpperCase()) return trimmed;
+  const lower = trimmed.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
 }
 
 function addDays(date: IsoDate, days: number): IsoDate {
@@ -310,10 +323,11 @@ function addDays(date: IsoDate, days: number): IsoDate {
 export function toPantryInput(item: ReceiptItem, boughtOn: IsoDate): PantryItemInput {
   const servingGrams = item.food?.servings[0]?.grams ?? null;
   const gramsEach = item.gramsEach ?? servingGrams;
-  const weighed = item.gramsEach !== null && item.count === 1 && servingGrams === null;
+  // A single item with a printed weight (loose produce, meat by the pound) is stored in grams.
+  const weighed = item.gramsEach !== null && item.count === 1;
   const grams = gramsEach === null ? null : Math.round(gramsEach * item.count);
   return {
-    name: item.food ? item.name : item.name,
+    name: item.name,
     quantity: weighed && grams !== null ? grams : item.count,
     unit: weighed && grams !== null ? 'g' : 'pcs',
     expiration_date: item.shelfDays === null ? null : addDays(boughtOn, item.shelfDays),

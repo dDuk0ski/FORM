@@ -55,7 +55,7 @@ describe('readReceiptCandidates', () => {
 
   it('reads printed counts and prices', () => {
     const [bananas] = readReceiptCandidates('BANANAS 6 1.74');
-    expect(bananas).toEqual({ raw: 'BANANAS 6', price: 1.74, count: 6 });
+    expect(bananas).toEqual({ raw: 'BANANAS 6', price: 1.74, count: 6, gramsEach: null });
     expect(readReceiptCandidates('LIMES 3 @ 0.50 1.50')[0]?.count).toBe(3);
   });
 });
@@ -93,7 +93,78 @@ describe('alignWithReceipt', () => {
   });
 });
 
+// What the real on-device model returned for SAMPLE_RECEIPT_TEXT on macOS 26 (Eval). Names are
+// right; quantities are not (2.1 lb of chicken came back as 12 lb, 2 x 32 oz yogurt as 2 oz).
+const REAL_MODEL: ReceiptLine[] = [
+  {
+    receipt_line: 'BANANAS 6 1.74',
+    name: 'Bananas',
+    quantity: 6,
+    unit: 'each',
+    grams_estimate: 101,
+  },
+  {
+    receipt_line: 'APPLES HONEYCRISP 4 5.12',
+    name: 'Honeycrisp Apples',
+    quantity: 4,
+    unit: 'each',
+    grams_estimate: 121,
+  },
+  {
+    receipt_line: 'CARROTS 2LB 3.47',
+    name: 'Carrots',
+    quantity: 2,
+    unit: 'lb',
+    grams_estimate: 907,
+  },
+  {
+    receipt_line: 'GRK YGRT PLN 32OZ 2 8.34',
+    name: 'Greek Yogurt',
+    quantity: 2,
+    unit: 'oz',
+    grams_estimate: 57,
+  },
+  {
+    receipt_line: 'BNLS SKNLS CHKN BRST 2.1 LB 12.58',
+    name: 'Chicken Breast',
+    quantity: 12,
+    unit: 'lb',
+    grams_estimate: 5443,
+  },
+  {
+    receipt_line: 'BABY SPINACH 5OZ 3.99',
+    name: 'Baby Spinach',
+    quantity: 5,
+    unit: 'oz',
+    grams_estimate: 142,
+  },
+];
+
 describe('buildReceiptItems', () => {
+  it('takes names from the model but counts and weights from the receipt', () => {
+    const { items } = buildReceiptItems(SAMPLE_RECEIPT_TEXT, REAL_MODEL);
+    expect(items.map((i) => [i.name, i.count, i.gramsEach])).toEqual([
+      ['Bananas', 6, null],
+      ['Honeycrisp Apples', 4, null],
+      ['Carrots', 1, 907],
+      ['Greek Yogurt', 2, 907],
+      ['Chicken Breast', 1, 953],
+      ['Baby Spinach', 1, 142],
+    ]);
+  });
+
+  it('drops a model item whose copied line is not on the receipt', () => {
+    const invented = {
+      receipt_line: 'SALMON FILLET 9.99',
+      name: 'Salmon',
+      quantity: 1,
+      unit: 'each',
+      grams_estimate: null,
+    };
+    const { items } = buildReceiptItems(SAMPLE_RECEIPT_TEXT, [...REAL_MODEL, invented]);
+    expect(items.map((i) => i.name)).not.toContain('Salmon');
+  });
+
   it('uses the model names, in receipt order, with counts and weights', () => {
     const model = [
       line('Greek yogurt', 2, 'each', 1814),
@@ -107,6 +178,8 @@ describe('buildReceiptItems', () => {
       ['Greek yogurt', 2, 907, 'dairy'],
       ['Chicken breast', 1, 953, 'protein'],
     ]);
+    // An all-caps name is tidied.
+    expect(buildReceiptItems('CARROTS 2LB 3.47', [line('CARROTS')]).items[0]?.name).toBe('Carrots');
     expect(items.every((i) => i.checked)).toBe(true);
   });
 

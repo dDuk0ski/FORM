@@ -126,3 +126,25 @@ for note in notes {
   for _ in 0..<runs { await measure(&log, note) { try await AssistantCoach.quickLog(text: note) } }
 }
 log.report()
+
+// MARK: Receipt names (code aligns them to the receipt lines afterwards; see src/lib/receipt.ts)
+let receipt = """
+WHOLEFOODS MARKET
+1250 N MAIN ST ROCHESTER MI
+10/31/26 18:42
+BANANAS 6 1.74
+APPLES HONEYCRISP 4 5.12
+CARROTS 2LB 3.47
+GRK YGRT PLN 32OZ 2 8.34
+BNLS SKNLS CHKN BRST 2.1 LB 12.58
+BABY SPINACH 5OZ 3.99
+PAPER TOWELS 6PK 9.99
+BAG FEE 0.10
+SUBTOTAL 45.33
+TAX 0.60
+TOTAL 45.93
+VISA 45.93
+"""
+var receiptTally = Tally(name: "Receipt parse")
+for _ in 0..<runs { await measure(&receiptTally, "sample receipt") { try await AssistantCore.parseReceipt(ocrText: receipt) } }
+receiptTally.report()

@@ -95,8 +95,11 @@ enum Prompts {
     order or contain OCR mistakes.
     List only food and drink items. Skip totals, tax, discounts, deposits, bags, payment lines \
     and non-food products.
-    name is a short plain food name a person would search for, for example "Greek yogurt" for \
-    "GRK YGRT PLN 500G". quantity and unit describe what was bought. Copy weights exactly as \
+    For each item, first copy its receipt line exactly, then write name: the food in plain \
+    English words a shopper would say, with every abbreviation spelled out and no sizes, \
+    brands or codes. Examples: "GRK YGRT PLN 500G" is "Greek yogurt", "BNLS SKNLS CHKN BRST" \
+    is "Chicken breast", "ORG BBY SPNCH" is "Baby spinach", "HNYCRSP APPLS" is "Apples". \
+    Never copy the receipt abbreviation as the name. quantity and unit describe what was bought. Copy weights exactly as \
     printed: "1.32 LB" is quantity 1.32 and unit "lb", "500G" is quantity 500 and unit "g". \
     A line with no weight is quantity 1 (or the printed count) and unit "each". gramsEstimate is your best estimate of the total grams for the line, or null \
     if you cannot estimate it.
@@ -210,7 +213,9 @@ struct GeneratedLabel {
 @available(iOS 26.0, macOS 26.0, *)
 @Generable(description: "One food line on a grocery receipt")
 struct GeneratedReceiptItem {
-  @Guide(description: "Short plain food name")
+  @Guide(description: "The receipt line for this item, copied exactly as printed")
+  var receiptLine: String
+  @Guide(description: "Plain English food name with abbreviations spelled out and no sizes or codes, for example Greek yogurt for GRK YGRT PLN 32OZ")
   var name: String
   @Guide(description: "How many units were bought")
   var quantity: Double
@@ -319,7 +324,7 @@ public enum AssistantCore {
     throw AssistantError.unavailable
   }
 
-  /// Returns a JSON array of `{ name, quantity, unit, grams_estimate }`.
+  /// Returns a JSON array of `{ receipt_line, name, quantity, unit, grams_estimate }`.
   public static func parseReceipt(ocrText: String) async throws -> String {
     let text = Prompts.clip(ocrText)
     guard !text.isEmpty else { throw AssistantError.badInput("OCR text is empty.") }
@@ -336,6 +341,7 @@ public enum AssistantCore {
       }
       let items: [[String: Any]] = response.content.items.map { item in
         [
+          "receipt_line": item.receiptLine,
           "name": item.name,
           "quantity": item.quantity,
           "unit": item.unit,
