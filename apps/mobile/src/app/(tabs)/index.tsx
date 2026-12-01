@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import { Button, Card, DaySummaryCard, Row, Screen, StatTile } from '@/components';
-import { useDaySummary } from '@/hooks/useDaySummary';
+import { useDailyBrief } from '@/hooks/useDailyBrief';
 import { useToday } from '@/hooks/useToday';
 import { useTheme } from '@/theme';
 
@@ -13,8 +13,10 @@ import { useTheme } from '@/theme';
 export default function TodayScreen() {
   const { colors, spacing, typography } = useTheme();
   const { data, isPending, error, refetch } = useToday();
-  // On-device assistant (Apple Intelligence). Hidden on phones that don't have it.
-  const { data: summary } = useDaySummary(data);
+  // Today's brief: the on-device model's line, or the same facts written by code on phones
+  // without Apple Intelligence.
+  // TODO(Today): pass expiring pantry items and today's planned session once those land.
+  const { data: summary } = useDailyBrief(data);
   return (
     <Screen title="Today">
       {isPending ? (

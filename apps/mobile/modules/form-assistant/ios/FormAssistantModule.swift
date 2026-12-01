@@ -22,6 +22,32 @@ public class FormAssistantModule: Module {
       try await bridged { try await AssistantCore.parseReceipt(ocrText: ocrText) }
     }
 
+    AsyncFunction("dailyBrief") { (inputJson: String) async throws -> String in
+      try await bridged { try await AssistantCoach.dailyBrief(inputJson: inputJson) }
+    }
+
+    AsyncFunction("recipeReason") { (inputJson: String) async throws -> String in
+      try await bridged { try await AssistantCoach.recipeReason(inputJson: inputJson) }
+    }
+
+    AsyncFunction("openCooking") { (id: String, contextJson: String) async throws in
+      try await bridged { try await AssistantCoach.openCooking(id: id, contextJson: contextJson) }
+    }
+
+    AsyncFunction("closeCooking") { (id: String) async in
+      await AssistantCoach.closeCooking(id: id)
+    }
+
+    AsyncFunction("stepHelp") { (id: String, contextJson: String, questionJson: String) async throws -> String in
+      try await bridged {
+        try await AssistantCoach.stepHelp(id: id, contextJson: contextJson, questionJson: questionJson)
+      }
+    }
+
+    AsyncFunction("quickLog") { (text: String) async throws -> String in
+      try await bridged { try await AssistantCoach.quickLog(text: text) }
+    }
+
     AsyncFunction("recognizeText") { (imageUri: String) async throws -> String in
       try await bridged {
         // Vision is synchronous and can take a second on a big photo; keep it off the JS thread.

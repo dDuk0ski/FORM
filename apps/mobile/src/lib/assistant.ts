@@ -229,3 +229,229 @@ export async function recognizeText(imageUri: string): Promise<string | null> {
     return null;
   }
 }
+
+// ---------------------------------------------------------------------------
+// Coaching: Today brief, recipe reason, cooking-step helper, quick log.
+//
+// Code decides, the model phrases. Native builds the facts, checks every answer (numbers and
+// foods must come from the facts) and swaps in code-written text when a check fails, so a
+// resolved value is always safe to show. Null still means "no assistant on this phone".
+
+export interface BriefInput {
+  /** Local hour, 0–23. */
+  hour: number;
+  kcal_left: number | null;
+  protein_left_g: number | null;
+  /** Pantry items expiring soon; `days` 0 = today, 1 = tomorrow. */
+  expiring: { name: string; days: number }[];
+  /** What is planned today, e.g. "Leg day"; null on a rest day. */
+  training: string | null;
+  training_done: boolean | null;
+  readiness: number | null;
+  meals_logged: number;
+}
+
+const lower1 = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+/**
+ * The brief without the model: the same sentences native writes as facts (keep the two in
+ * sync with CoachPrompts.briefFacts). Used when the assistant isn't on this phone.
+ */
+export function briefSentences(input: BriefInput): string {
+  const time = input.hour < 11 ? 'morning' : input.hour < 17 ? 'afternoon' : 'evening';
+  let food: string | null = null;
+  let pantry: string | null = null;
+  let training: string | null = null;
+  const item = [...input.expiring].sort((a, b) => a.days - b.days)[0];
+  if (item && item.days <= 2) {
+    const name = lower1(item.name);
+    pantry =
+      item.days <= 0
+        ? `Your ${name} expires today, so use it in your next meal.`
+        : item.days === 1
+          ? `Your ${name} expires tomorrow, so cook it ${time === 'evening' ? 'tonight' : 'today'}.`
+          : `Your ${name} expires in 2 days, so plan it for tomorrow.`;
+  }
+  if (input.kcal_left !== null && input.protein_left_g !== null && (input.meals_logged > 0 || time !== 'morning')) {
+    const k = Math.round(input.kcal_left);
+    const p = Math.round(input.protein_left_g);
+    if (k <= 0 && p <= 0) food = "You've hit your calorie and protein targets for today.";
+    else if (p <= 0) food = `You've hit your protein target and have ${k} kcal left, so anything light fits.`;
+    else if (k <= 0) food = `Calories are used up but ${p} g protein is left, so pick something lean and high in protein.`;
+    else if (time === 'evening') food = `You have ${k} kcal and ${p} g protein left, so a protein-heavy dinner fits.`;
+    else food = `You have ${k} kcal and ${p} g protein left; spreading the protein over your next meals is easiest.`;
+  } else if (input.meals_logged === 0 && input.hour >= 12) {
+    food = "No meals are logged yet, so log what you've eaten to keep your targets accurate.";
+  }
+  if (input.training) {
+    const name = lower1(input.training);
+    if (input.training_done) training = `${input.training} is done, so protein and sleep will help you recover tonight.`;
+    else if (input.readiness !== null) {
+      const v = Math.round(input.readiness);
+      training =
+        v >= 75
+          ? `Readiness is strong at ${v}, so ${name} can go at full effort.`
+          : v >= 50
+            ? `Readiness is ${v}, so ${name} at your normal effort is right.`
+            : `Readiness is low at ${v}, so keep ${name} lighter today.`;
+    } else training = `${input.training} is planned today; a quick check-in will tune the effort.`;
+  } else if (time === 'morning') {
+    training = "It's a rest day, so focus on recovery.";
+  }
+  const order = time === 'morning' ? [training, pantry, food] : [pantry, food, training];
+  return order.filter((s): s is string => s !== null).slice(0, 2).join(' ');
+}
+
+/** The Today brief: the model's line when available, otherwise the code-written one. */
+export async function dailyBrief(input: BriefInput): Promise<string> {
+  const fallback = briefSentences(input);
+  if (!FormAssistant || !isAssistantAvailable()) return fallback;
+  try {
+    const text = (await FormAssistant.dailyBrief(JSON.stringify(input))).trim();
+    return text || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export interface RecipeReasonInput {
+  recipe: string;
+  minutes: number;
+  kcal: number;
+  protein_g: number;
+  uses_expiring: string[];
+  in_pantry: number;
+  ingredients_total: number;
+  protein_left_g: number | null;
+}
+
+/** One sentence under the top recipe card, or null (show nothing) without the assistant. */
+export async function recipeReason(input: RecipeReasonInput): Promise<string | null> {
+  if (!FormAssistant || !isAssistantAvailable()) return null;
+  try {
+    return (await FormAssistant.recipeReason(JSON.stringify(input))).trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+export interface CookingContext {
+  recipe: string;
+  /** Step texts in order. */
+  steps: string[];
+  /** Plain names of the recipe's ingredients. */
+  ingredients: string[];
+  /** Plain names of everything else in the pantry (swap candidates). */
+  pantry: string[];
+}
+
+export type StepQuestionKind = 'done' | 'substitute' | 'explain' | 'faster' | 'free';
+
+export interface StepQuestion {
+  /** 0-based step index. */
+  step: number;
+  kind: StepQuestionKind;
+  /** For `substitute`: the ingredient the cook is missing. */
+  ingredient?: string;
+  /** For `free`: what the cook typed. */
+  text?: string;
+}
+
+/**
+ * `answer`: show it. `safety`: a fixed food-safety reply (show it as a warning). `nutrition`:
+ * show the recipe's nutrition instead (answer is null). `off_topic`: show "I can only help
+ * with this recipe". `fallback`: a code-written answer after the model's failed a check.
+ */
+export type StepRoute = 'answer' | 'safety' | 'nutrition' | 'off_topic' | 'fallback';
+
+export interface StepAnswer {
+  answer: string | null;
+  /** The pantry food to use instead, picked by code from the same food group. */
+  substitute: string | null;
+  route: StepRoute;
+}
+
+const ROUTES: readonly StepRoute[] = ['answer', 'safety', 'nutrition', 'off_topic', 'fallback'];
+
+/** Validates the native JSON. Exported for tests. */
+export function sanitizeStepAnswer(raw: unknown, context: CookingContext): StepAnswer | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  const route = ROUTES.includes(obj.route as StepRoute) ? (obj.route as StepRoute) : null;
+  if (!route) return null;
+  const answer = typeof obj.answer === 'string' && obj.answer.trim() ? obj.answer.trim() : null;
+  if (answer === null && (route === 'answer' || route === 'safety' || route === 'fallback')) return null;
+  // A swap must be something the app sent as pantry.
+  const sub = typeof obj.substitute === 'string' && context.pantry.includes(obj.substitute) ? obj.substitute : null;
+  return { answer, substitute: sub, route };
+}
+
+/** Starts the cooking session (prewarms the model). Safe to call when unavailable. */
+export async function openCooking(id: string, context: CookingContext): Promise<void> {
+  if (!FormAssistant || !isAssistantAvailable()) return;
+  try {
+    await FormAssistant.openCooking(id, JSON.stringify(context));
+  } catch {
+    // Prewarm is an optimisation; stepHelp opens the session itself if this failed.
+  }
+}
+
+export async function closeCooking(id: string): Promise<void> {
+  if (!FormAssistant) return;
+  try {
+    await FormAssistant.closeCooking(id);
+  } catch {
+    // nothing to clean up
+  }
+}
+
+/** Answers a question about a cooking step, or null when the assistant can't help. */
+export async function stepHelp(
+  id: string,
+  context: CookingContext,
+  question: StepQuestion,
+): Promise<StepAnswer | null> {
+  if (!FormAssistant || !isAssistantAvailable()) return null;
+  if (question.kind === 'free' && !question.text?.trim()) return null;
+  try {
+    const raw = await FormAssistant.stepHelp(id, JSON.stringify(context), JSON.stringify(question));
+    return sanitizeStepAnswer(JSON.parse(raw), context);
+  } catch {
+    return null;
+  }
+}
+
+export interface QuickLogItem {
+  name: string;
+  quantity: number;
+  /** As written: "each", "cup", "slice", "g", "serving"… The log screen turns it into grams. */
+  unit: string;
+}
+
+/** Validates the native JSON. Exported for tests. */
+export function sanitizeQuickLog(raw: unknown): QuickLogItem[] | null {
+  if (!Array.isArray(raw)) return null;
+  const seen = new Set<string>();
+  const items: QuickLogItem[] = [];
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object') continue;
+    const obj = entry as Record<string, unknown>;
+    const name = typeof obj.name === 'string' ? obj.name.trim() : '';
+    if (!name || seen.has(name.toLowerCase())) continue;
+    seen.add(name.toLowerCase());
+    const quantity = toNutrient(obj.quantity) || 1;
+    const unit = typeof obj.unit === 'string' && obj.unit.trim() ? obj.unit.trim().toLowerCase() : 'serving';
+    items.push({ name, quantity, unit });
+  }
+  return items;
+}
+
+/** "2 eggs and toast" -> foods to search and confirm. Null means: use search instead. */
+export async function quickLog(text: string): Promise<QuickLogItem[] | null> {
+  if (!FormAssistant || !isAssistantAvailable() || !text.trim()) return null;
+  try {
+    return sanitizeQuickLog(JSON.parse(await FormAssistant.quickLog(text.trim())));
+  } catch {
+    return null;
+  }
+}

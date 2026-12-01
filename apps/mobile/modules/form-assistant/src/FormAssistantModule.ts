@@ -14,6 +14,17 @@ declare class FormAssistantNativeModule extends NativeModule {
   parseNutritionLabel(ocrText: string): Promise<string>;
   /** Resolves to a JSON array of receipt lines. */
   parseReceipt(ocrText: string): Promise<string>;
+  /** JSON brief facts in, 1–2 sentences out (code-written facts when the model's line fails its guard). */
+  dailyBrief(inputJson: string): Promise<string>;
+  /** One sentence on why a recipe was picked. */
+  recipeReason(inputJson: string): Promise<string>;
+  /** Builds and prewarms the cooking-mode session for one recipe. */
+  openCooking(id: string, contextJson: string): Promise<void>;
+  closeCooking(id: string): Promise<void>;
+  /** Resolves to `{ answer, substitute, route }` JSON. */
+  stepHelp(id: string, contextJson: string, questionJson: string): Promise<string>;
+  /** Resolves to a JSON array of `{ name, quantity, unit }`. */
+  quickLog(text: string): Promise<string>;
   /** Vision OCR on a local file:// image. One visual row per line. */
   recognizeText(imageUri: string): Promise<string>;
 }

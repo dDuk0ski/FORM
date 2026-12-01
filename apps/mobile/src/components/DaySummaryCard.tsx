@@ -5,7 +5,7 @@ import { useTheme } from '@/theme';
 import { Card } from './Card';
 
 type DaySummaryCardProps = {
-  /** The assistant's 2–3 sentences. Null or undefined hides the card. */
+  /** The brief's 1–2 sentences. Null or undefined hides the card. */
   summary: string | null | undefined;
 };
 
@@ -16,7 +16,7 @@ export function DaySummaryCard({ summary }: DaySummaryCardProps) {
   if (!summary) return null;
   return (
     <Card>
-      <Text style={[typography.caption, { color: colors.textMuted }]}>Your day so far</Text>
+      <Text style={[typography.caption, { color: colors.textMuted }]}>Today's brief</Text>
       <Text style={[typography.body, { color: colors.text }]}>{summary}</Text>
     </Card>
   );
