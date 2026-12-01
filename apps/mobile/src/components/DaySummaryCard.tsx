@@ -16,7 +16,7 @@ export function DaySummaryCard({ summary }: DaySummaryCardProps) {
   if (!summary) return null;
   return (
     <Card>
-      <Text style={[typography.caption, { color: colors.textMuted }]}>Today's brief</Text>
+      <Text style={[typography.caption, { color: colors.textMuted }]}>Today&apos;s brief</Text>
       <Text style={[typography.body, { color: colors.text }]}>{summary}</Text>
     </Card>
   );
