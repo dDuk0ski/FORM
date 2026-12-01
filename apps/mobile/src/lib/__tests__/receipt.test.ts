@@ -189,8 +189,8 @@ describe('buildReceiptItems', () => {
       'Bananas',
       'Apples Honeycrisp',
       'Carrots',
-      'Grk Ygrt Pln',
-      'Bnls Sknls Chkn Brst',
+      'Greek Yogurt Plain',
+      'Boneless Skinless Chicken Breast',
       'Baby Spinach',
     ]);
   });
@@ -200,6 +200,17 @@ describe('cleanReceiptName and categorize', () => {
   it('strips weights and counts', () => {
     expect(cleanReceiptName('BABY SPINACH 5OZ')).toBe('Baby Spinach');
     expect(cleanReceiptName('CARROTS 2LB')).toBe('Carrots');
+  });
+
+  it('expands common receipt abbreviations', () => {
+    expect(cleanReceiptName('GRK YGRT PLN 32OZ')).toBe('Greek Yogurt Plain');
+    expect(cleanReceiptName('BNLS SKNLS CHKN BRST 2.1 LB')).toBe(
+      'Boneless Skinless Chicken Breast',
+    );
+    expect(categorize(cleanReceiptName('BNLS SKNLS CHKN BRST'))).toEqual({
+      category: 'protein',
+      shelfDays: 2,
+    });
   });
 
   it('gives perishables a shelf life and everything else none', () => {

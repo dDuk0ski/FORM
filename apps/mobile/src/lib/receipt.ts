@@ -223,13 +223,48 @@ export function alignWithReceipt(
     .map(({ m, c }) => ({ line: model[m]!, candidate: candidates[c]! }));
 }
 
-/** "GRK YOG NF 32OZ 2" -> "Grk Yog". Used when there is no model. */
+/** Common grocery receipt abbreviations, for the no-model fallback. */
+const RECEIPT_ABBREVIATIONS: Record<string, string> = {
+  BNLS: 'boneless',
+  SKNLS: 'skinless',
+  CHKN: 'chicken',
+  CKN: 'chicken',
+  BRST: 'breast',
+  GRND: 'ground',
+  BF: 'beef',
+  GRK: 'greek',
+  YGRT: 'yogurt',
+  YOG: 'yogurt',
+  PLN: 'plain',
+  NF: 'nonfat',
+  LF: 'lowfat',
+  WHL: 'whole',
+  MLK: 'milk',
+  CHS: 'cheese',
+  CHED: 'cheddar',
+  BTR: 'butter',
+  ORG: 'organic',
+  BRD: 'bread',
+  WHT: 'wheat',
+  BNNA: 'bananas',
+  BAN: 'bananas',
+  SPNCH: 'spinach',
+  TOM: 'tomatoes',
+  POT: 'potatoes',
+  STRWB: 'strawberries',
+  BLUBRY: 'blueberries',
+  FRZ: 'frozen',
+  VEG: 'vegetables',
+};
+
+/** "GRK YGRT PLN 32OZ 2" -> "Greek Yogurt Plain". Used when there is no model. */
 export function cleanReceiptName(raw: string): string {
   const words = raw
     .replace(/\d+(\.\d+)?\s*(LB|LBS|OZ|KG|G|CT|PK|EA)\b/gi, ' ')
     .replace(/\b\d+\s*@.*$/, ' ')
     .split(/[^A-Za-z]+/)
-    .filter((w) => w.length >= 2 && !UNIT_TOKENS.has(w.toUpperCase()));
+    .filter((w) => w.length >= 2 && !UNIT_TOKENS.has(w.toUpperCase()))
+    .map((w) => RECEIPT_ABBREVIATIONS[w.toUpperCase()] ?? w);
   return titleCase(words.join(' ')) || raw;
 }
 
