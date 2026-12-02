@@ -6,3 +6,9 @@ __pycache__/
 # USDA source datasets
 data/usda/
 FoodData_Central*/
+# Environment files - never commit secrets
+.env
+.env.*
+*.env
+.env.txt
+!.env.example
