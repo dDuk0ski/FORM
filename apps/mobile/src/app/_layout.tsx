@@ -33,6 +33,7 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="(modals)" options={{ presentation: 'modal' }} />
         <Stack.Screen name="choose-exercise" />
+        <Stack.Screen name="log-sets" />
       </Stack.Protected>
       <Stack.Protected guard={needsSetup}>
         <Stack.Screen name="(setup)" />

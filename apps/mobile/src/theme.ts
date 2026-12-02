@@ -41,6 +41,7 @@ const light = {
   onHeaderTrain: '#4C2F7A',
   setlistCurrent: '#8FA9B0',
   exerciseTile: '#8EAD89',
+  headerLog: '#C9CDF5',
   onSetlistCurrent: '#111827',
   dangerSoft: '#F6D6D6',
   dangerSoftBorder: '#E5B8B8',
@@ -107,6 +108,7 @@ const dark: ColorTokens = {
   onHeaderTrain: '#D6C4F2',
   setlistCurrent: '#4F656B',
   exerciseTile: '#4E6A4A',
+  headerLog: '#24263A',
   onSetlistCurrent: '#F2F3F5',
   dangerSoft: '#3A2324',
   dangerSoftBorder: '#5A3536',
@@ -168,6 +170,7 @@ export const typography = {
   caption: { fontSize: 12, lineHeight: 16, fontWeight: '400' },
   number: { fontSize: 32, lineHeight: 38, fontWeight: '700', fontVariant: ['tabular-nums'] },
   lead: { fontSize: 17, lineHeight: 24, fontWeight: '500' },
+  eyebrow: { fontSize: 12, lineHeight: 16, fontWeight: '600', letterSpacing: 0.6 },
 } satisfies Record<string, TextStyle>;
 
 export type Theme = {

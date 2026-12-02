@@ -17,7 +17,7 @@ type SetlistExercise = WorkoutDetail['exercises'][number];
 const number = (i: number) => String(i + 1).padStart(2, '0');
 
 function openLogger(workoutId?: string, workoutExerciseId?: string) {
-    router.push({ pathname: '/workout-logger', params: { workoutId, workoutExerciseId } });
+    router.push({ pathname: '/log-sets', params: { workoutId, workoutExerciseId } });
 }
 
 // the next exercise up, highlighted with a start button

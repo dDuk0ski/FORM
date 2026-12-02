@@ -86,3 +86,15 @@ export function workoutSummary(workout: WorkoutDetail | null | undefined): strin
     const progress = done === 0 ? '' : done === count ? ' All done, nice work!' : ` ${done} of ${count} done.`;
     return `${count} ${count === 1 ? 'exercise' : 'exercises'} today${list ? `, focusing on ${list}` : ''}.${progress}`;
 }
+
+export function kgToLb(kg: number): number {
+    return Math.round(kg * 2.20462 * 2) / 2;
+}
+
+export function lbToKg(lb: number): number {
+    return Math.round(lb * 0.45359237 * 100) / 100;
+}
+
+export function formatLb(lb: number): string {
+    return String(Math.round(lb * 10) / 10);
+}
