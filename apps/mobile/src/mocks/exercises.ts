@@ -15,5 +15,7 @@ export const exercisesFixture: Exercise[] = [
     { ...base, id: 'ex-curl', name: 'dumbbell biceps curl', equipment: ['dumbbell'], primary_muscles: ['biceps'], movement_pattern: 'elbow_flexion', is_compound: false },
     { ...base, id: 'ex-pushdown', name: 'cable triceps pushdown', equipment: ['cable'], primary_muscles: ['triceps'], movement_pattern: 'elbow_extension', is_compound: false },
     { ...base, id: 'ex-lunge', name: 'dumbbell lunge', equipment: ['dumbbell'], primary_muscles: ['quadriceps'], movement_pattern: 'squat', is_compound: true },
+    { ...base, id: 'ex-run', name: 'run', category: 'cardio', equipment: ['body_weight'], primary_muscles: [], movement_pattern: null, is_compound: false },
+    { ...base, id: 'ex-jumprope', name: 'jump rope', category: 'cardio', equipment: ['rope'], primary_muscles: ['calves'], movement_pattern: null, is_compound: false },
     { ...base, id: 'ex-plank', name: 'front plank', equipment: ['body_weight'], primary_muscles: ['abs'], movement_pattern: 'core', is_compound: false },
 ];

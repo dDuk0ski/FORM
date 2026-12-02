@@ -1,4 +1,50 @@
+import type { SFSymbol } from 'expo-symbols';
+
+import type { Exercise, ExerciseGroup } from '@/types/exercise';
 import type { WorkoutDetail } from '@/types/workout';
+
+export const EXERCISE_PAGE_SIZE = 40;
+
+// which primary muscles count as push, pull or legs. cardio goes by category instead
+export const GROUP_MUSCLES: Record<Exclude<ExerciseGroup, 'cardio'>, string[]> = {
+    push: ['chest', 'front_delts', 'side_delts', 'triceps'],
+    pull: ['lats', 'upper_back', 'biceps', 'rear_delts', 'forearms', 'upper_traps', 'lower_back'],
+    legs: ['quadriceps', 'hamstrings', 'glutes', 'calves', 'abductors', 'adductors'],
+};
+
+// stretches and cardio don't count as push/pull/legs
+export const LIFTING_CATEGORIES = ['strength', 'olympic_weightlifting'];
+
+export function exerciseGroup(exercise: Pick<Exercise, 'category' | 'primary_muscles'>): ExerciseGroup | null {
+    if (exercise.category === 'cardio') return 'cardio';
+    if (!LIFTING_CATEGORIES.includes(exercise.category ?? '')) return null;
+    const groups = Object.keys(GROUP_MUSCLES) as (keyof typeof GROUP_MUSCLES)[];
+    return groups.find((g) => exercise.primary_muscles.some((m) => GROUP_MUSCLES[g].includes(m))) ?? null;
+}
+
+const GROUP_ICONS: Record<ExerciseGroup, SFSymbol> = {
+    push: 'figure.strengthtraining.traditional',
+    pull: 'figure.rower',
+    legs: 'figure.step.training',
+    cardio: 'figure.run',
+};
+
+export function groupIcon(group: ExerciseGroup | null): SFSymbol {
+    return group ? GROUP_ICONS[group] : 'figure.core.training';
+}
+
+const GROUP_WORKOUT_NAMES: Record<ExerciseGroup, string> = {
+    push: 'Push day',
+    pull: 'Pull day',
+    legs: 'Leg day',
+    cardio: 'Cardio',
+};
+
+// name for a workout started by adding this exercise
+export function workoutNameFor(exercise: Pick<Exercise, 'category' | 'primary_muscles'>): string {
+    const group = exerciseGroup(exercise);
+    return group ? GROUP_WORKOUT_NAMES[group] : 'Workout';
+}
 
 // catalog names are lowercase: "barbell full squat" -> "Barbell full squat"
 export function displayName(name: string): string {

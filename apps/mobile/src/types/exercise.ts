@@ -13,7 +13,14 @@ export interface Exercise {
     instructions: string | null;
 }
 
+export type ExerciseGroup = 'push' | 'pull' | 'legs' | 'cardio';
+
+export type ExerciseFilter = { query: string; group: ExerciseGroup | null };
+
+// one page of results plus how many match in total
+export type ExercisePage = { items: Exercise[]; total: number };
+
 export type ExerciseService = {
-    search(query: string): Promise<Exercise[]>;
+    browse(filter: ExerciseFilter, offset: number): Promise<ExercisePage>;
     get(id: ExerciseId): Promise<Exercise | null>;
 };

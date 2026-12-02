@@ -4,8 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components';
-import { useRecentWorkouts, useWorkout } from '@/hooks/useWorkouts';
-import { todayLocal } from '@/lib/dates';
+import { useTodayWorkout } from '@/hooks/useWorkouts';
 import { displayName, muscleLabel, todayLabel, workoutSummary } from '@/lib/training';
 import { useTheme } from '@/theme';
 import type { WorkoutDetail } from '@/types/workout';
@@ -34,7 +33,7 @@ function CurrentCard({ exercise, index }: { exercise: SetlistExercise; index: nu
                 gap: spacing.xs,
             }}
         >
-            <Text style={[typography.caption, { color: colors.onSetlistCurrent }]}>{number(index)}</Text>
+            <Text style={[typography.label, { color: colors.onSetlistCurrent, fontWeight: '700' }]}>{number(index)}</Text>
             <Text style={[typography.title, { color: colors.onSetlistCurrent }]}>{name}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
                 <Text style={[typography.label, { flex: 1, color: colors.onSetlistCurrent }]}>
@@ -45,14 +44,14 @@ function CurrentCard({ exercise, index }: { exercise: SetlistExercise; index: nu
                     accessibilityRole="button"
                     accessibilityLabel={`Start ${name}`}
                     style={({ pressed }) => ({
-                        paddingHorizontal: spacing.lg,
-                        paddingVertical: spacing.sm,
+                        paddingHorizontal: spacing.xxl,
+                        paddingVertical: 10,
                         borderRadius: radii.pill,
                         backgroundColor: colors.stepper,
                         opacity: pressed ? 0.8 : 1,
                     })}
                 >
-                    <Text style={[typography.label, { color: colors.stepperText }]}>Start</Text>
+                    <Text style={[typography.body, { color: colors.stepperText, fontWeight: '600' }]}>Start</Text>
                 </Pressable>
             </View>
         </View>
@@ -78,8 +77,8 @@ function SetlistRow({ exercise, index, divider }: { exercise: SetlistExercise; i
                 opacity: pressed ? 0.6 : 1,
             })}
         >
-            <Text style={[typography.label, { color: colors.textMuted }]}>{number(index)}</Text>
-            <Text style={[typography.body, { flex: 1, color: colors.text, fontWeight: '700' }]}>{name}</Text>
+            <Text style={[typography.label, { color: colors.textMuted, fontWeight: '700' }]}>{number(index)}</Text>
+            <Text style={[typography.heading, { fontSize: 22, lineHeight: 30, flex: 1, color: colors.text, fontWeight: '800' }]}>{name}</Text>
             {done ? <SymbolView name="checkmark.circle.fill" tintColor={colors.link} size={20} /> : null}
         </Pressable>
     );
@@ -87,15 +86,9 @@ function SetlistRow({ exercise, index, divider }: { exercise: SetlistExercise; i
 
 export default function TrainScreen() {
     const { colors, spacing, radii, typography } = useTheme();
-    const recent = useRecentWorkouts();
-    const todayId = recent.data?.find((w) => w.date === todayLocal())?.id;
-    const today = useWorkout(todayId);
-
-    const workout = today.data;
+    const { workout, isPending: loading, error, refetch } = useTodayWorkout();
     const exercises = workout?.exercises ?? [];
     const currentIndex = exercises.findIndex((e) => e.sets.length === 0);
-    const loading = recent.isPending || (todayId !== undefined && today.isPending);
-    const error = recent.error ?? today.error;
 
     return (
         <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.headerTrain }}>
@@ -163,14 +156,7 @@ export default function TrainScreen() {
                     ) : error ? (
                         <View style={{ width: '90%', alignSelf: 'center', gap: spacing.md, marginTop: spacing.md }}>
                             <Text style={[typography.body, { color: colors.danger }]}>{error.message}</Text>
-                            <Button
-                                title="Retry"
-                                variant="secondary"
-                                onPress={() => {
-                                    void recent.refetch();
-                                    void today.refetch();
-                                }}
-                            />
+                            <Button title="Retry" variant="secondary" onPress={refetch} />
                         </View>
                     ) : (
                         <>
@@ -210,7 +196,7 @@ export default function TrainScreen() {
                                     }}
                                 >
                                     <Pressable
-                                        onPress={() => openLogger(workout?.id)}
+                                        onPress={() => router.push('/choose-exercise')}
                                         accessibilityRole="button"
                                         style={({ pressed }) => ({
                                             flex: 3,

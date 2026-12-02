@@ -1,10 +1,10 @@
+import { EXERCISE_PAGE_SIZE, GROUP_MUSCLES, LIFTING_CATEGORIES } from '@/lib/training';
 import type { Exercise, ExerciseService } from '@/types/exercise';
 
 import { supabase } from './supabase';
 
 const COLUMNS =
     'id, name, category, equipment, primary_muscles, secondary_muscles, movement_pattern, is_compound, instructions';
-const LIMIT = 25;
 
 // % and _ are wildcards in ilike, so a search for "_" shouldn't match everything
 function escapeLike(text: string): string {
@@ -12,15 +12,21 @@ function escapeLike(text: string): string {
 }
 
 export const supabaseExercises: ExerciseService = {
-    async search(query) {
-        const { data, error } = await supabase
+    async browse({ query, group }, offset) {
+        let request = supabase
             .from('exercises')
-            .select(COLUMNS)
-            .ilike('name', `%${escapeLike(query.trim())}%`)
+            .select(COLUMNS, { count: 'exact' })
             .order('name')
-            .limit(LIMIT);
-        if (error) throw new Error('Couldn’t search exercises. Check your connection');
-        return data as Exercise[];
+            .range(offset, offset + EXERCISE_PAGE_SIZE - 1);
+
+        const q = query.trim();
+        if (q) request = request.ilike('name', `%${escapeLike(q)}%`);
+        if (group === 'cardio') request = request.eq('category', 'cardio');
+        else if (group) request = request.in('category', LIFTING_CATEGORIES).overlaps('primary_muscles', GROUP_MUSCLES[group]);
+
+        const { data, count, error } = await request;
+        if (error) throw new Error('Couldn’t load exercises. Check your connection');
+        return { items: data as Exercise[], total: count ?? 0 };
     },
 
     async get(id) {

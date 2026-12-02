@@ -1,19 +1,24 @@
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { exercises } from '@/api/exercises';
+import { EXERCISE_PAGE_SIZE } from '@/lib/training';
 import type { ExerciseId } from '@/types/api';
-
-const MIN_QUERY_LENGTH = 2;
+import type { ExerciseFilter } from '@/types/exercise';
 
 // the catalog never changes while the app runs, so cache it for a long time
 const STALE_TIME = 30 * 60_000;
 
-export function useExerciseSearch(query: string) {
-    const q = query.trim().toLowerCase();
-    return useQuery({
-        queryKey: ['exercises', 'search', q],
-        queryFn: () => exercises.search(q),
-        enabled: q.length >= MIN_QUERY_LENGTH,
+// loads the next page as the list scrolls
+export function useExerciseBrowse(filter: ExerciseFilter) {
+    const query = filter.query.trim().toLowerCase();
+    return useInfiniteQuery({
+        queryKey: ['exercises', 'browse', query, filter.group],
+        queryFn: ({ pageParam }) => exercises.browse({ query, group: filter.group }, pageParam),
+        initialPageParam: 0,
+        getNextPageParam: (last, pages) => {
+            const loaded = pages.length * EXERCISE_PAGE_SIZE;
+            return loaded < last.total ? loaded : undefined;
+        },
         staleTime: STALE_TIME,
     });
 }
