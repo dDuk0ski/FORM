@@ -14,6 +14,7 @@ export interface WorkoutExercise {
     workout_id: string;
     exercise_id: ExerciseId;
     exercise_name: string;
+    muscles: string[];
     position: number | null;
     prescribed_sets: number | null;
     prescribed_reps_min: number | null;

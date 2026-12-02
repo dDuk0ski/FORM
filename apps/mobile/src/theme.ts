@@ -37,6 +37,13 @@ const light = {
   headerPantry: '#F3DDDD',
   headerRecipes: '#E5DDF3',
   headerProfile: '#DCC0DC',
+  headerTrain: '#F0DDF3',
+  onHeaderTrain: '#4C2F7A',
+  setlistCurrent: '#8FA9B0',
+  onSetlistCurrent: '#111827',
+  dangerSoft: '#F6D6D6',
+  dangerSoftBorder: '#E5B8B8',
+  textSecondary: '#4B5563',
   shadow: '#000000',
 
   // Food screens (sampled from the "Log food" and "Add food" frames).
@@ -95,6 +102,13 @@ const dark: ColorTokens = {
   headerPantry: '#2F2222',
   headerRecipes: '#26222F',
   headerProfile: '#2E232E',
+  headerTrain: '#28222F',
+  onHeaderTrain: '#D6C4F2',
+  setlistCurrent: '#4F656B',
+  onSetlistCurrent: '#F2F3F5',
+  dangerSoft: '#3A2324',
+  dangerSoftBorder: '#5A3536',
+  textSecondary: '#C4C8CE',
   shadow: '#000000',
 
   headerLogFood: '#1E2D21',

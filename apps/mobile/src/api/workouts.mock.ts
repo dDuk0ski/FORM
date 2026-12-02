@@ -47,11 +47,13 @@ export const mockWorkouts: WorkoutService = {
     },
 
     async addExercise(workoutId, exerciseId) {
+        const exercise = exercisesFixture.find((e) => e.id === exerciseId);
         const row: WorkoutExercise = {
             id: id('we'),
             workout_id: workoutId,
             exercise_id: exerciseId,
-            exercise_name: exercisesFixture.find((e) => e.id === exerciseId)?.name ?? 'Exercise',
+            exercise_name: exercise?.name ?? 'Exercise',
+            muscles: exercise ? [...exercise.primary_muscles, ...exercise.secondary_muscles] : [],
             position: exercises.filter((e) => e.workout_id === workoutId).length + 1,
             prescribed_sets: null,
             prescribed_reps_min: null,
@@ -79,3 +81,10 @@ export const mockWorkouts: WorkoutService = {
         sets = sets.filter((s) => s.id !== setId);
     },
 };
+
+// sample leg day for today for mock mode
+const legDay: Workout = { id: id('w'), name: 'Leg day', date: todayLocal(), duration_minutes: null };
+workouts.push(legDay);
+for (const exerciseId of ['ex-squat', 'ex-rdl', 'ex-legpress', 'ex-lunge', 'ex-calf']) {
+    void mockWorkouts.addExercise(legDay.id, exerciseId);
+}
