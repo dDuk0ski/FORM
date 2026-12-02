@@ -96,16 +96,6 @@ export const supabaseWorkouts: WorkoutService = {
     },
 
     // workout_exercises and their sets cascade
-    // only touches the row if it was finished
-    async reopen(id) {
-        const { error } = await supabase
-            .from('workouts')
-            .update({ duration_minutes: null })
-            .eq('id', id)
-            .not('duration_minutes', 'is', null);
-        if (error) throw new Error(`Couldn’t update the workout. ${OFFLINE}`);
-    },
-
     async discard(id) {
         const { error } = await supabase.from('workouts').delete().eq('id', id);
         if (error) throw new Error(`Couldn’t discard the workout. ${OFFLINE}`);

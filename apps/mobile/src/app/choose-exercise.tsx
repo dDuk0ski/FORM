@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, OptionPills, type PillOption } from '@/components';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useExerciseBrowse } from '@/hooks/useExercises';
-import { useAddToToday, useTodayWorkout } from '@/hooks/useWorkouts';
+import { useAddToToday, useRemoveExercise, useTodayWorkout } from '@/hooks/useWorkouts';
 import { displayName, exerciseGroup, groupIcon } from '@/lib/training';
 import { useTheme } from '@/theme';
 import type { Exercise, ExerciseGroup } from '@/types/exercise';
@@ -22,10 +22,10 @@ const GROUPS: PillOption<Group>[] = [
     { value: 'cardio', label: 'Cardio' },
 ];
 
-type RowProps = { exercise: Exercise; added: boolean; disabled: boolean; onAdd: () => void };
+type RowProps = { exercise: Exercise; added: boolean; disabled: boolean; onToggle: () => void };
 
 // green tile with the icon on the left, white card with the name sliding over it from the right
-function ExerciseRow({ exercise, added, disabled, onAdd }: RowProps) {
+function ExerciseRow({ exercise, added, disabled, onToggle }: RowProps) {
     const { colors, spacing, radii, typography } = useTheme();
     const name = displayName(exercise.name);
     return (
@@ -62,11 +62,11 @@ function ExerciseRow({ exercise, added, disabled, onAdd }: RowProps) {
                     {name}
                 </Text>
                 <Pressable
-                    onPress={onAdd}
-                    disabled={added || disabled}
+                    onPress={onToggle}
+                    disabled={disabled}
                     accessibilityRole="button"
-                    accessibilityLabel={added ? `${name} added` : `Add ${name}`}
-                    accessibilityState={{ disabled: added || disabled }}
+                    accessibilityLabel={added ? `Remove ${name}` : `Add ${name}`}
+                    accessibilityState={{ disabled, selected: added }}
                     hitSlop={8}
                     style={({ pressed }) => ({
                         width: 32,
@@ -75,7 +75,7 @@ function ExerciseRow({ exercise, added, disabled, onAdd }: RowProps) {
                         alignItems: 'center',
                         justifyContent: 'center',
                         backgroundColor: added ? colors.link : colors.stepper,
-                        opacity: pressed || (disabled && !added) ? 0.6 : 1,
+                        opacity: pressed || disabled ? 0.6 : 1,
                     })}
                 >
                     <SymbolView name={added ? 'checkmark' : 'plus'} tintColor={colors.stepperText} size={16} />
@@ -93,10 +93,27 @@ export default function ChooseExerciseScreen() {
     const browse = useExerciseBrowse({ query: search, group: group === 'all' ? null : group });
     const today = useTodayWorkout();
     const add = useAddToToday();
+    const remove = useRemoveExercise();
 
     const items = browse.data?.pages.flatMap((p) => p.items) ?? [];
     const total = browse.data?.pages[0]?.total ?? 0;
-    const addedIds = new Set(today.workout?.exercises.map((e) => e.exercise_id));
+    // catalog id -> the row in today's workout, so tapping the check can undo the add
+    const added = new Map(today.workout?.exercises.map((e) => [e.exercise_id, e]));
+
+    const toggle = (exercise: Exercise) => {
+        const row = added.get(exercise.id);
+        if (!row) {
+            add.mutate({ workoutId: today.workout?.id, exercise });
+        } else if (row.sets.length === 0) {
+            remove.mutate(row.id);
+        } else {
+            // it has sets, so make sure before deleting them
+            Alert.alert(`Remove ${displayName(exercise.name)}?`, 'Its logged sets will be deleted too.', [
+                { text: 'Cancel', style: 'cancel' },
+                { text: 'Remove', style: 'destructive', onPress: () => remove.mutate(row.id) },
+            ]);
+        }
+    };
     const title = GROUPS.find((g) => g.value === group)?.label;
 
     return (
@@ -210,10 +227,10 @@ export default function ChooseExerciseScreen() {
                         renderItem={({ item }) => (
                             <ExerciseRow
                                 exercise={item}
-                                added={addedIds.has(item.id)}
+                                added={added.has(item.id)}
                                 // one at a time so the first add can't start two workouts
-                                disabled={add.isPending || today.isPending}
-                                onAdd={() => add.mutate({ workoutId: today.workout?.id, exercise: item })}
+                                disabled={add.isPending || remove.isPending || today.isPending}
+                                onToggle={() => toggle(item)}
                             />
                         )}
                         onEndReached={() => {
@@ -234,9 +251,9 @@ export default function ChooseExerciseScreen() {
                     />
                 )}
 
-                {add.error ? (
+                {add.error || remove.error ? (
                     <Text style={[typography.label, { color: colors.danger, textAlign: 'center', padding: spacing.md }]}>
-                        {add.error.message}
+                        {(add.error ?? remove.error)?.message}
                     </Text>
                 ) : null}
             </View>

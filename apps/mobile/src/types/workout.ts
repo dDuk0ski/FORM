@@ -47,8 +47,6 @@ export type WorkoutService = {
     start(name: string): Promise<Workout>;
     finish(id: string, durationMinutes: number): Promise<void>;
     discard(id: string): Promise<void>;
-    // clears the duration so a finished workout is in progress again
-    reopen(id: string): Promise<void>;
     addExercise(workoutId: string, exerciseId: ExerciseId): Promise<WorkoutExercise>;
     removeExercise(workoutExerciseId: string): Promise<void>;
     logSet(workoutExerciseId: string, set: NewSet): Promise<WorkoutSet>;

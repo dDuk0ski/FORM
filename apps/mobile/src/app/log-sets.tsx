@@ -100,7 +100,6 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
         const setIndex = Math.max(0, ...exercise.sets.map((s) => s.set_index)) + 1;
         logSet.mutate(
             {
-                workoutId: exercise.workout_id,
                 workoutExerciseId: exercise.id,
                 set: { set_index: setIndex, weight_kg: lbToKg(Number(form.weight)), reps: Number(form.reps), rir: null },
             },
@@ -111,7 +110,7 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
     const confirmRemove = (setId: string, number: number) =>
         Alert.alert(`Remove set ${number}?`, undefined, [
             { text: 'Cancel', style: 'cancel' },
-            { text: 'Remove', style: 'destructive', onPress: () => removeSet.mutate({ workoutId: exercise.workout_id, setId }) },
+            { text: 'Remove', style: 'destructive', onPress: () => removeSet.mutate(setId) },
         ]);
 
     // model's change from last session, tap to use its weight

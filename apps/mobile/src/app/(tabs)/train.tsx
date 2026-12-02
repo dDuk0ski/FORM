@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components';
-import { useTodayWorkout } from '@/hooks/useWorkouts';
+import { useRemoveExercise, useTodayWorkout } from '@/hooks/useWorkouts';
 import { displayName, muscleLabel, todayLabel, workoutSummary } from '@/lib/training';
 import { useTheme } from '@/theme';
 import type { WorkoutDetail } from '@/types/workout';
@@ -20,12 +20,40 @@ function openLogger(workoutId?: string, workoutExerciseId?: string) {
     router.push({ pathname: '/log-sets', params: { workoutId, workoutExerciseId } });
 }
 
+// long press an exercise to remove it, warns if it has sets since those go too
+function useRemovePrompt() {
+    const remove = useRemoveExercise();
+    return (exercise: SetlistExercise) => {
+        const count = exercise.sets.length;
+        Alert.alert(
+            `Remove ${displayName(exercise.exercise_name)}?`,
+            count > 0 ? `Its ${count === 1 ? 'logged set' : `${count} logged sets`} will be deleted too.` : undefined,
+            [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                    text: 'Remove',
+                    style: 'destructive',
+                    onPress: () =>
+                        remove.mutate(exercise.id, {
+                            onError: (e) => Alert.alert('Couldn’t remove it', e.message),
+                        }),
+                },
+            ],
+        );
+    };
+}
+
 // the next exercise up, highlighted with a start button
-function CurrentCard({ exercise, index }: { exercise: SetlistExercise; index: number }) {
+type ItemProps = { exercise: SetlistExercise; index: number; onLongPress: () => void };
+
+function CurrentCard({ exercise, index, onLongPress }: ItemProps) {
     const { colors, spacing, radii, typography } = useTheme();
     const name = displayName(exercise.exercise_name);
     return (
-        <View
+        <Pressable
+            onLongPress={onLongPress}
+            delayLongPress={300}
+            accessibilityHint="Long press to remove"
             style={{
                 padding: spacing.lg,
                 borderRadius: radii.xlSoft,
@@ -54,19 +82,22 @@ function CurrentCard({ exercise, index }: { exercise: SetlistExercise; index: nu
                     <Text style={[typography.body, { color: colors.stepperText, fontWeight: '600' }]}>Start</Text>
                 </Pressable>
             </View>
-        </View>
+        </Pressable>
     );
 }
 
-function SetlistRow({ exercise, index, divider }: { exercise: SetlistExercise; index: number; divider: boolean }) {
+function SetlistRow({ exercise, index, divider, onLongPress }: ItemProps & { divider: boolean }) {
     const { colors, spacing, typography } = useTheme();
     const name = displayName(exercise.exercise_name);
     const done = exercise.sets.length > 0;
     return (
         <Pressable
             onPress={() => openLogger(exercise.workout_id, exercise.id)}
+            onLongPress={onLongPress}
+            delayLongPress={300}
             accessibilityRole="button"
             accessibilityLabel={done ? `${name}, done` : name}
+            accessibilityHint="Long press to remove"
             style={({ pressed }) => ({
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -87,6 +118,7 @@ function SetlistRow({ exercise, index, divider }: { exercise: SetlistExercise; i
 export default function TrainScreen() {
     const { colors, spacing, radii, typography } = useTheme();
     const { workout, isPending: loading, error, refetch } = useTodayWorkout();
+    const promptRemove = useRemovePrompt();
     const exercises = workout?.exercises ?? [];
     const currentIndex = exercises.findIndex((e) => e.sets.length === 0);
 
@@ -171,13 +203,14 @@ export default function TrainScreen() {
                                 {exercises.map((exercise, i) =>
                                     i === currentIndex ? (
                                         <View key={exercise.id} style={{ marginHorizontal: '-3.4%', marginVertical: spacing.xs }}>
-                                            <CurrentCard exercise={exercise} index={i} />
+                                            <CurrentCard exercise={exercise} index={i} onLongPress={() => promptRemove(exercise)} />
                                         </View>
                                     ) : (
                                         <SetlistRow
                                             key={exercise.id}
                                             exercise={exercise}
                                             index={i}
+                                            onLongPress={() => promptRemove(exercise)}
                                             // no line touching the card or above the first row
                                             divider={i > 0 && i - 1 !== currentIndex}
                                         />

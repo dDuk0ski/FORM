@@ -39,10 +39,6 @@ export const mockWorkouts: WorkoutService = {
         workouts = workouts.map((w) => (w.id === workoutId ? { ...w, duration_minutes: durationMinutes } : w));
     },
 
-    async reopen(workoutId) {
-        workouts = workouts.map((w) => (w.id === workoutId ? { ...w, duration_minutes: null } : w));
-    },
-
     async discard(workoutId) {
         const gone = exercises.filter((e) => e.workout_id === workoutId).map((e) => e.id);
         sets = sets.filter((s) => !gone.includes(s.workout_exercise_id));
