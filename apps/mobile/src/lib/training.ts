@@ -83,7 +83,8 @@ export function workoutSummary(workout: WorkoutDetail | null | undefined): strin
     const muscles = [...new Set(workout.exercises.flatMap((e) => e.muscles.slice(0, 1)))].map(muscleName);
     const list = muscles.length > 1 ? `${muscles.slice(0, -1).join(', ')} and ${muscles.at(-1)}` : muscles[0];
     const done = workout.exercises.filter((e) => e.sets.length > 0).length;
-    const progress = done === 0 ? '' : done === count ? ' All done, nice work!' : ` ${done} of ${count} done.`;
+    const finished = workout.duration_minutes !== null ? ` Finished in ${workout.duration_minutes} min, nice work!` : ' All done, nice work!';
+    const progress = done === 0 ? '' : done === count ? finished : ` ${done} of ${count} done.`;
     return `${count} ${count === 1 ? 'exercise' : 'exercises'} today${list ? `, focusing on ${list}` : ''}.${progress}`;
 }
 
@@ -97,4 +98,16 @@ export function lbToKg(lb: number): number {
 
 export function formatLb(lb: number): string {
     return String(Math.round(lb * 10) / 10);
+}
+
+// first set to last set, at least a minute. no timer needed since every set has logged_at
+export function workoutMinutes(workout: WorkoutDetail): number {
+    const times = workout.exercises.flatMap((e) => e.sets.map((s) => new Date(s.logged_at).getTime()));
+    if (times.length === 0) return 1;
+    return Math.max(1, Math.round((Math.max(...times) - Math.min(...times)) / 60_000));
+}
+
+// every exercise has at least one set
+export function isWorkoutDone(workout: WorkoutDetail): boolean {
+    return workout.exercises.length > 0 && workout.exercises.every((e) => e.sets.length > 0);
 }

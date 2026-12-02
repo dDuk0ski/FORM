@@ -160,26 +160,25 @@ export default function TrainScreen() {
                         </View>
                     ) : (
                         <>
-                            {currentIndex >= 0 ? (
-                                <View style={{ width: '94%', alignSelf: 'center', marginTop: spacing.md }}>
-                                    <CurrentCard exercise={exercises[currentIndex]} index={currentIndex} />
-                                </View>
-                            ) : null}
-
-                            <View style={{ width: '88%', alignSelf: 'center', marginTop: spacing.sm }}>
+                            <View style={{ width: '88%', alignSelf: 'center', marginTop: spacing.md }}>
                                 {exercises.length === 0 ? (
                                     <Text style={[typography.body, { color: colors.textMuted, paddingVertical: spacing.lg }]}>
                                         No exercises yet.
                                     </Text>
                                 ) : null}
 
+                                {/* the next one up turns into the card in place, the list never reorders */}
                                 {exercises.map((exercise, i) =>
-                                    i === currentIndex ? null : (
+                                    i === currentIndex ? (
+                                        <View key={exercise.id} style={{ marginHorizontal: '-3.4%', marginVertical: spacing.xs }}>
+                                            <CurrentCard exercise={exercise} index={i} />
+                                        </View>
+                                    ) : (
                                         <SetlistRow
                                             key={exercise.id}
                                             exercise={exercise}
                                             index={i}
-                                            // no line right under the highlighted card or above the first row
+                                            // no line touching the card or above the first row
                                             divider={i > 0 && i - 1 !== currentIndex}
                                         />
                                     ),
@@ -191,7 +190,7 @@ export default function TrainScreen() {
                                         flexDirection: 'row',
                                         gap: spacing.sm,
                                         paddingTop: spacing.lg,
-                                        borderTopWidth: exercises.length > 0 ? 1 : 0,
+                                        borderTopWidth: exercises.length > 0 && currentIndex !== exercises.length - 1 ? 1 : 0,
                                         borderTopColor: colors.cardBorder,
                                     }}
                                 >

@@ -59,23 +59,40 @@ export const useFinishWorkout = () =>
 
 export const useDiscardWorkout = () => useWorkoutMutation((id: string) => workouts.discard(id));
 
+// any change to a workout's contents reopens it if it was finished (see reopen)
 export const useAddExercise = () =>
-    useWorkoutMutation(({ workoutId, exerciseId }: { workoutId: string; exerciseId: ExerciseId }) =>
-        workouts.addExercise(workoutId, exerciseId),
-    );
+    useWorkoutMutation(async ({ workoutId, exerciseId }: { workoutId: string; exerciseId: ExerciseId }) => {
+        const added = await workouts.addExercise(workoutId, exerciseId);
+        await workouts.reopen(workoutId);
+        return added;
+    });
 
 // adds to today's workout, starting one first if there isn't one yet
 export const useAddToToday = () =>
     useWorkoutMutation(async ({ workoutId, exercise }: { workoutId: string | undefined; exercise: Exercise }) => {
         const id = workoutId ?? (await workouts.start(workoutNameFor(exercise))).id;
-        return workouts.addExercise(id, exercise.id);
+        const added = await workouts.addExercise(id, exercise.id);
+        if (workoutId) await workouts.reopen(workoutId);
+        return added;
     });
 
-export const useRemoveExercise = () => useWorkoutMutation((id: string) => workouts.removeExercise(id));
+export const useRemoveExercise = () =>
+    useWorkoutMutation(async ({ workoutId, workoutExerciseId }: { workoutId: string; workoutExerciseId: string }) => {
+        await workouts.removeExercise(workoutExerciseId);
+        await workouts.reopen(workoutId);
+    });
 
 export const useLogSet = () =>
-    useWorkoutMutation(({ workoutExerciseId, set }: { workoutExerciseId: string; set: NewSet }) =>
-        workouts.logSet(workoutExerciseId, set),
+    useWorkoutMutation(
+        async ({ workoutId, workoutExerciseId, set }: { workoutId: string; workoutExerciseId: string; set: NewSet }) => {
+            const logged = await workouts.logSet(workoutExerciseId, set);
+            await workouts.reopen(workoutId);
+            return logged;
+        },
     );
 
-export const useRemoveSet = () => useWorkoutMutation((id: string) => workouts.removeSet(id));
+export const useRemoveSet = () =>
+    useWorkoutMutation(async ({ workoutId, setId }: { workoutId: string; setId: string }) => {
+        await workouts.removeSet(setId);
+        await workouts.reopen(workoutId);
+    });

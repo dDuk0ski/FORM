@@ -6,8 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components';
 import { useNextSet } from '@/hooks/useNextSet';
-import { useLogSet, useRemoveSet, useWorkout } from '@/hooks/useWorkouts';
-import { displayName, formatLb, kgToLb, lbToKg, muscleLabel } from '@/lib/training';
+import { useFinishWorkout, useLogSet, useRemoveSet, useWorkout } from '@/hooks/useWorkouts';
+import { displayName, formatLb, isWorkoutDone, kgToLb, lbToKg, muscleLabel, workoutMinutes } from '@/lib/training';
 import { useTheme, withAlpha } from '@/theme';
 import type { WorkoutDetail } from '@/types/workout';
 
@@ -100,6 +100,7 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
         const setIndex = Math.max(0, ...exercise.sets.map((s) => s.set_index)) + 1;
         logSet.mutate(
             {
+                workoutId: exercise.workout_id,
                 workoutExerciseId: exercise.id,
                 set: { set_index: setIndex, weight_kg: lbToKg(Number(form.weight)), reps: Number(form.reps), rir: null },
             },
@@ -110,7 +111,7 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
     const confirmRemove = (setId: string, number: number) =>
         Alert.alert(`Remove set ${number}?`, undefined, [
             { text: 'Cancel', style: 'cancel' },
-            { text: 'Remove', style: 'destructive', onPress: () => removeSet.mutate(setId) },
+            { text: 'Remove', style: 'destructive', onPress: () => removeSet.mutate({ workoutId: exercise.workout_id, setId }) },
         ]);
 
     // model's change from last session, tap to use its weight
@@ -295,9 +296,10 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
 }
 
 export default function LogSetsScreen() {
-    const { colors, spacing, typography } = useTheme();
+    const { colors, spacing, radii, typography } = useTheme();
     const { workoutId, workoutExerciseId } = useLocalSearchParams<{ workoutId?: string; workoutExerciseId?: string }>();
     const { data: workout, isPending, error, refetch } = useWorkout(workoutId);
+    const finish = useFinishWorkout();
 
     const exercises = workout?.exercises ?? [];
     const index = Math.max(0, exercises.findIndex((e) => e.id === workoutExerciseId));
@@ -315,13 +317,46 @@ export default function LogSetsScreen() {
                     <Button title={error ? 'Retry' : 'Go back'} variant="secondary" onPress={() => (error ? refetch() : router.back())} />
                 </View>
             ) : (
-                <ExerciseLogger
-                    key={exercise.id}
-                    exercise={exercise}
-                    index={index}
-                    total={exercises.length}
-                    onMove={(step) => router.setParams({ workoutExerciseId: exercises[index + step]?.id })}
-                />
+                <>
+                    <ExerciseLogger
+                        key={exercise.id}
+                        exercise={exercise}
+                        index={index}
+                        total={exercises.length}
+                        onMove={(step) => router.setParams({ workoutExerciseId: exercises[index + step]?.id })}
+                    />
+                    {/* shows up once every exercise has a set, until it's finished */}
+                    {workout && isWorkoutDone(workout) && workout.duration_minutes === null ? (
+                        <View style={{ width: '90%', alignSelf: 'center', gap: spacing.xs, paddingBottom: spacing.md }}>
+                            {finish.error ? (
+                                <Text style={[typography.label, { color: colors.danger, textAlign: 'center' }]}>
+                                    {finish.error.message}
+                                </Text>
+                            ) : null}
+                            <Pressable
+                                onPress={() =>
+                                    finish.mutate(
+                                        { id: workout.id, durationMinutes: workoutMinutes(workout) },
+                                        { onSuccess: () => router.back() },
+                                    )
+                                }
+                                disabled={finish.isPending}
+                                accessibilityRole="button"
+                                style={({ pressed }) => ({
+                                    alignItems: 'center',
+                                    paddingVertical: spacing.md,
+                                    borderRadius: radii.pill,
+                                    backgroundColor: colors.stepper,
+                                    opacity: pressed || finish.isPending ? 0.8 : 1,
+                                })}
+                            >
+                                <Text style={[typography.body, { color: colors.stepperText, fontWeight: '600' }]}>
+                                    {finish.isPending ? 'Finishing…' : 'Finish workout'}
+                                </Text>
+                            </Pressable>
+                        </View>
+                    ) : null}
+                </>
             )}
         </SafeAreaView>
     );
