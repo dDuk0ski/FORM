@@ -3,10 +3,10 @@ import { SymbolView } from 'expo-symbols';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button } from '@/components';
+import { Button, TrainHeader } from '@/components';
 import { useTrainingPreferences } from '@/hooks/useTrainingPreferences';
 import { useRemoveExercise, useTodayWorkout } from '@/hooks/useWorkouts';
-import { displayName, muscleLabel, todayLabel, workoutSummary } from '@/lib/training';
+import { displayName, muscleLabel } from '@/lib/training';
 import { useTheme } from '@/theme';
 import type { WorkoutDetail } from '@/types/workout';
 
@@ -128,45 +128,7 @@ export default function TrainScreen() {
 
     return (
         <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.headerTrain }}>
-            <View style={{ width: '90%', alignSelf: 'center', marginTop: spacing.md }}>
-                <Text style={[typography.label, { fontSize: 15, lineHeight: 20, color: colors.textMuted, fontWeight: '600' }]}>
-                    {todayLabel()}
-                </Text>
-                <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
-                    Today
-                </Text>
-
-                {/* today card */}
-                <View
-                    style={{
-                        marginTop: spacing.md,
-                        marginBottom: spacing.lg,
-                        padding: spacing.lg,
-                        borderRadius: radii.xlSoft,
-                        backgroundColor: colors.surface,
-                        gap: spacing.sm,
-                    }}
-                >
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-                        <SymbolView name="sparkle" tintColor={colors.link} size={18} />
-                        <Text style={[typography.label, { color: colors.link }]}>Workouts Today</Text>
-                    </View>
-                    <Text style={[typography.body, { color: colors.textSecondary }]}>{workoutSummary(workout)}</Text>
-                    {workout?.name ? (
-                        <View
-                            style={{
-                                alignSelf: 'flex-start',
-                                paddingHorizontal: spacing.md,
-                                paddingVertical: spacing.xs,
-                                borderRadius: radii.pill,
-                                backgroundColor: colors.headerTrain,
-                            }}
-                        >
-                            <Text style={[typography.label, { color: colors.onHeaderTrain }]}>{workout.name}</Text>
-                        </View>
-                    ) : null}
-                </View>
-            </View>
+            <TrainHeader workout={workout} />
 
             {/* white sheet */}
             <View
@@ -249,9 +211,8 @@ export default function TrainScreen() {
                                             + Add workout
                                         </Text>
                                     </Pressable>
-                                    {/* TODO(Train): recommend screen */}
                                     <Pressable
-                                        onPress={() => {}}
+                                        onPress={() => router.push('/recommend-workout')}
                                         accessibilityRole="button"
                                         style={({ pressed }) => ({
                                             flex: 2,

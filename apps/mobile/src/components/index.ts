@@ -11,3 +11,4 @@ export { SearchInput } from './SearchInput';
 export { EmptyState, ErrorState, LoadingState } from './StateViews';
 export { StatTile } from './StatTile';
 export { TileRow } from './TileRow';
+export { TrainHeader } from './TrainHeader';

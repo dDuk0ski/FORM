@@ -1,6 +1,7 @@
 import type { SFSymbol } from 'expo-symbols';
 
 import type { Exercise, ExerciseGroup } from '@/types/exercise';
+import type { TrainingPreferences } from '@/types/trainingPreferences';
 import type { WorkoutDetail } from '@/types/workout';
 
 export const EXERCISE_PAGE_SIZE = 40;
@@ -39,6 +40,30 @@ const GROUP_WORKOUT_NAMES: Record<ExerciseGroup, string> = {
     legs: 'Leg day',
     cardio: 'Cardio',
 };
+
+// temp until the generator: skip what's already in the workout, what hits an area to
+// avoid, and what needs equipment they don't have. compounds go first
+export function pickRecommended(
+    candidates: Exercise[],
+    prefs: Pick<TrainingPreferences, 'equipment' | 'excluded_muscles'> | null | undefined,
+    existingIds: string[],
+    count: number,
+    // cardio equipment isn't something setup asks about
+    { checkEquipment = true }: { checkEquipment?: boolean } = {},
+): Exercise[] {
+    return candidates
+        .filter((e) => !existingIds.includes(e.id))
+        .filter((e) => !prefs || !e.primary_muscles.some((m) => prefs.excluded_muscles.includes(m)))
+        .filter((e) => !prefs || !checkEquipment || e.equipment.every((eq) => prefs.equipment.includes(eq)))
+        .sort((a, b) => Number(b.is_compound) - Number(a.is_compound))
+        .slice(0, count);
+}
+
+// card subtext
+export function recommendLabel(exercise: Pick<Exercise, 'category' | 'primary_muscles'>): string {
+    if (exercise.category === 'cardio' || exercise.primary_muscles.length === 0) return 'Cardio';
+    return muscleLabel(exercise.primary_muscles, 1);
+}
 
 // name for a workout started by adding this exercise
 export function workoutNameFor(exercise: Pick<Exercise, 'category' | 'primary_muscles'>): string {
