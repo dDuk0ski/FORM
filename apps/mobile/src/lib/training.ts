@@ -94,11 +94,6 @@ export function muscleLabel(muscles: string[], max = 2): string {
     return displayName(muscles.slice(0, max).map(muscleName).join(' · '));
 }
 
-// "Monday, Nov 9"
-export function todayLabel(now: Date = new Date()): string {
-    return now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
-}
-
 // TODO(Train): use the generator's rationale
 export function workoutSummary(workout: WorkoutDetail | null | undefined): string {
     if (!workout || workout.exercises.length === 0) {

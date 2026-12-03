@@ -1,7 +1,8 @@
 import { SymbolView } from 'expo-symbols';
 import { Text, View } from 'react-native';
 
-import { todayLabel, workoutSummary } from '@/lib/training';
+import { formatDayHeading } from '@/lib/dates';
+import { workoutSummary } from '@/lib/training';
 import { useTheme } from '@/theme';
 import type { WorkoutDetail } from '@/types/workout';
 
@@ -10,7 +11,7 @@ export function TrainHeader({ workout }: { workout: WorkoutDetail | null }) {
     return (
         <View style={{ width: '90%', alignSelf: 'center', marginTop: spacing.md }}>
             <Text style={[typography.label, { fontSize: 15, lineHeight: 20, color: colors.textMuted, fontWeight: '600' }]}>
-                {todayLabel()}
+                {formatDayHeading()}
             </Text>
             <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
                 Today
