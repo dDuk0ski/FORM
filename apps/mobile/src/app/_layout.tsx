@@ -34,6 +34,7 @@ function RootNavigator() {
         <Stack.Screen name="(modals)" options={{ presentation: 'modal' }} />
         <Stack.Screen name="choose-exercise" />
         <Stack.Screen name="log-sets" />
+        <Stack.Screen name="fitness-setup" options={{ gestureEnabled: false }} />
       </Stack.Protected>
       <Stack.Protected guard={needsSetup}>
         <Stack.Screen name="(setup)" />
