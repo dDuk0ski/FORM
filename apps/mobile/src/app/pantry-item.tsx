@@ -171,6 +171,20 @@ function PantryItemForm({ item }: { item?: PantryItem }) {
     Keyboard.dismiss();
   };
 
+  // the scanner comes back with scannedFoodId
+  const { scannedFoodId } = useLocalSearchParams<{ scannedFoodId?: string }>();
+  const scanned = useFood(scannedFoodId);
+  const [appliedScan, setAppliedScan] = useState<string | null>(null);
+  if (scanned.data && appliedScan !== scanned.data.id) {
+    setAppliedScan(scanned.data.id);
+    pickFood(scanned.data);
+  }
+
+  const openScanner = () => {
+    Keyboard.dismiss();
+    router.push({ pathname: '/pantry-scan', params: item ? { id: item.id } : {} });
+  };
+
   const stepQuantity = (sign: -1 | 1) => {
     const current = Number.isFinite(toNumber(quantity)) ? toNumber(quantity) : 0;
     const next = Math.min(9999, Math.max(1, Math.round(current) + sign));
@@ -277,27 +291,41 @@ function PantryItemForm({ item }: { item?: PantryItem }) {
       {/* name */}
       <View style={{ gap: spacing.xs }}>
         <Label>Name</Label>
-        <TextInput
-          value={name}
-          onChangeText={changeName}
-          onFocus={() => setNameFocused(true)}
-          onBlur={() => setNameFocused(false)}
-          autoCorrect={false}
-          placeholder="ex. Greek yogurt"
-          placeholderTextColor={colors.textMuted}
-          accessibilityLabel="Name"
-          style={[
-            fieldStyle,
-            typography.body,
-            {
-              fontWeight: '700',
-              color: colors.text,
-              paddingHorizontal: spacing.lg,
-              paddingVertical: spacing.md,
-              borderColor: errors.name ? colors.danger : colors.cardBorder,
-            },
-          ]}
-        />
+        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+          <TextInput
+            value={name}
+            onChangeText={changeName}
+            onFocus={() => setNameFocused(true)}
+            onBlur={() => setNameFocused(false)}
+            autoCorrect={false}
+            placeholder="ex. Greek yogurt"
+            placeholderTextColor={colors.textMuted}
+            accessibilityLabel="Name"
+            style={[
+              fieldStyle,
+              typography.body,
+              {
+                fontWeight: '700',
+                color: colors.text,
+                paddingHorizontal: spacing.lg,
+                paddingVertical: spacing.md,
+                borderColor: errors.name ? colors.danger : colors.cardBorder,
+                flex: 1,
+              },
+            ]}
+          />
+          <Pressable
+            onPress={openScanner}
+            accessibilityRole="button"
+            accessibilityLabel="Scan a barcode"
+            style={({ pressed }) => [
+              fieldStyle,
+              { width: 50, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 },
+            ]}
+          >
+            <SymbolView name="barcode.viewfinder" tintColor={colors.text} size={22} />
+          </Pressable>
+        </View>
         <ErrorText>{errors.name}</ErrorText>
 
         {suggestions.length > 0 ? (

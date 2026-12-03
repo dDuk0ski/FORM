@@ -42,6 +42,7 @@ function RootNavigator() {
             contentStyle: { backgroundColor: colors.surface },
           }}
         />
+        <Stack.Screen name="pantry-scan" options={{ presentation: 'fullScreenModal' }} />
       </Stack.Protected>
       <Stack.Protected guard={needsSetup}>
         <Stack.Screen name="(setup)" />
