@@ -1,16 +1,16 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components';
+import { useTrainingPreferences } from '@/hooks/useTrainingPreferences';
 import { useRemoveExercise, useTodayWorkout } from '@/hooks/useWorkouts';
 import { displayName, muscleLabel, todayLabel, workoutSummary } from '@/lib/training';
 import { useTheme } from '@/theme';
 import type { WorkoutDetail } from '@/types/workout';
 
 // TODO(Train): show readiness advice from ml.getReadiness (GET /readiness)
-// TODO(Train): first visit goes to fitness onboarding
 
 type SetlistExercise = WorkoutDetail['exercises'][number];
 
@@ -119,8 +119,12 @@ export default function TrainScreen() {
     const { colors, spacing, radii, typography } = useTheme();
     const { workout, isPending: loading, error, refetch } = useTodayWorkout();
     const promptRemove = useRemovePrompt();
+    const prefs = useTrainingPreferences();
     const exercises = workout?.exercises ?? [];
     const currentIndex = exercises.findIndex((e) => e.sets.length === 0);
+
+    // first visit: no training preferences yet, so set them up first
+    if (prefs.data === null) return <Redirect href="/fitness-setup" />;
 
     return (
         <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.headerTrain }}>
