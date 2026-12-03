@@ -1,0 +1,108 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+
+import { MlApiError, ml } from '@/api/ml';
+import { foodService } from '@/api/foods';
+import { GapCloserCard } from '@/components/food';
+import { gapCloserErrorMessage, mealForSize, suggestionToLogs } from '@/lib/gapCloser';
+import { gapCloserFixture } from '@/mocks';
+import { createWrapper } from '@/test-utils/providers';
+
+const remaining = { kcal: 612, protein_g: 48, carb_g: 60, fat_g: 20 };
+const option = gapCloserFixture.suggestions[0]!;
+
+beforeEach(async () => {
+  await AsyncStorage.clear();
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
+describe('gap closer helpers', () => {
+  it('turns a suggestion into one gram-based log per item', () => {
+    const logs = suggestionToLogs(option, 'dinner', new Date('2026-12-02T19:00:00Z'));
+    expect(logs).toHaveLength(2);
+    expect(logs.map((log) => [log.food_id, log.grams])).toEqual([
+      ['f_2041', 200],
+      ['f_1177', 120],
+    ]);
+    for (const log of logs) {
+      expect(log).toMatchObject({
+        logged_at: '2026-12-02T19:00:00.000Z',
+        meal: 'dinner',
+        source: 'predicted',
+        serving_label: null,
+        serving_quantity: null,
+      });
+    }
+    expect(new Set(logs.map((log) => log.id)).size).toBe(2);
+  });
+
+  it('files a snack as a snack and anything else by time of day', () => {
+    expect(mealForSize('snack', new Date(2026, 11, 2, 8))).toBe('snack');
+    expect(mealForSize('meal', new Date(2026, 11, 2, 8))).toBe('breakfast');
+    expect(mealForSize('rest_of_day', new Date(2026, 11, 2, 19))).toBe('dinner');
+  });
+
+  it('explains the stub 503 instead of showing a raw error', () => {
+    expect(gapCloserErrorMessage(new MlApiError(503, 'MODEL_NOT_READY', 'x'))).toMatch(
+      /not ready yet/,
+    );
+    expect(gapCloserErrorMessage(new Error('fetch failed'))).toMatch(/connection/);
+  });
+});
+
+describe('GapCloserCard', () => {
+  function renderCard() {
+    const { wrapper } = createWrapper();
+    return render(<GapCloserCard remaining={remaining} />, { wrapper });
+  }
+
+  it('asks for the chosen size and shows the options', async () => {
+    const spy = jest.spyOn(ml, 'gapCloser');
+    await renderCard();
+    await fireEvent.press(screen.getByText('Snack'));
+    await fireEvent.press(screen.getByText('Suggest from my pantry'));
+
+    expect(await screen.findByText('Option 1')).toBeTruthy();
+    expect(spy).toHaveBeenCalledWith({ meal_size: 'snack', max_items: 3, exclude_food_ids: [] });
+    expect(screen.getByText('200 g Greek yogurt, plain, nonfat')).toBeTruthy();
+    expect(screen.getByText('93% fit')).toBeTruthy();
+    expect(screen.getByText(option.reason)).toBeTruthy();
+  });
+
+  it('logs every item of the picked option', async () => {
+    const add = jest.spyOn(foodService, 'addLogEntry');
+    await renderCard();
+    await fireEvent.press(screen.getByText('Suggest from my pantry'));
+    await fireEvent.press(await screen.findByText('Log option 1'));
+
+    expect(await screen.findByText(/Logged option 1/)).toBeTruthy();
+    expect(add.mock.calls.map(([log]) => [log.food_id, log.grams])).toEqual([
+      ['f_2041', 200],
+      ['f_1177', 120],
+    ]);
+    await waitFor(() => expect(screen.queryByText('Option 1')).toBeNull());
+  });
+
+  it('shows a friendly message while the service is a stub', async () => {
+    jest
+      .spyOn(ml, 'gapCloser')
+      .mockRejectedValue(new MlApiError(503, 'MODEL_NOT_READY', 'not available'));
+    await renderCard();
+    await fireEvent.press(screen.getByText('Suggest from my pantry'));
+    expect(await screen.findByText(/Suggestions are not ready yet/)).toBeTruthy();
+  });
+
+  it('names the shortfall when the pantry cannot close the gap', async () => {
+    jest.spyOn(ml, 'gapCloser').mockResolvedValue({
+      ...gapCloserFixture,
+      suggestions: [],
+      shortfall: { nutrient: 'protein_g', amount: 22, suggested_foods: ['f_1177'] },
+    });
+    await renderCard();
+    await fireEvent.press(screen.getByText('Suggest from my pantry'));
+    expect(await screen.findByText(/About 22 g more protein would/)).toBeTruthy();
+  });
+});

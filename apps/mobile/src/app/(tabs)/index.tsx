@@ -2,11 +2,11 @@ import { router } from 'expo-router';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import { Button, Card, Row, Screen, StatTile } from '@/components';
+import { GapCloserCard } from '@/components/food';
 import { useToday } from '@/hooks/useToday';
 import { useTheme } from '@/theme';
 
 // Today: targets, consumed, remaining and readiness from GET /today.
-// TODO(Today): gap closer button -> ml.gapCloser (POST /gap-closer).
 // TODO(Today): readiness check-in (sleep_h, soreness, stress) -> readiness_checkins.
 // TODO(Today): daily weigh-in -> body_metrics; show protein_split, micronutrient_flags.
 export default function TodayScreen() {
@@ -33,6 +33,7 @@ export default function TodayScreen() {
           <Text style={[typography.caption, { color: colors.textMuted }]}>{data.rationale}</Text>
         </Card>
       )}
+      {data ? <GapCloserCard remaining={data.remaining} /> : null}
       <Button title="Log food" onPress={() => router.push('/log-food')} />
     </Screen>
   );
