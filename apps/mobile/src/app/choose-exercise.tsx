@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, OptionPills, type PillOption } from '@/components';
+import { Button, OptionPills, TileRow, type PillOption } from '@/components';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useExerciseBrowse } from '@/hooks/useExercises';
 import { useAddToToday, useRemoveExercise, useTodayWorkout } from '@/hooks/useWorkouts';
@@ -24,43 +24,14 @@ const GROUPS: PillOption<Group>[] = [
 
 type RowProps = { exercise: Exercise; added: boolean; disabled: boolean; onToggle: () => void };
 
-// green tile with the icon on the left, white card with the name sliding over it from the right
 function ExerciseRow({ exercise, added, disabled, onToggle }: RowProps) {
-    const { colors, spacing, radii, typography } = useTheme();
+    const { colors, radii, typography } = useTheme();
     const name = displayName(exercise.name);
     return (
-        <View style={{ height: 72, backgroundColor: colors.exerciseTile }}>
-            <View style={{ width: '22%', height: '100%', alignItems: 'center', justifyContent: 'center' }}>
-                <SymbolView name={groupIcon(exerciseGroup(exercise))} tintColor={colors.onSetlistCurrent} size={30} />
-            </View>
-            <View
-                style={{
-                    position: 'absolute',
-                    top: 0,
-                    bottom: 0,
-                    right: 0,
-                    left: '22%',
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: spacing.sm,
-                    paddingLeft: spacing.xl,
-                    paddingRight: spacing.lg,
-                    // rounded on the left only, the right side runs off the screen edge
-                    borderTopLeftRadius: radii.pill,
-                    borderBottomLeftRadius: radii.pill,
-                    borderWidth: 1,
-                    borderRightWidth: 0,
-                    borderColor: colors.cardBorder,
-                    backgroundColor: colors.surface,
-                    shadowColor: colors.shadow,
-                    shadowOpacity: 0.12,
-                    shadowRadius: 8,
-                    shadowOffset: { width: -2, height: 2 },
-                }}
-            >
-                <Text numberOfLines={2} style={[typography.body, { flex: 1, color: colors.text, fontWeight: '600' }]}>
-                    {name}
-                </Text>
+        <TileRow
+            color={colors.exerciseTile}
+            icon={groupIcon(exerciseGroup(exercise))}
+            right={
                 <Pressable
                     onPress={onToggle}
                     disabled={disabled}
@@ -80,8 +51,12 @@ function ExerciseRow({ exercise, added, disabled, onToggle }: RowProps) {
                 >
                     <SymbolView name={added ? 'checkmark' : 'plus'} tintColor={colors.stepperText} size={16} />
                 </Pressable>
-            </View>
-        </View>
+            }
+        >
+            <Text numberOfLines={2} style={[typography.body, { color: colors.text, fontWeight: '600' }]}>
+                {name}
+            </Text>
+        </TileRow>
     );
 }
 
