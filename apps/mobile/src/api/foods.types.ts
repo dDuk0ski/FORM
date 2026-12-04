@@ -27,4 +27,9 @@ export interface FoodService {
   addLogEntry(log: NewFoodLog): Promise<FoodLogEntry>;
   /** Soft delete: the row stays, with `deleted_at` set. An unknown id is ignored. */
   removeLogEntry(entryId: string): Promise<void>;
+  /**
+   * The distinct local days ("YYYY-MM-DD") from `fromDate` to `toDate` (both inclusive) that
+   * have at least one food log entry, oldest first. Soft-deleted entries do not count.
+   */
+  activeDays(fromDate: IsoDate, toDate: IsoDate): Promise<IsoDate[]>;
 }

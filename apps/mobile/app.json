@@ -19,7 +19,8 @@
         {
           "cameraPermission": "FORM uses the camera to scan food barcodes."
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true

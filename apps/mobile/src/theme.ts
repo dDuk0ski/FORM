@@ -37,6 +37,30 @@ const light = {
   headerPantry: '#F3DDDD',
   headerRecipes: '#E5DDF3',
   headerProfile: '#DCC0DC',
+  headerTrain: '#F0DDF3',
+  onHeaderTrain: '#4C2F7A',
+  setlistCurrent: '#8FA9B0',
+  exerciseTile: '#8EAD89',
+  headerLog: '#C9CDF5',
+  goalMuscle: '#91B08C',
+  goalStrength: '#B08C8D',
+  goalFitness: '#AA8CB0',
+  bodyUpper: '#8FA9B0',
+  bodyArms: '#EEDDF0',
+  bodyCore: '#D7D3B5',
+  bodyLegs: '#DAEFDC',
+  splitCard: '#D67171',
+  onSplitCard: '#111827',
+  splitGlass: 'rgba(255, 255, 255, 0.4)',
+  splitGlassStrong: 'rgba(255, 255, 255, 0.65)',
+  dayTile4: '#B0B08C',
+  recommendLavender: '#B1B2D8',
+  recommendRose: '#D8B1B1',
+  recommendMint: '#B1D8D5',
+  onSetlistCurrent: '#111827',
+  dangerSoft: '#F6D6D6',
+  dangerSoftBorder: '#E5B8B8',
+  textSecondary: '#4B5563',
   shadow: '#000000',
 
   // Food screens (sampled from the "Log food" and "Add food" frames).
@@ -57,6 +81,22 @@ const light = {
   mealLunch: '#A0D794',
   mealDinner: '#8E8FA8',
   mealSnack: '#E57B7B',
+  // Weigh-in sheet (from the "Weigh in" frame). The change pill is neutral on purpose: a
+  // drop is not always good, so it is never colored by direction.
+  weighInTab: '#8E9AB4',
+  weightChange: '#E5E7EB',
+  sheetHandle: '#DCD5DC',
+  // Progress screen (from the "progress" frame).
+  headerProgress: '#FDF2E7',
+  segmentTrack: '#B9B1AB',
+  segmentSelected: '#FFFFFF',
+  chartLine: '#C2410C',
+  // Translucent, so the area under the line reads as a soft wash on any surface.
+  chartFill: '#C2410C1A',
+  streakActive: '#F6B47F',
+  streakActiveBorder: '#D88A4E',
+  streakInactive: '#E8E8E8',
+  streakInactiveBorder: '#C8C8C8',
 };
 
 export type ColorTokens = typeof light;
@@ -95,6 +135,30 @@ const dark: ColorTokens = {
   headerPantry: '#2F2222',
   headerRecipes: '#26222F',
   headerProfile: '#2E232E',
+  headerTrain: '#28222F',
+  onHeaderTrain: '#D6C4F2',
+  setlistCurrent: '#4F656B',
+  exerciseTile: '#4E6A4A',
+  headerLog: '#24263A',
+  goalMuscle: '#4E6A4A',
+  goalStrength: '#6A4A4B',
+  goalFitness: '#644A6A',
+  bodyUpper: '#4F656B',
+  bodyArms: '#4A3A4C',
+  bodyCore: '#4E4B36',
+  bodyLegs: '#3E5340',
+  splitCard: '#B85F5F',
+  onSplitCard: '#111827',
+  splitGlass: 'rgba(255, 255, 255, 0.25)',
+  splitGlassStrong: 'rgba(255, 255, 255, 0.4)',
+  dayTile4: '#6A6A4A',
+  recommendLavender: '#4A4B6E',
+  recommendRose: '#6E4A4A',
+  recommendMint: '#4A6E6B',
+  onSetlistCurrent: '#F2F3F5',
+  dangerSoft: '#3A2324',
+  dangerSoftBorder: '#5A3536',
+  textSecondary: '#C4C8CE',
   shadow: '#000000',
 
   headerLogFood: '#1E2D21',
@@ -109,9 +173,31 @@ const dark: ColorTokens = {
   mealLunch: '#5E8F54',
   mealDinner: '#5F607A',
   mealSnack: '#A85252',
+  weighInTab: '#5C6479',
+  weightChange: '#2C3038',
+  sheetHandle: '#3A3F48',
+  headerProgress: '#2E2720',
+  segmentTrack: '#3A3532',
+  segmentSelected: '#17191E',
+  chartLine: '#F0834D',
+  chartFill: '#F0834D26',
+  streakActive: '#A8693D',
+  streakActiveBorder: '#C98552',
+  streakInactive: '#22252B',
+  streakInactiveBorder: '#3A3F48',
 };
 
 export const colors = { light, dark };
+
+/** A token at reduced opacity, for tinted icon wells, ring tracks and chips. */
+export function withAlpha(hex: string, alpha: number): string {
+  return (
+    hex +
+    Math.round(alpha * 255)
+      .toString(16)
+      .padStart(2, '0')
+  );
+}
 
 export const spacing = {
   xs: 4,
@@ -126,6 +212,7 @@ export const radii = {
   sm: 6,
   md: 10,
   lg: 16,
+  xl: 22,
   /** 24: the Figma food card radius (named apart from PR #5's `xl: 22`). */
   xlSoft: 24,
   /** 32: top corners of the food modals' sheet. */
@@ -140,6 +227,8 @@ export const typography = {
   label: { fontSize: 14, lineHeight: 18, fontWeight: '500' },
   caption: { fontSize: 12, lineHeight: 16, fontWeight: '400' },
   number: { fontSize: 32, lineHeight: 38, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  lead: { fontSize: 17, lineHeight: 24, fontWeight: '500' },
+  eyebrow: { fontSize: 12, lineHeight: 16, fontWeight: '600', letterSpacing: 0.6 },
 } satisfies Record<string, TextStyle>;
 
 export type Theme = {

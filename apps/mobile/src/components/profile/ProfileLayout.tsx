@@ -1,0 +1,66 @@
+import type { ReactNode } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { useTheme } from '@/theme';
+
+type ProfileLayoutProps = {
+  title: string;
+  subtitle?: string;
+  children?: ReactNode;
+};
+
+/**
+ * The Profile tab's layout, in the style of the food and Progress sheets: a tinted top
+ * (headerProfile) with the title, and the content on a large rounded white sheet. A tab has
+ * no back button, so this is its own small layout instead of FoodSheetScreen.
+ */
+export function ProfileLayout({ title, subtitle, children }: ProfileLayoutProps) {
+  const { colors, spacing, radii, typography } = useTheme();
+  return (
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.headerProfile }}>
+      {/* White under the sheet, so pulling past the end never shows the tint. */}
+      <View
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: '50%',
+          backgroundColor: colors.surface,
+        }}
+      />
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
+        <View
+          style={{
+            paddingTop: spacing.lg,
+            paddingHorizontal: spacing.lg,
+            paddingBottom: spacing.xl,
+            gap: spacing.xs,
+          }}
+        >
+          <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
+            {title}
+          </Text>
+          {subtitle ? (
+            <Text style={[typography.label, { color: colors.textMuted }]}>{subtitle}</Text>
+          ) : null}
+        </View>
+        <View
+          style={{
+            flexGrow: 1,
+            backgroundColor: colors.surface,
+            borderTopLeftRadius: radii.sheet,
+            borderTopRightRadius: radii.sheet,
+            paddingHorizontal: spacing.lg,
+            paddingTop: spacing.xl,
+            paddingBottom: spacing.xl,
+            gap: spacing.lg,
+          }}
+        >
+          {children}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}

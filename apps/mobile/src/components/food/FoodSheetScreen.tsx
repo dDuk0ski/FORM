@@ -9,8 +9,11 @@ import { ROUND_BUTTON_SIZE, RoundBackButton } from './RoundBackButton';
 
 type FoodSheetScreenProps = {
   title: string;
-  /** Background of the top area, per frame: green for Log food, blue for Add food. */
-  tint: 'headerLogFood' | 'headerAddFood';
+  /**
+   * Background of the top area, per frame: green for Log food, blue for Add food, cream for
+   * Progress.
+   */
+  tint: 'headerLogFood' | 'headerAddFood' | 'headerProgress';
   /** The screen's existing close / back action. */
   onBack: () => void;
   backLabel?: string;
