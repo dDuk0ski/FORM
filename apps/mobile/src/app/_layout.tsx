@@ -43,6 +43,10 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen name="pantry-scan" options={{ presentation: 'fullScreenModal' }} />
+        <Stack.Screen name="choose-exercise" />
+        <Stack.Screen name="recommend-workout" />
+        <Stack.Screen name="log-sets" />
+        <Stack.Screen name="fitness-setup" options={{ gestureEnabled: false }} />
       </Stack.Protected>
       <Stack.Protected guard={needsSetup}>
         <Stack.Screen name="(setup)" />

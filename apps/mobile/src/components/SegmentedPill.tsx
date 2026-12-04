@@ -9,6 +9,7 @@ type SegmentedPillProps<T extends string> = {
   selected: T | null;
   onSelect: (value: T) => void;
   accessibilityLabel: string;
+  height?: number;
 };
 
 // one gray pill split evenly, the selected option gets a white bubble
@@ -17,6 +18,7 @@ export function SegmentedPill<T extends string>({
   selected,
   onSelect,
   accessibilityLabel,
+  height = 50,
 }: SegmentedPillProps<T>) {
   const { colors, radii, typography } = useTheme();
   return (
@@ -25,7 +27,7 @@ export function SegmentedPill<T extends string>({
       accessibilityLabel={accessibilityLabel}
       style={{
         flexDirection: 'row',
-        height: 50,
+        height,
         padding: 4,
         borderRadius: radii.pill,
         backgroundColor: colors.surfaceMuted,
