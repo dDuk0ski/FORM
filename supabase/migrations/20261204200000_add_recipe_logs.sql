@@ -158,10 +158,17 @@ BEGIN
         LOOP
             EXIT WHEN v_remaining <= 0;
             v_take := LEAST(v_pantry.grams, v_remaining);
-            UPDATE public.pantry_items
-            SET grams = grams - v_take,
-                quantity = CASE WHEN unit = 'g' THEN quantity - v_take ELSE quantity END
-            WHERE id = v_pantry.id;
+            IF v_pantry.grams - v_take < 0.05 THEN
+                -- Used up: remove the item rather than leave a 0 g row in the pantry.
+                DELETE FROM public.pantry_items WHERE id = v_pantry.id;
+            ELSE
+                -- quantity is in the item's own unit, so it shrinks in step with grams
+                -- (500 g -> 266 g, or 2 pcs -> 1.06 pcs).
+                UPDATE public.pantry_items
+                SET quantity = ROUND(quantity * (grams - v_take) / grams, 2),
+                    grams = ROUND(grams - v_take, 1)
+                WHERE id = v_pantry.id;
+            END IF;
             v_remaining := v_remaining - v_take;
         END LOOP;
     END LOOP;

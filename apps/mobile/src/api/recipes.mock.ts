@@ -37,7 +37,7 @@ export const mockRecipes: RecipeService = {
       );
     }
     const items = await pantry.list();
-    const plan: { id: string; grams: number }[] = [];
+    const plan: { id: string; grams: number; quantity: number }[] = [];
     for (const ingredient of recipe.ingredients) {
       let needed = (ingredient.grams * servings_made) / recipe.servings;
       const rows = items
@@ -50,13 +50,21 @@ export const mockRecipes: RecipeService = {
       for (const row of rows) {
         if (needed <= 0) break;
         const take = Math.min(row.grams ?? 0, needed);
-        plan.push({ id: row.id, grams: (row.grams ?? 0) - take });
+        const before = row.grams ?? 0;
+        // quantity is in the item's own unit, so it shrinks in step with grams
+        plan.push({
+          id: row.id,
+          grams: before - take,
+          quantity: Math.round(((row.quantity * (before - take)) / before) * 100) / 100,
+        });
         needed -= take;
       }
     }
-    for (const { id, grams } of plan) {
-      const left = Math.round(grams * 10) / 10;
-      await (left > 0 ? pantry.update(id, { grams: left, quantity: left }) : pantry.remove(id));
+    for (const { id, grams, quantity } of plan) {
+      // used up items are removed, like log_cooked_recipe does
+      await (grams < 0.05
+        ? pantry.remove(id)
+        : pantry.update(id, { grams: Math.round(grams * 10) / 10, quantity }));
     }
 
     const log: RecipeLog = {
