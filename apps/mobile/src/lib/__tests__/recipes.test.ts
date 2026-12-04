@@ -2,6 +2,7 @@ import { RecipeServiceError } from '@/api/recipes';
 import { createSupabaseRecipeService, toRecipeSteps } from '@/api/recipes.supabase';
 import {
   cookErrorMessage,
+  cookedMessage,
   matchRecipe,
   pantryPicks,
   pantryStock,
@@ -251,18 +252,76 @@ describe('recipe service (Supabase)', () => {
     });
   });
 
-  it('passes cook_recipe errors through with their message', async () => {
-    const rpc = jest.fn().mockResolvedValue({
-      error: { code: 'P0001', message: 'Insufficient pantry stock for food x' },
-    });
+  it('cooks with log_cooked_recipe and passes its errors through', async () => {
+    const rpc = jest
+      .fn()
+      .mockResolvedValueOnce({ data: 'log-1', error: null })
+      .mockResolvedValueOnce({
+        data: null,
+        error: { code: 'P0001', message: 'Insufficient pantry stock for food x' },
+      });
     const service = createSupabaseRecipeService({ from: jest.fn(), rpc } as never);
-    await expect(
-      service.cookRecipe({ recipe_id: 'r1', servings: 1, meal: 'dinner' }),
-    ).rejects.toThrow('Insufficient pantry stock');
-    expect(rpc).toHaveBeenCalledWith('cook_recipe', {
+    const request = {
+      recipe_id: 'r1',
+      servings_made: 4,
+      servings_eaten: 1,
+      meal: 'dinner' as const,
+    };
+
+    await expect(service.cookRecipe(request)).resolves.toBe('log-1');
+    expect(rpc).toHaveBeenCalledWith('log_cooked_recipe', {
       p_recipe_id: 'r1',
-      p_servings: 1,
+      p_servings_made: 4,
+      p_servings_eaten: 1,
       p_meal: 'dinner',
     });
+    await expect(service.cookRecipe(request)).rejects.toThrow('Insufficient pantry stock');
+  });
+
+  it('reads history newest first with the recipe name', async () => {
+    const rows = [
+      {
+        id: 'l1',
+        recipe_id: 'r1',
+        cooked_at: '2026-12-04T18:00:00Z',
+        servings_made: 4,
+        servings_eaten: 1,
+        recipes: { name: 'Chicken Rice' },
+      },
+    ];
+    type Chain = Record<'select' | 'is' | 'order' | 'limit', jest.Mock>;
+    const chain: Chain = {
+      select: jest.fn((): Chain => chain),
+      is: jest.fn((): Chain => chain),
+      order: jest.fn((): Chain => chain),
+      limit: jest.fn(() => Promise.resolve({ data: rows, error: null })),
+    };
+    const service = createSupabaseRecipeService({ from: () => chain, rpc: jest.fn() } as never);
+
+    await expect(service.listRecipeLogs(5)).resolves.toEqual([
+      {
+        id: 'l1',
+        recipe_id: 'r1',
+        cooked_at: '2026-12-04T18:00:00Z',
+        servings_made: 4,
+        servings_eaten: 1,
+        recipe_name: 'Chicken Rice',
+      },
+    ]);
+    expect(chain.is).toHaveBeenCalledWith('deleted_at', null);
+    expect(chain.order).toHaveBeenCalledWith('cooked_at', { ascending: false });
+    expect(chain.limit).toHaveBeenCalledWith(5);
+  });
+});
+
+describe('cookedMessage', () => {
+  it('says what was logged and what became leftovers', () => {
+    expect(cookedMessage('Chili', 4, 1)).toBe(
+      'Logged 1 serving of Chili. 3 servings saved to your pantry as leftovers.',
+    );
+    expect(cookedMessage('Chili', 2, 2)).toBe('Logged 2 servings of Chili.');
+    expect(cookedMessage('Chili', 4, 0)).toBe(
+      'Chili is cooked. 4 servings saved to your pantry as leftovers.',
+    );
   });
 });

@@ -5,8 +5,9 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, SearchInput, SegmentedPill, type PillOption } from '@/components';
+import { CookingBar, LeftoversCard, RecipeLogRow } from '@/components/cook';
 import { usePantry } from '@/hooks/usePantry';
-import { useRecipes } from '@/hooks/useRecipes';
+import { useRecipeLogs, useRecipes } from '@/hooks/useRecipes';
 import { todayLocal } from '@/lib/dates';
 import { formatKcalGrouped } from '@/lib/nutrition';
 import { pantryPicks, rankRecipes, type RecipeCard, type RecipeFilter } from '@/lib/recipes';
@@ -28,8 +29,10 @@ export default function CookScreen() {
   const [filter, setFilter] = useState<RecipeFilter>('cook_now');
   const [picked, setPicked] = useState<FoodId[]>([]);
   const [query, setQuery] = useState('');
+  const recent = useRecipeLogs(3);
 
   const items = useMemo(() => pantry.data ?? [], [pantry.data]);
+  const leftovers = items.filter((item) => item.recipe_log_id && item.quantity > 0);
   const picks = useMemo(() => pantryPicks(items, recipes.data ?? []), [items, recipes.data]);
   const cards = useMemo(
     () => rankRecipes(recipes.data ?? [], items, { filter, picked, query, today: todayLocal() }),
@@ -78,6 +81,19 @@ export default function CookScreen() {
             gap: spacing.lg,
           }}
         >
+          <CookingBar />
+
+          {leftovers.length > 0 ? (
+            <View style={{ gap: spacing.sm }}>
+              <Text style={[typography.heading, { color: colors.text, fontWeight: '700' }]}>
+                Leftovers
+              </Text>
+              {leftovers.map((item) => (
+                <LeftoversCard key={item.id} item={item} />
+              ))}
+            </View>
+          ) : null}
+
           <SegmentedPill
             options={FILTERS}
             selected={filter}
@@ -150,6 +166,30 @@ export default function CookScreen() {
               ))}
             </View>
           )}
+
+          {recent.data && recent.data.length > 0 ? (
+            <View>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Text
+                  style={[typography.heading, { flex: 1, color: colors.text, fontWeight: '700' }]}
+                >
+                  Cooked recently
+                </Text>
+                <Pressable
+                  onPress={() => router.push('/recipe-history')}
+                  accessibilityRole="button"
+                  hitSlop={8}
+                >
+                  <Text style={[typography.label, { color: colors.link, fontWeight: '700' }]}>
+                    See all
+                  </Text>
+                </Pressable>
+              </View>
+              {recent.data.map((log, index) => (
+                <RecipeLogRow key={log.id} log={log} divider={index > 0} />
+              ))}
+            </View>
+          ) : null}
         </ScrollView>
       </View>
     </SafeAreaView>

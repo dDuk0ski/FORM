@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import { Button, Card, Row, Screen, StatTile } from '@/components';
+import { CookingBar } from '@/components/cook';
 import { GapCloserCard } from '@/components/food';
 import { useToday } from '@/hooks/useToday';
 import { useTheme } from '@/theme';
@@ -33,6 +34,7 @@ export default function TodayScreen() {
           <Text style={[typography.caption, { color: colors.textMuted }]}>{data.rationale}</Text>
         </Card>
       )}
+      <CookingBar />
       {data ? <GapCloserCard remaining={data.remaining} /> : null}
       <Button title="Log food" onPress={() => router.push('/log-food')} />
     </Screen>

@@ -48,6 +48,7 @@ function RootNavigator() {
         <Stack.Screen name="log-sets" />
         <Stack.Screen name="fitness-setup" options={{ gestureEnabled: false }} />
         <Stack.Screen name="recipe/[id]" />
+        <Stack.Screen name="recipe-history" />
         <Stack.Screen name="cooking/[id]" options={{ presentation: 'fullScreenModal' }} />
       </Stack.Protected>
       <Stack.Protected guard={needsSetup}>

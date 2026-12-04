@@ -189,6 +189,17 @@ export function shortFoodName(name: string): string {
   return parts.slice(0, 2).join(', ') || base;
 }
 
+export function servingsLabel(count: number): string {
+  return count === 1 ? '1 serving' : `${count} servings`;
+}
+
+/** What the app says after a cook is logged. */
+export function cookedMessage(name: string, made: number, eaten: number): string {
+  const left = made - eaten;
+  const ate = eaten > 0 ? `Logged ${servingsLabel(eaten)} of ${name}.` : `${name} is cooked.`;
+  return left > 0 ? `${ate} ${servingsLabel(left)} saved to your pantry as leftovers.` : ate;
+}
+
 export function cookErrorMessage(error: Error): string {
   if (error instanceof RecipeServiceError) {
     if (error.message.startsWith('Insufficient pantry stock')) {

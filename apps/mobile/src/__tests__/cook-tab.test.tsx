@@ -35,20 +35,38 @@ it('shows what the mock pantry can make and opens a recipe', async () => {
   expect(screen.getByText('Chicken breast')).toBeOnTheScreen();
 });
 
-it('mock cooking takes the scaled grams out of the pantry and refuses when short', async () => {
+it('mock cooking uses the whole batch, keeps leftovers and records history', async () => {
   // renderRouter switches to fake timers; the mock services wait on real ones.
   jest.useRealTimers();
+  const pineappleChicken = 'a08e5851-f51c-5253-8fca-1134a67b24b2';
   const before = await pantry.list();
   const pineapple = before.find((item) => item.name === 'Pineapple')!;
 
-  // Pineapple Chicken makes 5 from 567 g pineapple, so one serving uses 113.4 g.
-  await mockRecipes.cookRecipe({ recipe_id: 'a08e5851-f51c-5253-8fca-1134a67b24b2', servings: 1 });
-  const after = await pantry.list();
-  expect(after.find((item) => item.id === pineapple.id)!.grams).toBeCloseTo(
-    pineapple.grams! - 113.4,
-  );
+  // A full batch of 5 uses all 567 g of pineapple; 1 eaten now, 4 left over.
+  await mockRecipes.cookRecipe({
+    recipe_id: pineappleChicken,
+    servings_made: 5,
+    servings_eaten: 1,
+  });
+  let items = await pantry.list();
+  expect(items.find((item) => item.id === pineapple.id)!.grams).toBeCloseTo(pineapple.grams! - 567);
+  const leftovers = items.find((item) => item.name === 'Pineapple Chicken (leftovers)')!;
+  expect(leftovers).toMatchObject({ quantity: 4, unit: 'pcs', category: 'leftovers' });
+  expect(leftovers.recipe_log_id).toBeTruthy();
 
+  await mockRecipes.eatLeftovers({ pantry_item_id: leftovers.id, servings: 1 });
+  items = await pantry.list();
+  expect(items.find((item) => item.id === leftovers.id)!.quantity).toBe(3);
+  const [log] = await mockRecipes.listRecipeLogs();
+  expect(log).toMatchObject({
+    recipe_name: 'Pineapple Chicken',
+    servings_made: 5,
+    servings_eaten: 2,
+  });
+
+  // Not enough chicken left for a second batch: nothing changes.
   await expect(
-    mockRecipes.cookRecipe({ recipe_id: 'a08e5851-f51c-5253-8fca-1134a67b24b2', servings: 5 }),
+    mockRecipes.cookRecipe({ recipe_id: pineappleChicken, servings_made: 5, servings_eaten: 1 }),
   ).rejects.toThrow('Insufficient pantry stock');
+  expect(await mockRecipes.listRecipeLogs()).toHaveLength(1);
 });

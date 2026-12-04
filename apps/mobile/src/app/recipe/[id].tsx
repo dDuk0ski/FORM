@@ -9,7 +9,14 @@ import { RoundBackButton } from '@/components/food';
 import { usePantry } from '@/hooks/usePantry';
 import { useCookRecipe, useRecipe } from '@/hooks/useRecipes';
 import { defaultMeal, formatGrams, formatKcalGrouped } from '@/lib/nutrition';
-import { cookErrorMessage, matchRecipe, pantryStock, shortFoodName } from '@/lib/recipes';
+import {
+  cookErrorMessage,
+  cookedMessage,
+  matchRecipe,
+  pantryStock,
+  servingsLabel,
+  shortFoodName,
+} from '@/lib/recipes';
 import { useTheme } from '@/theme';
 
 type Tab = 'ingredients' | 'steps';
@@ -25,12 +32,17 @@ export default function RecipeScreen() {
   const { recipe, isPending, error } = useRecipe(id);
   const pantry = usePantry();
   const cook = useCookRecipe();
-  const [servings, setServings] = useState(1);
+  // Defaults to the recipe's own batch size once it loads.
+  const [madeChoice, setMade] = useState<number | null>(null);
+  const [eatenChoice, setEaten] = useState(1);
   const [tab, setTab] = useState<Tab>('ingredients');
+  const made = madeChoice ?? recipe?.servings ?? 1;
+  const eaten = Math.min(eatenChoice, made);
 
+  // The whole batch leaves the pantry, so the check is against servings made.
   const match = useMemo(
-    () => (recipe ? matchRecipe(recipe, pantryStock(pantry.data ?? []), servings) : null),
-    [recipe, pantry.data, servings],
+    () => (recipe ? matchRecipe(recipe, pantryStock(pantry.data ?? []), made) : null),
+    [recipe, pantry.data, made],
   );
 
   if (isPending) {
@@ -52,13 +64,10 @@ export default function RecipeScreen() {
 
   const logIt = () =>
     cook.mutate(
-      { recipe_id: recipe.id, servings, meal: defaultMeal() },
+      { recipe_id: recipe.id, servings_made: made, servings_eaten: eaten, meal: defaultMeal() },
       {
         onSuccess: () => {
-          Alert.alert(
-            'Logged',
-            `${servings === 1 ? '1 serving' : `${servings} servings`} of ${recipe.name} logged and taken out of your pantry.`,
-          );
+          Alert.alert('Logged', cookedMessage(recipe.name, made, eaten));
           router.back();
         },
         onError: (e) => Alert.alert('Not logged', cookErrorMessage(e)),
@@ -106,14 +115,27 @@ export default function RecipeScreen() {
             </View>
           </View>
 
-          <NumberStepper
-            label="Servings"
-            value={servings}
-            onChange={setServings}
-            min={1}
-            max={recipe.servings}
-            unit={servings === 1 ? 'serving' : 'servings'}
-          />
+          <View style={{ gap: spacing.md }}>
+            <NumberStepper
+              label="Servings to make"
+              value={made}
+              onChange={setMade}
+              min={1}
+              max={recipe.servings * 3}
+            />
+            <NumberStepper
+              label="Eating now"
+              value={eaten}
+              onChange={setEaten}
+              min={0}
+              max={made}
+            />
+          </View>
+          {made > eaten ? (
+            <Text style={[typography.label, { color: colors.textMuted }]}>
+              {servingsLabel(made - eaten)} go to your pantry as leftovers.
+            </Text>
+          ) : null}
 
           <SegmentedPill
             options={TABS}
@@ -205,15 +227,15 @@ export default function RecipeScreen() {
               onPress={() =>
                 router.push({
                   pathname: '/cooking/[id]',
-                  params: { id: recipe.id, servings: String(servings) },
+                  params: { id: recipe.id, made: String(made) },
                 })
               }
             />
             <Button
               title={
                 match.makeable
-                  ? `Eat this · log ${servings === 1 ? '1 serving' : `${servings} servings`}`
-                  : 'Add the missing ingredients to log this'
+                  ? `Already cooked it · log ${servingsLabel(eaten)}`
+                  : 'Add the missing ingredients to cook this'
               }
               variant="softOutline"
               disabled={!match.makeable || cook.isPending}

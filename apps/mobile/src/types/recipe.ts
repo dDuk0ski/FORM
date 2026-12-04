@@ -30,14 +30,39 @@ export interface Recipe {
   per_serving: Macros;
 }
 
+/** Cook the whole batch, eat some now; the rest goes to the pantry as leftovers. */
 export type CookRecipeRequest = {
   recipe_id: string;
+  servings_made: number;
+  servings_eaten: number;
+  meal?: MealType | null;
+};
+
+export type EatLeftoversRequest = {
+  pantry_item_id: string;
   servings: number;
   meal?: MealType | null;
 };
 
+/** One row of recipe_logs: a cooked batch, newest first in lists. */
+export interface RecipeLog {
+  id: string;
+  recipe_id: string;
+  recipe_name: string;
+  cooked_at: string;
+  servings_made: number;
+  servings_eaten: number;
+}
+
 export type RecipeService = {
   listRecipes(): Promise<Recipe[]>;
-  /** Logs `servings` of the recipe and takes the ingredients out of the pantry (cook_recipe). */
-  cookRecipe(request: CookRecipeRequest): Promise<void>;
+  /**
+   * log_cooked_recipe: takes the whole batch out of the pantry, logs the servings eaten and
+   * adds the rest as a leftovers pantry item. Resolves to the new recipe_logs id.
+   */
+  cookRecipe(request: CookRecipeRequest): Promise<string>;
+  /** eat_leftovers: logs servings from a leftovers pantry item and takes them off it. */
+  eatLeftovers(request: EatLeftoversRequest): Promise<void>;
+  /** The user's cooking history, newest first, soft-deleted rows left out. */
+  listRecipeLogs(limit?: number): Promise<RecipeLog[]>;
 };

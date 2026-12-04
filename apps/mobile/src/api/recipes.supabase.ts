@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { Macros } from '@/types/api';
-import type { Recipe, RecipeService, RecipeStep } from '@/types/recipe';
+import type { Recipe, RecipeLog, RecipeService, RecipeStep } from '@/types/recipe';
 
 export type RecipeClient = Pick<SupabaseClient, 'from' | 'rpc'>;
 
@@ -164,14 +164,46 @@ export function createSupabaseRecipeService(client: RecipeClient): RecipeService
     },
 
     async cookRecipe(request) {
-      const { error } = await client.rpc('cook_recipe', {
+      const { data, error } = await client.rpc('log_cooked_recipe', {
         p_recipe_id: request.recipe_id,
-        p_servings: request.servings,
+        p_servings_made: request.servings_made,
+        p_servings_eaten: request.servings_eaten,
         p_meal: request.meal ?? null,
       });
       if (error) {
         fail(error, 'The recipe could not be logged.');
       }
+      return data as string;
+    },
+
+    async eatLeftovers(request) {
+      const { error } = await client.rpc('eat_leftovers', {
+        p_pantry_item_id: request.pantry_item_id,
+        p_servings: request.servings,
+        p_meal: request.meal ?? null,
+      });
+      if (error) {
+        fail(error, 'The leftovers could not be logged.');
+      }
+    },
+
+    async listRecipeLogs(limit = 30): Promise<RecipeLog[]> {
+      const { data, error } = await client
+        .from('recipe_logs')
+        .select('id, recipe_id, cooked_at, servings_made, servings_eaten, recipes(name)')
+        .is('deleted_at', null)
+        .order('cooked_at', { ascending: false })
+        .limit(limit);
+      if (error) {
+        fail(error, 'Your cooking history could not be loaded.');
+      }
+      const rows = (data ?? []) as unknown as (Omit<RecipeLog, 'recipe_name'> & {
+        recipes: { name: string } | null;
+      })[];
+      return rows.map(({ recipes, ...row }) => ({
+        ...row,
+        recipe_name: recipes?.name ?? 'Recipe',
+      }));
     },
   };
 }

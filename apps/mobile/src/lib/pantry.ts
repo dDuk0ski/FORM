@@ -11,6 +11,7 @@ const CATEGORY_ICONS: Partial<Record<string, SFSymbol>> = {
   protein: 'fish.fill',
   dairy: 'cup.and.saucer.fill',
   bakery: 'birthday.cake.fill',
+  leftovers: 'takeoutbag.and.cup.and.straw.fill',
 };
 
 export function categoryIcon(category: string | null): SFSymbol {
