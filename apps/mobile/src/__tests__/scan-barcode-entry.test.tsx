@@ -1,6 +1,9 @@
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { AccessibilityInfo } from 'react-native';
 
+import { auth } from '@/api/auth';
+import { onboarding } from '@/api/onboarding';
+
 // No real camera under Jest: a fake CameraView with the permission already granted.
 jest.mock('expo-camera', () => {
   const React = jest.requireActual<typeof import('react')>('react');
@@ -19,7 +22,12 @@ jest.mock('expo-camera', () => {
   };
 });
 
+// The root layout only shows the tabs to a signed-in, onboarded user, so start as one.
 beforeEach(() => {
+  jest
+    .spyOn(auth, 'getSession')
+    .mockResolvedValue({ user: { id: 'u1', email: 'test@example.com' } });
+  jest.spyOn(onboarding, 'isComplete').mockResolvedValue(true);
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
 });
 
