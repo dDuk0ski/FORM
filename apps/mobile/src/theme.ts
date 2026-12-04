@@ -81,6 +81,22 @@ const light = {
   mealLunch: '#A0D794',
   mealDinner: '#8E8FA8',
   mealSnack: '#E57B7B',
+  // Weigh-in sheet (from the "Weigh in" frame). The change pill is neutral on purpose: a
+  // drop is not always good, so it is never colored by direction.
+  weighInTab: '#8E9AB4',
+  weightChange: '#E5E7EB',
+  sheetHandle: '#DCD5DC',
+  // Progress screen (from the "progress" frame).
+  headerProgress: '#FDF2E7',
+  segmentTrack: '#B9B1AB',
+  segmentSelected: '#FFFFFF',
+  chartLine: '#C2410C',
+  // Translucent, so the area under the line reads as a soft wash on any surface.
+  chartFill: '#C2410C1A',
+  streakActive: '#F6B47F',
+  streakActiveBorder: '#D88A4E',
+  streakInactive: '#E8E8E8',
+  streakInactiveBorder: '#C8C8C8',
 };
 
 export type ColorTokens = typeof light;
@@ -157,6 +173,18 @@ const dark: ColorTokens = {
   mealLunch: '#5E8F54',
   mealDinner: '#5F607A',
   mealSnack: '#A85252',
+  weighInTab: '#5C6479',
+  weightChange: '#2C3038',
+  sheetHandle: '#3A3F48',
+  headerProgress: '#2E2720',
+  segmentTrack: '#3A3532',
+  segmentSelected: '#17191E',
+  chartLine: '#F0834D',
+  chartFill: '#F0834D26',
+  streakActive: '#A8693D',
+  streakActiveBorder: '#C98552',
+  streakInactive: '#22252B',
+  streakInactiveBorder: '#3A3F48',
 };
 
 export const colors = { light, dark };

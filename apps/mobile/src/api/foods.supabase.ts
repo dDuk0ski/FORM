@@ -27,6 +27,7 @@ import { FoodServiceError, type FoodService } from './foods.types';
 //             main), so the app sends the query unescaped.
 //   detail    foods + food_macros view
 //   read log  food_log_entries view, by local_date, ordered by logged_at (soft-deleted excluded)
+//   active    food_log_entries view, local_date between two days, made distinct here
 //   write     food_logs: insert with an app-generated id; soft delete sets deleted_at
 // RLS scopes every row to the signed-in user. The app never sends user_id.
 //
@@ -43,6 +44,13 @@ import { FoodServiceError, type FoodService } from './foods.types';
 export type FoodsClient = Pick<SupabaseClient, 'from' | 'rpc'>;
 
 const SEARCH_LIMIT = 25;
+/**
+ * Rows per request for activeDays. PostgREST caps a response (Supabase's default max-rows is
+ * 1000), so pages are read until a short one comes back.
+ */
+export const ACTIVE_DAYS_PAGE = 1000;
+/** A safety stop: 50 pages is far more than a year of entries. */
+const ACTIVE_DAYS_MAX_PAGES = 50;
 const MACRO_COLUMNS = 'kcal_per_100g, protein_g_per_100g, carb_g_per_100g, fat_g_per_100g';
 const ENTRY_COLUMNS =
   'id, food_id, food_name, local_date, logged_at, meal, source, grams, serving_label, ' +
@@ -263,6 +271,33 @@ export function createSupabaseFoodService(client: FoodsClient): FoodService {
       if (error) {
         fail(error, 'That entry could not be removed.');
       }
+    },
+
+    async activeDays(fromDate: IsoDate, toDate: IsoDate): Promise<IsoDate[]> {
+      // PostgREST has no SELECT DISTINCT, so only local_date is read and made distinct here.
+      // The view leaves out soft-deleted rows, and RLS limits it to the signed-in user.
+      const days = new Set<IsoDate>();
+      for (let page = 0; page < ACTIVE_DAYS_MAX_PAGES; page += 1) {
+        const start = page * ACTIVE_DAYS_PAGE;
+        const { data, error } = await client
+          .from('food_log_entries')
+          .select('local_date')
+          .gte('local_date', fromDate)
+          .lte('local_date', toDate)
+          .order('local_date', { ascending: true })
+          .range(start, start + ACTIVE_DAYS_PAGE - 1);
+        if (error) {
+          fail(error, 'Your activity could not be loaded.');
+        }
+        const rows = (data ?? []) as { local_date: string }[];
+        for (const row of rows) {
+          days.add(row.local_date);
+        }
+        if (rows.length < ACTIVE_DAYS_PAGE) {
+          break;
+        }
+      }
+      return [...days].sort();
     },
   };
 }
