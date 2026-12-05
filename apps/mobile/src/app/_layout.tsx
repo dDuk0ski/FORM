@@ -42,6 +42,16 @@ function RootNavigator() {
             contentStyle: { backgroundColor: colors.surface },
           }}
         />
+        <Stack.Screen
+          name="readiness-checkin"
+          options={{
+            presentation: 'formSheet',
+            sheetAllowedDetents: 'fitToContents',
+            sheetGrabberVisible: true,
+            sheetCornerRadius: radii.sheet,
+            contentStyle: { backgroundColor: colors.surface },
+          }}
+        />
         <Stack.Screen name="pantry-scan" options={{ presentation: 'fullScreenModal' }} />
         <Stack.Screen name="choose-exercise" />
         <Stack.Screen name="recommend-workout" />
