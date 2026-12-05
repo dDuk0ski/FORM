@@ -15,6 +15,9 @@ export interface WorkoutExercise {
     exercise_id: ExerciseId;
     exercise_name: string;
     muscles: string[];
+    // from the catalog, decides which logger the exercise gets
+    category: string | null;
+    equipment: string[];
     position: number | null;
     prescribed_sets: number | null;
     prescribed_reps_min: number | null;

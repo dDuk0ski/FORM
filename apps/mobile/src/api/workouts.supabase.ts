@@ -7,7 +7,7 @@ import { supabase } from './supabase';
 const WORKOUT_COLUMNS = 'id, name, date, duration_minutes';
 const EXERCISE_COLUMNS =
     'id, workout_id, exercise_id, position, prescribed_sets, prescribed_reps_min, prescribed_reps_max, ' +
-    'prescribed_rir, prescribed_weight_kg, rest_seconds, exercises(name, primary_muscles, secondary_muscles)';
+    'prescribed_rir, prescribed_weight_kg, rest_seconds, exercises(name, category, equipment, primary_muscles, secondary_muscles)';
 const SET_COLUMNS = 'id, workout_exercise_id, set_index, weight_kg, reps, rir, logged_at, deleted_at';
 
 const OFFLINE = 'Check your connection and try again';
@@ -19,10 +19,16 @@ function num(value: Numeric): number | null {
     return value === null ? null : Number(value);
 }
 
-type ExerciseRow = Omit<WorkoutExercise, 'exercise_name' | 'muscles' | 'prescribed_rir' | 'prescribed_weight_kg'> & {
+type ExerciseRow = Omit<WorkoutExercise, 'exercise_name' | 'muscles' | 'category' | 'equipment' | 'prescribed_rir' | 'prescribed_weight_kg'> & {
     prescribed_rir: Numeric;
     prescribed_weight_kg: Numeric;
-    exercises: { name: string | null; primary_muscles: string[]; secondary_muscles: string[] } | null;
+    exercises: {
+        name: string | null;
+        category: string | null;
+        equipment: string[] | null;
+        primary_muscles: string[];
+        secondary_muscles: string[];
+    } | null;
 };
 
 type SetRow = Omit<WorkoutSet, 'weight_kg' | 'rir'> & {
@@ -36,6 +42,8 @@ function toExercise({ exercises, ...row }: ExerciseRow): WorkoutExercise {
         ...row,
         exercise_name: exercises?.name ?? 'Exercise',
         muscles: [...(exercises?.primary_muscles ?? []), ...(exercises?.secondary_muscles ?? [])],
+        category: exercises?.category ?? null,
+        equipment: exercises?.equipment ?? [],
         prescribed_rir: num(row.prescribed_rir),
         prescribed_weight_kg: num(row.prescribed_weight_kg),
     };

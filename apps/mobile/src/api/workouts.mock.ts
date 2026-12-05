@@ -54,6 +54,8 @@ export const mockWorkouts: WorkoutService = {
             exercise_id: exerciseId,
             exercise_name: exercise?.name ?? 'Exercise',
             muscles: exercise ? [...exercise.primary_muscles, ...exercise.secondary_muscles] : [],
+            category: exercise?.category ?? null,
+            equipment: exercise?.equipment ?? [],
             position: exercises.filter((e) => e.workout_id === workoutId).length + 1,
             prescribed_sets: null,
             prescribed_reps_min: null,
