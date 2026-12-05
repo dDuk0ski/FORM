@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { localDateOf, nowUtcIso } from '@/lib/dates';
 import { filterFoods } from '@/lib/foodSearch';
 import { hydrateLogEntry } from '@/lib/nutrition';
+import { planTake } from '@/lib/pantryDeduction';
 import { foodsFixture } from '@/mocks/foods';
 import type { FoodId, IsoDate } from '@/types/api';
 import {
@@ -15,6 +16,7 @@ import {
 } from '@/types/food';
 
 import { FoodServiceError, type FoodService } from './foods.types';
+import { pantry } from './pantry';
 
 // Mock implementation of FoodService: sample foods from src/mocks/foods.ts, and a food
 // log persisted ON THIS DEVICE ONLY in AsyncStorage. It survives closing and reopening
@@ -29,6 +31,51 @@ import { FoodServiceError, type FoodService } from './foods.types';
 const MOCK_DELAY_MS = 300;
 // v2: rows are now StoredFoodLog. Entries saved under v1 are not read or deleted.
 export const FOOD_LOG_STORAGE_KEY = 'form.mock.food_log.v2';
+
+// What each mock log took from the (in-memory) mock pantry, so a delete can give it back.
+const taken = new Map<string, { food_id: FoodId; grams: number }>();
+
+/** Like the food_logs trigger: logging takes the food out of the pantry, up to what is there. */
+async function takeFromPantry(log: NewFoodLog): Promise<void> {
+  if (log.source === 'recipe' || taken.has(log.id)) return;
+  const { changes, taken: grams } = planTake(await pantry.list(), log.food_id, log.grams);
+  for (const change of changes) {
+    await ('remove' in change
+      ? pantry.remove(change.id)
+      : pantry.update(change.id, { grams: change.grams, quantity: change.quantity }));
+  }
+  if (grams > 0) taken.set(log.id, { food_id: log.food_id, grams });
+}
+
+/** Undo a log's deduction: onto the row that expires first, or a new row in grams. */
+async function returnToPantry(logId: string): Promise<void> {
+  const took = taken.get(logId);
+  if (!took) return;
+  taken.delete(logId);
+  const rows = (await pantry.list())
+    .filter((item) => item.food_id === took.food_id && (item.grams ?? 0) > 0)
+    .sort((a, b) =>
+      (a.expiration_date ?? '9999-12-31').localeCompare(b.expiration_date ?? '9999-12-31'),
+    );
+  const row = rows[0];
+  if (row) {
+    const before = row.grams ?? 0;
+    await pantry.update(row.id, {
+      grams: Math.round((before + took.grams) * 10) / 10,
+      quantity: Math.round(((row.quantity * (before + took.grams)) / before) * 100) / 100,
+    });
+    return;
+  }
+  await pantry.add({
+    name: findFood(took.food_id)?.name ?? 'Food',
+    quantity: took.grams,
+    unit: 'g',
+    expiration_date: null,
+    category: null,
+    grams: took.grams,
+    food_id: took.food_id,
+  });
+}
 
 function delay(): Promise<void> {
   // No artificial latency under Jest.
@@ -130,6 +177,7 @@ export const mockFoodService: FoodService = {
       const without = rows.filter((existing) => existing.id !== log.id);
       const row: StoredFoodLog = { ...log, deleted_at: null };
       await writeAll([...without, row]);
+      await takeFromPantry(log);
       return toEntry(row);
     });
   },
@@ -144,6 +192,7 @@ export const mockFoodService: FoodService = {
           row.id === entryId && row.deleted_at === null ? { ...row, deleted_at: deletedAt } : row,
         ),
       );
+      await returnToPantry(entryId);
     });
   },
 
