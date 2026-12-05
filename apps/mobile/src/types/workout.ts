@@ -15,6 +15,9 @@ export interface WorkoutExercise {
     exercise_id: ExerciseId;
     exercise_name: string;
     muscles: string[];
+    // from the catalog, decides which logger the exercise gets
+    category: string | null;
+    equipment: string[];
     position: number | null;
     prescribed_sets: number | null;
     prescribed_reps_min: number | null;
@@ -45,7 +48,7 @@ export type WorkoutService = {
     listRecent(limit?: number): Promise<Workout[]>;
     get(id: string): Promise<WorkoutDetail | null>;
     start(name: string): Promise<Workout>;
-    finish(id: string, durationMinutes: number): Promise<void>;
+    finish(id: string, durationMinutes: number, rpe: number | null): Promise<void>;
     discard(id: string): Promise<void>;
     addExercise(workoutId: string, exerciseId: ExerciseId): Promise<WorkoutExercise>;
     removeExercise(workoutExerciseId: string): Promise<void>;

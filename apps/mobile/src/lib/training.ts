@@ -131,3 +131,12 @@ export function workoutMinutes(workout: WorkoutDetail): number {
 export function isWorkoutDone(workout: WorkoutDetail): boolean {
     return workout.exercises.length > 0 && workout.exercises.every((e) => e.sets.length > 0);
 }
+
+// which logger an exercise gets
+export type InputMode = 'weighted' | 'bodyweight' | 'done';
+
+export function inputMode(exercise: { category: string | null; equipment: string[] }): InputMode {
+    if (exercise.category === 'cardio' || exercise.category === 'stretching') return 'done';
+    if (exercise.equipment.length > 0 && exercise.equipment.every((e) => e === 'body_weight')) return 'bodyweight';
+    return 'weighted';
+}
