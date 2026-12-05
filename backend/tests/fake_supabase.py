@@ -13,6 +13,7 @@ class Query:
         self.order_by = None
         self.limit_n = None
         self.nested = None
+        self.columns = None
         self.negate = False
 
     @property
@@ -24,6 +25,9 @@ class Query:
         # Only the one embed the routers use: recipe_ingredients -> foods(name).
         if "foods(name)" in columns:
             self.nested = "foods"
+            columns = columns.replace("foods(name)", "")
+        names = [name.strip() for name in columns.split(",") if name.strip()]
+        self.columns = None if names == ["*"] else names
         return self
 
     def _add(self, test):
@@ -39,6 +43,9 @@ class Query:
 
     def gte(self, column, value):
         return self._add(lambda row: row.get(column) is not None and row[column] >= value)
+
+    def lt(self, column, value):
+        return self._add(lambda row: row.get(column) is not None and row[column] < value)
 
     def lte(self, column, value):
         return self._add(lambda row: row.get(column) is not None and row[column] <= value)
@@ -68,6 +75,8 @@ class Query:
         if self.order_by:
             column, desc = self.order_by
             rows.sort(key=lambda row: row[column], reverse=desc)
+        if self.columns is not None:
+            rows = [{key: row.get(key) for key in self.columns} | ({"foods": None} if self.nested else {}) for row in rows]
         if self.limit_n is not None:
             rows = rows[: self.limit_n]
         if self.nested == "foods":
