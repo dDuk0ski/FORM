@@ -97,6 +97,16 @@ const light = {
   streakActiveBorder: '#D88A4E',
   streakInactive: '#E8E8E8',
   streakInactiveBorder: '#C8C8C8',
+  // Today (from the "alt home" frame).
+  quickLogMeal: '#D9A673',
+  quickLogWeighIn: '#7F79C9',
+  quickLogWorkout: '#B58AD6',
+  onQuickLog: '#FFFFFF',
+  briefChipExpiry: '#D7EDD8',
+  onBriefChipExpiry: '#1F5130',
+  briefChipNutrient: '#EADCF3',
+  onBriefChipNutrient: '#4C2F7A',
+  ringTrack: '#E7ECE7',
 };
 
 export type ColorTokens = typeof light;
@@ -185,6 +195,15 @@ const dark: ColorTokens = {
   streakActiveBorder: '#C98552',
   streakInactive: '#22252B',
   streakInactiveBorder: '#3A3F48',
+  quickLogMeal: '#B8875A',
+  quickLogWeighIn: '#6A64B0',
+  quickLogWorkout: '#9670B8',
+  onQuickLog: '#FFFFFF',
+  briefChipExpiry: '#25402C',
+  onBriefChipExpiry: '#BFE6C6',
+  briefChipNutrient: '#3A2C47',
+  onBriefChipNutrient: '#DCC8F0',
+  ringTrack: '#2A302B',
 };
 
 export const colors = { light, dark };

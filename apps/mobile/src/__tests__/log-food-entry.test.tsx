@@ -9,13 +9,13 @@ beforeEach(() => {
   jest.spyOn(onboarding, 'isComplete').mockResolvedValue(true);
 });
 
-// On main, Today's "Log food" button is the entry point to food logging. It opens the Log
+// On main, Today's Quick log "Meal" button is the entry point to food logging. It opens the Log
 // food modal with the search, the Nutrition card and the Logged today list. (The PR #5 Meal
 // quick action test is deferred until that PR merges.)
 it('opens Log food with the nutrition card and log from Today', async () => {
   await renderRouter('src/app');
 
-  await fireEvent.press(await screen.findByRole('button', { name: 'Log food' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Log meal' }));
 
   expect(await screen.findByRole('header', { name: 'Log food' })).toBeOnTheScreen();
   expect(screen.getByLabelText('Search foods')).toBeOnTheScreen();
