@@ -13,6 +13,7 @@ import {
   QuickRecipes,
   ReadinessTile,
   TodayHeader,
+  WeeklyReportLink,
 } from '@/components/today';
 import { useDailyNutrients } from '@/hooks/useDailyNutrients';
 import { usePantry } from '@/hooks/usePantry';
@@ -101,6 +102,7 @@ export default function TodayScreen() {
                   <ProgressTile />
                   <ReadinessTile score={data.readiness.score} advice={data.readiness.advice} />
                 </View>
+                <WeeklyReportLink />
                 <QuickRecipes picks={picks} kcalLeft={data.remaining.kcal} />
                 <GapCloserCard remaining={data.remaining} />
               </>

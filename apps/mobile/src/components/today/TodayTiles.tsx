@@ -93,3 +93,33 @@ export function ReadinessTile({ score, advice }: { score: number; advice: string
     </Tile>
   );
 }
+
+/** Opens the weekly report. */
+export function WeeklyReportLink() {
+  const { colors, spacing, radii, typography } = useTheme();
+  return (
+    <Pressable
+      onPress={() => router.push('/weekly-report')}
+      accessibilityRole="button"
+      accessibilityLabel="Weekly report"
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.md,
+        padding: spacing.md,
+        borderRadius: radii.xlSoft,
+        backgroundColor: colors.headerProgress,
+        opacity: pressed ? 0.8 : 1,
+      })}
+    >
+      <SymbolView name="calendar" size={20} tintColor={colors.chartLine} />
+      <View style={{ flex: 1 }}>
+        <Text style={[typography.label, { color: colors.text }]}>Weekly report</Text>
+        <Text style={[typography.caption, { color: colors.textMuted }]}>
+          Weight, calories, protein, strength and nutrients for the last 7 days
+        </Text>
+      </View>
+      <SymbolView name="chevron.right" size={14} tintColor={colors.textMuted} />
+    </Pressable>
+  );
+}
