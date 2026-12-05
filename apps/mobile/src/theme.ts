@@ -107,6 +107,22 @@ const light = {
   briefChipNutrient: '#EADCF3',
   onBriefChipNutrient: '#4C2F7A',
   ringTrack: '#E7ECE7',
+  // What to eat next (Quick Recipe sheet, recipe screen, recipe history).
+  quickRecipeRing: '#4E7A55',
+  onRecipeTile: '#111827',
+  recipeHero: '#9B8FD1',
+  macroValueProtein: '#2F5BD3',
+  macroValueCarbs: '#B7651F',
+  macroValueFat: '#7C3AED',
+  proteinChip: '#DCE6FB',
+  onProteinChip: '#2F5BD3',
+  notInPantry: '#FDE7D3',
+  onNotInPantry: '#B45309',
+  missingIngredient: '#E07A2F',
+  cookingBar: '#B9D7B3',
+  onCookingBar: '#111827',
+  toast: '#7D7D7D',
+  onToast: '#FFFFFF',
 };
 
 export type ColorTokens = typeof light;
@@ -204,6 +220,21 @@ const dark: ColorTokens = {
   briefChipNutrient: '#3A2C47',
   onBriefChipNutrient: '#DCC8F0',
   ringTrack: '#2A302B',
+  quickRecipeRing: '#7FB08A',
+  onRecipeTile: '#111827',
+  recipeHero: '#B7ADE6',
+  macroValueProtein: '#8BA2E6',
+  macroValueCarbs: '#E5B57D',
+  macroValueFat: '#B597EE',
+  proteinChip: '#26324D',
+  onProteinChip: '#A9BCF2',
+  notInPantry: '#3D2A18',
+  onNotInPantry: '#F2B77A',
+  missingIngredient: '#E99A5A',
+  cookingBar: '#2C4A31',
+  onCookingBar: '#F2F3F5',
+  toast: '#3A3D44',
+  onToast: '#F2F3F5',
 };
 
 export const colors = { light, dark };

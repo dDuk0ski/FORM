@@ -15,32 +15,31 @@ import {
   TodayHeader,
   WeeklyReportLink,
 } from '@/components/today';
+import { useCookingSession } from '@/hooks/useCookingSession';
 import { useDailyNutrients } from '@/hooks/useDailyNutrients';
 import { usePantry } from '@/hooks/usePantry';
-import { useRecipes } from '@/hooks/useRecipes';
+import { useQuickRecipes } from '@/hooks/useQuickRecipes';
 import { useToday } from '@/hooks/useToday';
 import { formatDayHeading, todayLocal } from '@/lib/dates';
-import { briefChips, flagSentence, quickRecipes } from '@/lib/today';
+import { briefChips, flagSentence } from '@/lib/today';
 import { useTheme } from '@/theme';
 
 // Today, after the "alt home" frame: the brief, quick log, calories and macros (with the eight
 // micronutrients on the second page), weight and readiness, recipes that fit, and the gap
-// closer. Targets and flags come from GET /today; nutrients from the food log.
+// closer. Targets and flags come from GET /today; nutrients from the food log. While a recipe is
+// mid-cook, the "recipe mini viewer" bar floats over the bottom.
 export default function TodayScreen() {
   const { colors, spacing, radii, typography } = useTheme();
   const today = todayLocal();
   const { data, isPending, error, refetch } = useToday();
   const nutrients = useDailyNutrients(today);
   const pantry = usePantry();
-  const recipes = useRecipes();
+  const quick = useQuickRecipes();
+  const cooking = useCookingSession();
 
   const items = useMemo(() => pantry.data ?? [], [pantry.data]);
   const flags = useMemo(() => data?.micronutrient_flags ?? [], [data]);
   const chips = useMemo(() => briefChips(items, flags, today), [items, flags, today]);
-  const picks = useMemo(
-    () => (data ? quickRecipes(recipes.data ?? [], items, data.remaining.kcal) : []),
-    [data, recipes.data, items],
-  );
   const lines = data
     ? [data.rationale, data.protein_split.advice, flags[0] ? flagSentence(flags[0]) : '']
         .map((line) => line.trim())
@@ -49,7 +48,7 @@ export default function TodayScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.headerHome }}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: cooking.data ? 88 : 0 }}>
         <View
           style={{
             width: '90%',
@@ -79,7 +78,6 @@ export default function TodayScreen() {
               gap: spacing.xl,
             }}
           >
-            <CookingBar />
             <QuickLog />
 
             {isPending ? (
@@ -103,13 +101,25 @@ export default function TodayScreen() {
                   <ReadinessTile score={data.readiness.score} advice={data.readiness.advice} />
                 </View>
                 <WeeklyReportLink />
-                <QuickRecipes picks={picks} kcalLeft={data.remaining.kcal} />
+                <QuickRecipes picks={quick.picks} kcalLeft={data.remaining.kcal} />
                 <GapCloserCard remaining={data.remaining} />
               </>
             )}
           </View>
         </View>
       </ScrollView>
+      {cooking.data ? (
+        <View
+          style={{
+            position: 'absolute',
+            left: '5%',
+            right: '5%',
+            bottom: spacing.md,
+          }}
+        >
+          <CookingBar floating />
+        </View>
+      ) : null}
     </SafeAreaView>
   );
 }
