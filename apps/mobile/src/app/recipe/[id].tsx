@@ -1,23 +1,20 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, NumberStepper, SegmentedPill, type PillOption } from '@/components';
+import { Button, SegmentedPill, type PillOption } from '@/components';
+import { InfoChip, UndoToast } from '@/components/cook/RecipeBits';
 import { RoundBackButton } from '@/components/food';
 import { usePantry } from '@/hooks/usePantry';
-import { useCookRecipe, useRecipe } from '@/hooks/useRecipes';
-import { defaultMeal, formatGrams, formatKcalGrouped } from '@/lib/nutrition';
-import {
-  cookErrorMessage,
-  cookedMessage,
-  matchRecipe,
-  pantryStock,
-  servingsLabel,
-  shortFoodName,
-} from '@/lib/recipes';
-import { useTheme } from '@/theme';
+import { useCookRecipe, useRecipe, useUndoCook } from '@/hooks/useRecipes';
+import { useToday } from '@/hooks/useToday';
+import { defaultMeal, formatKcalGrouped, mealLabel } from '@/lib/nutrition';
+import { fitsYourDay, recipeVisual } from '@/lib/quickRecipe';
+import { cookErrorMessage, matchRecipe, pantryStock, shortFoodName } from '@/lib/recipes';
+import { useTheme, type ColorTokens } from '@/theme';
+import type { MealType } from '@/types/food';
 
 type Tab = 'ingredients' | 'steps';
 
@@ -26,18 +23,26 @@ const TABS: PillOption<Tab>[] = [
   { value: 'steps', label: 'Steps' },
 ];
 
+type Added = { logId: string; meal: MealType; kcal: number; kcalLeft: number | null };
+
+// The "Recipe view" frame: what one serving does to the day, what the pantry has, the steps,
+// and "Eat this", which cooks the batch (log_cooked_recipe: the pantry pays for the whole
+// batch, the servings not eaten become leftovers) and logs the servings eaten. Right after,
+// "Added to Dinner · Undo" can take it back (undo_cooked_recipe).
 export default function RecipeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors, spacing, radii, typography } = useTheme();
   const { recipe, isPending, error } = useRecipe(id);
   const pantry = usePantry();
+  const today = useToday();
   const cook = useCookRecipe();
-  // Defaults to the recipe's own batch size once it loads.
-  const [madeChoice, setMade] = useState<number | null>(null);
-  const [eatenChoice, setEaten] = useState(1);
+  const undo = useUndoCook();
+  // The batch defaults to the recipe's own size once it loads.
+  const [batchChoice, setBatch] = useState<number | null>(null);
+  const [eaten, setEaten] = useState(1);
   const [tab, setTab] = useState<Tab>('ingredients');
-  const made = madeChoice ?? recipe?.servings ?? 1;
-  const eaten = Math.min(eatenChoice, made);
+  const [added, setAdded] = useState<Added | null>(null);
+  const made = Math.max(batchChoice ?? recipe?.servings ?? 1, eaten);
 
   // The whole batch leaves the pantry, so the check is against servings made.
   const match = useMemo(
@@ -59,33 +64,48 @@ export default function RecipeScreen() {
     );
   }
 
-  const missing = match.total - match.haveCount;
   const per = recipe.per_serving;
+  const kcal = Math.round(per.kcal * eaten);
+  const missing = match.total - match.haveCount;
+  const visual = recipeVisual(recipe);
+  const remaining = today.data?.remaining;
 
-  const logIt = () =>
+  const eat = () => {
+    const meal = defaultMeal();
     cook.mutate(
-      { recipe_id: recipe.id, servings_made: made, servings_eaten: eaten, meal: defaultMeal() },
+      { recipe_id: recipe.id, servings_made: made, servings_eaten: eaten, meal },
       {
-        onSuccess: () => {
-          Alert.alert('Logged', cookedMessage(recipe.name, made, eaten));
-          router.back();
-        },
+        onSuccess: (logId) =>
+          setAdded({
+            logId,
+            meal,
+            kcal,
+            kcalLeft: remaining ? Math.max(0, Math.round(remaining.kcal - kcal)) : null,
+          }),
         onError: (e) => Alert.alert('Not logged', cookErrorMessage(e)),
       },
     );
+  };
+
+  const takeBack = () => {
+    if (!added) return;
+    undo.mutate(added.logId, {
+      onSuccess: () => setAdded(null),
+      onError: (e) => Alert.alert('Not undone', e.message),
+    });
+  };
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.headerRecipes }}>
-      <View
-        style={{ width: '90%', alignSelf: 'center', gap: spacing.sm, marginBottom: spacing.lg }}
-      >
+      <View style={{ width: '90%', alignSelf: 'center', height: 150 }}>
         <RoundBackButton onPress={() => router.back()} />
-        <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
-          {recipe.name}
-        </Text>
-        <Text style={[typography.label, { color: colors.textSecondary }]}>
-          {recipe.minutes} min · makes {recipe.servings}
-        </Text>
+        <View
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none"
+          style={{ position: 'absolute', top: 24, left: 0, right: 0, alignItems: 'center' }}
+        >
+          <SymbolView name={visual.icon} size={72} tintColor={colors.recipeHero} />
+        </View>
       </View>
 
       <View
@@ -105,37 +125,51 @@ export default function RecipeScreen() {
             gap: spacing.lg,
           }}
         >
-          <View style={{ gap: spacing.xs }}>
-            <Text style={[typography.label, { color: colors.textMuted }]}>Per serving</Text>
-            <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-              <Macro label="kcal" value={formatKcalGrouped(per.kcal)} />
-              <Macro label="protein" value={`${Math.round(per.protein_g)} g`} />
-              <Macro label="carbs" value={`${Math.round(per.carb_g)} g`} />
-              <Macro label="fat" value={`${Math.round(per.fat_g)} g`} />
+          <View style={{ gap: spacing.sm }}>
+            <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
+              {recipe.name}
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+              <InfoChip icon="clock" label={`${recipe.minutes} min`} />
+              <InfoChip icon="person.2" label={`Serves ${recipe.servings}`} />
+              <InfoChip
+                tone={missing === 0 ? 'pantry' : 'missing'}
+                label={`${match.haveCount} of ${match.total} in pantry`}
+              />
             </View>
           </View>
 
-          <View style={{ gap: spacing.md }}>
-            <NumberStepper
-              label="Servings to make"
-              value={made}
-              onChange={setMade}
-              min={1}
-              max={recipe.servings * 3}
-            />
-            <NumberStepper
-              label="Eating now"
-              value={eaten}
-              onChange={setEaten}
-              min={0}
-              max={made}
-            />
-          </View>
-          {made > eaten ? (
-            <Text style={[typography.label, { color: colors.textMuted }]}>
-              {servingsLabel(made - eaten)} go to your pantry as leftovers.
+          <View style={{ gap: spacing.sm }}>
+            <Text style={[typography.label, { color: colors.text, fontWeight: '700' }]}>
+              Per serving
             </Text>
-          ) : null}
+            <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+              <MacroBox
+                label="Calories"
+                value={formatKcalGrouped(Math.round(per.kcal))}
+                tone="text"
+              />
+              <MacroBox
+                label="Protein"
+                value={`${Math.round(per.protein_g)} g`}
+                tone="macroValueProtein"
+              />
+              <MacroBox
+                label="Carbs"
+                value={`${Math.round(per.carb_g)} g`}
+                tone="macroValueCarbs"
+              />
+              <MacroBox label="Fats" value={`${Math.round(per.fat_g)} g`} tone="macroValueFat" />
+            </View>
+            {remaining && !added ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+                <SymbolView name="sparkle" size={13} tintColor={colors.onBriefChipNutrient} />
+                <Text style={[typography.label, { flex: 1, color: colors.textSecondary }]}>
+                  {fitsYourDay(per.kcal * eaten, per.protein_g * eaten, remaining)}
+                </Text>
+              </View>
+            ) : null}
+          </View>
 
           <SegmentedPill
             options={TABS}
@@ -146,71 +180,110 @@ export default function RecipeScreen() {
           />
 
           {tab === 'ingredients' ? (
-            <View style={{ gap: spacing.sm }}>
-              <Text
-                style={[
-                  typography.label,
-                  { color: missing === 0 ? colors.link : colors.textMuted },
-                ]}
+            <View>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  paddingBottom: spacing.sm,
+                }}
               >
-                {missing === 0
-                  ? 'You have everything for this.'
-                  : `You're missing ${missing} of ${match.total} ingredients.`}
-              </Text>
+                <Text style={[typography.label, { flex: 1, color: colors.textMuted }]}>
+                  For {made} {made === 1 ? 'serving' : 'servings'}
+                  {made > eaten ? ` · ${made - eaten} to leftovers` : ''}
+                </Text>
+                <MiniStepper
+                  value={made}
+                  min={eaten}
+                  max={recipe.servings * 3}
+                  onChange={setBatch}
+                  label="Servings to cook"
+                  compact
+                  disabled={added !== null}
+                />
+              </View>
               {match.ingredients.map((status) => (
                 <View
                   key={status.ingredient.id}
-                  accessibilityLabel={`${shortFoodName(status.ingredient.food_name)}, ${formatGrams(status.needed)} grams, ${status.enough ? 'in your pantry' : 'missing'}`}
+                  accessible
+                  accessibilityLabel={`${shortFoodName(status.ingredient.food_name)}, ${Math.round(status.needed)} grams, ${status.enough ? 'in your pantry' : 'not in your pantry'}`}
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: spacing.md,
-                    paddingVertical: spacing.sm,
+                    paddingVertical: spacing.md - 2,
                     borderBottomWidth: 1,
                     borderBottomColor: colors.cardBorder,
                   }}
                 >
                   <SymbolView
-                    name={status.enough ? 'checkmark.circle.fill' : 'circle'}
-                    tintColor={status.enough ? colors.link : colors.chipBorder}
-                    size={20}
+                    name={status.enough ? 'checkmark.circle.fill' : 'plus.circle'}
+                    tintColor={status.enough ? colors.foodTabSage : colors.missingIngredient}
+                    size={22}
                   />
-                  <Text style={[typography.body, { flex: 1, color: colors.text }]}>
-                    {shortFoodName(status.ingredient.food_name)}
-                  </Text>
+                  <View
+                    style={{
+                      flex: 1,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: spacing.sm,
+                    }}
+                  >
+                    <Text style={[typography.body, { color: colors.text, fontWeight: '600' }]}>
+                      {shortFoodName(status.ingredient.food_name)}
+                    </Text>
+                    {status.enough ? null : <InfoChip small tone="missing" label="Not in pantry" />}
+                  </View>
                   <Text style={[typography.label, { color: colors.textSecondary }]}>
-                    {formatGrams(status.needed)} g
+                    {Math.round(status.needed)} g
                   </Text>
                 </View>
               ))}
               {recipe.staples.length > 0 ? (
-                <View style={{ gap: spacing.xs, marginTop: spacing.sm }}>
-                  <Text style={[typography.label, { color: colors.textMuted }]}>
-                    From the cupboard (not tracked)
-                  </Text>
-                  <Text style={[typography.label, { color: colors.textSecondary }]}>
-                    {recipe.staples.join(' · ')}
-                  </Text>
-                </View>
+                <Text
+                  style={[typography.label, { color: colors.textMuted, marginTop: spacing.md }]}
+                >
+                  From the cupboard: {recipe.staples.join(' · ')}
+                </Text>
               ) : null}
             </View>
           ) : (
-            <View style={{ gap: spacing.md }}>
+            <View
+              style={{
+                gap: spacing.md,
+                padding: spacing.lg,
+                borderRadius: radii.xlSoft,
+                backgroundColor: colors.headerRecipes,
+              }}
+            >
+              <Text style={[typography.heading, { color: colors.text, fontWeight: '700' }]}>
+                {recipe.name}
+              </Text>
               {recipe.steps.map((step, index) => (
-                <View key={index} style={{ flexDirection: 'row', gap: spacing.md }}>
-                  <Text style={[typography.label, { color: colors.textMuted, fontWeight: '700' }]}>
+                <View key={index} style={{ gap: 2 }}>
+                  <Text
+                    style={[typography.caption, { color: colors.textMuted, fontWeight: '700' }]}
+                  >
                     {String(index + 1).padStart(2, '0')}
+                    {step.minutes ? ` · ${step.minutes} min` : ''}
                   </Text>
-                  <View style={{ flex: 1, gap: spacing.xs / 2 }}>
-                    <Text style={[typography.body, { color: colors.text }]}>{step.text}</Text>
-                    {step.minutes ? (
-                      <Text style={[typography.caption, { color: colors.textMuted }]}>
-                        {step.minutes} min
-                      </Text>
-                    ) : null}
-                  </View>
+                  <Text style={[typography.body, { color: colors.text, fontWeight: '600' }]}>
+                    {step.text}
+                  </Text>
                 </View>
               ))}
+              <Button
+                title="Cook step by step"
+                variant="softOutline"
+                onPress={() =>
+                  router.push({
+                    pathname: '/cooking/[id]',
+                    params: { id: recipe.id, made: String(made) },
+                  })
+                }
+              />
             </View>
           )}
 
@@ -219,51 +292,183 @@ export default function RecipeScreen() {
               Recipe from {recipe.source_name} via USDA MyPlate Kitchen.
             </Text>
           ) : null}
-
-          <View style={{ gap: spacing.sm }}>
-            <Button
-              title="Start cooking"
-              variant="soft"
-              onPress={() =>
-                router.push({
-                  pathname: '/cooking/[id]',
-                  params: { id: recipe.id, made: String(made) },
-                })
-              }
-            />
-            <Button
-              title={
-                match.makeable
-                  ? `Already cooked it · log ${servingsLabel(eaten)}`
-                  : 'Add the missing ingredients to cook this'
-              }
-              variant="softOutline"
-              disabled={!match.makeable || cook.isPending}
-              onPress={logIt}
-            />
-          </View>
         </ScrollView>
+
+        <View
+          style={{
+            width: '90%',
+            alignSelf: 'center',
+            gap: spacing.md,
+            paddingTop: spacing.md,
+            paddingBottom: spacing.xl,
+          }}
+        >
+          {added ? (
+            <UndoToast
+              title={`Added to ${mealLabel(added.meal)}`}
+              detail={
+                added.kcalLeft === null
+                  ? `${formatKcalGrouped(added.kcal)} kcal`
+                  : `${formatKcalGrouped(added.kcal)} kcal · ${formatKcalGrouped(added.kcalLeft)} kcal left today`
+              }
+              onUndo={takeBack}
+              undoing={undo.isPending}
+            />
+          ) : null}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+            <MiniStepper
+              value={eaten}
+              min={1}
+              max={recipe.servings * 3}
+              onChange={setEaten}
+              label="Servings to eat"
+              caption={eaten === 1 ? 'serving' : 'servings'}
+              disabled={added !== null}
+            />
+            <View style={{ flex: 1 }}>
+              {added ? (
+                <Button
+                  title={`Added +${formatKcalGrouped(added.kcal)} kcal`}
+                  variant="soft"
+                  disabled
+                  onPress={() => undefined}
+                />
+              ) : match.makeable ? (
+                <Button
+                  title={`Eat This +${formatKcalGrouped(kcal)} kcal`}
+                  variant="soft"
+                  disabled={cook.isPending}
+                  onPress={eat}
+                />
+              ) : (
+                <Button
+                  title={`Missing ${missing} ${missing === 1 ? 'ingredient' : 'ingredients'}`}
+                  variant="softOutline"
+                  disabled
+                  onPress={() => undefined}
+                />
+              )}
+            </View>
+          </View>
+        </View>
       </View>
     </SafeAreaView>
   );
 }
 
-function Macro({ label, value }: { label: string; value: string }) {
+function MacroBox({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string;
+  tone: keyof ColorTokens;
+}) {
   const { colors, spacing, radii, typography } = useTheme();
   return (
     <View
+      accessible
+      accessibilityLabel={`${label} ${value}`}
       style={{
         flex: 1,
-        alignItems: 'center',
         paddingVertical: spacing.sm,
-        borderRadius: radii.md,
-        backgroundColor: colors.surfaceAlt,
+        paddingHorizontal: spacing.sm,
+        borderRadius: radii.lg,
         borderWidth: 1,
-        borderColor: colors.cardBorder,
+        borderColor: colors.chipBorder,
+        backgroundColor: colors.surface,
       }}
     >
-      <Text style={[typography.heading, { color: colors.text, fontWeight: '700' }]}>{value}</Text>
       <Text style={[typography.caption, { color: colors.textMuted }]}>{label}</Text>
+      <Text style={[typography.heading, { color: colors[tone], fontWeight: '700' }]}>{value}</Text>
+    </View>
+  );
+}
+
+/** The "− 1 serving +" pill at the bottom of the frame; `compact` for the batch size. */
+function MiniStepper({
+  value,
+  min,
+  max,
+  onChange,
+  label,
+  caption,
+  compact = false,
+  disabled = false,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  onChange: (value: number) => void;
+  label: string;
+  caption?: string;
+  compact?: boolean;
+  disabled?: boolean;
+}) {
+  const { colors, spacing, radii, typography } = useTheme();
+  const size = compact ? 26 : 30;
+  const button = (sign: -1 | 1) => {
+    const off = disabled || (sign < 0 ? value <= min : value >= max);
+    return (
+      <Pressable
+        onPress={() => onChange(Math.min(max, Math.max(min, value + sign)))}
+        disabled={off}
+        accessibilityRole="button"
+        accessibilityLabel={`${sign < 0 ? 'Fewer' : 'More'} ${label.toLowerCase()}`}
+        hitSlop={6}
+        style={{
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderWidth: sign < 0 ? 1 : 0,
+          borderColor: colors.chipBorder,
+          backgroundColor: sign < 0 ? colors.surface : colors.stepper,
+          opacity: off ? 0.35 : 1,
+        }}
+      >
+        <SymbolView
+          name={sign < 0 ? 'minus' : 'plus'}
+          size={compact ? 11 : 13}
+          weight="bold"
+          tintColor={sign < 0 ? colors.text : colors.stepperText}
+        />
+      </Pressable>
+    );
+  };
+  return (
+    <View
+      accessibilityLabel={`${label}: ${value}`}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: compact ? spacing.sm : spacing.md,
+        paddingVertical: compact ? 0 : spacing.sm,
+        paddingHorizontal: compact ? 0 : spacing.md,
+        borderRadius: radii.pill,
+        borderWidth: compact ? 0 : 1,
+        borderColor: colors.chipBorder,
+      }}
+    >
+      {button(-1)}
+      <View style={{ alignItems: 'center', minWidth: compact ? 18 : 44 }}>
+        <Text
+          style={[
+            compact ? typography.label : typography.heading,
+            { color: colors.text, fontWeight: '700' },
+          ]}
+        >
+          {value}
+        </Text>
+        {caption ? (
+          <Text style={[typography.caption, { color: colors.textMuted, marginTop: -2 }]}>
+            {caption}
+          </Text>
+        ) : null}
+      </View>
+      {button(1)}
     </View>
   );
 }
