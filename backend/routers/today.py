@@ -8,6 +8,13 @@ from supabase import create_client
 from auth import get_current_user
 from database import url, key, service_supabase
 
+from form_ml.daily_nutrition import (
+    TRACKED,
+    WINDOW_DAYS,
+    NutrientRow,
+    micronutrient_flags,
+    protein_split,
+)
 from form_ml.energy import Profile, DayRecord, estimate_tdee
 from form_ml.targets import daily_targets
 
@@ -452,7 +459,7 @@ def get_today(
     try:
         food_result = (
             user_supabase.table("food_log_entries")
-            .select("kcal, protein_g, carb_g, fat_g")
+            .select("kcal, protein_g, carb_g, fat_g, meal")
             .eq("user_id", user_id)
             .eq("local_date", today.isoformat())
             .execute()
@@ -517,7 +524,70 @@ def get_today(
     }
 
     # --------------------------------------------------
-    # 7. Return the /today response
+    # 7. Micronutrient flags (last 7 days) and protein split
+    # --------------------------------------------------
+
+    try:
+        nutrient_result = (
+            user_supabase.table("food_log_nutrients")
+            .select("local_date, code, amount")
+            .eq("user_id", user_id)
+            .in_("code", list(TRACKED))
+            .gte("local_date", (today - timedelta(days=WINDOW_DAYS)).isoformat())
+            .lt("local_date", today.isoformat())
+            .execute()
+        )
+        rda_result = (
+            user_supabase.table("nutrients")
+            .select("code, rda")
+            .in_("code", list(TRACKED))
+            .execute()
+        )
+        preference_result = (
+            user_supabase.table("nutrition_preferences")
+            .select("meals_per_day")
+            .eq("user_id", user_id)
+            .limit(1)
+            .execute()
+        )
+
+    except Exception as e:
+        print(
+            f"GET /today micronutrient error: {type(e).__name__}: {e}",
+            flush=True,
+        )
+        api_error(
+            502,
+            "DATABASE_ERROR",
+            "Unable to retrieve this week's nutrients.",
+        )
+
+    flags = micronutrient_flags(
+        [
+            NutrientRow(
+                local_date=date.fromisoformat(row["local_date"]),
+                code=row["code"],
+                amount=None if row.get("amount") is None else float(row["amount"]),
+            )
+            for row in nutrient_result.data or []
+        ],
+        {
+            row["code"]: float(row["rda"])
+            for row in rda_result.data or []
+            if row.get("rda") is not None
+        },
+        today,
+    )
+
+    meals_per_day = (
+        int(preference_result.data[0]["meals_per_day"])
+        if preference_result.data
+        else 3
+    )
+    split = protein_split(food_entries, targets["protein_g"], meals_per_day)
+
+    # --------------------------------------------------
+    # 8. Return the /today response
     # --------------------------------------------------
 
     return {
@@ -534,12 +604,8 @@ def get_today(
             "score": 0,
             "advice": "Readiness data is not available yet.",
         },
-        "protein_split": {
-            "meals_logged": 0,
-            "largest_meal_g": 0,
-            "advice": "Protein distribution data is not available yet.",
-        },
-        "micronutrient_flags": [],
+        "protein_split": asdict(split),
+        "micronutrient_flags": [asdict(flag) for flag in flags],
         "log_quality": log_quality,
         "stub": True,
     }
