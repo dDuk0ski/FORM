@@ -131,3 +131,10 @@ export function workoutMinutes(workout: WorkoutDetail): number {
 export function isWorkoutDone(workout: WorkoutDetail): boolean {
     return workout.exercises.length > 0 && workout.exercises.every((e) => e.sets.length > 0);
 }
+
+// one word for a 0-100 readiness score
+export function readinessLevel(score: number): 'Low' | 'OK' | 'Good' {
+    if (score < 50) return 'Low';
+    if (score < 75) return 'OK';
+    return 'Good';
+}
