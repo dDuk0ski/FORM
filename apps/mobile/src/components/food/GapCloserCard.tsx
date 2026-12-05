@@ -1,18 +1,23 @@
+import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import { Button, Card, Pill, SegmentedControl } from '@/components';
+import { foodService } from '@/api/foods';
 import { useLogFood } from '@/hooks/useFoodLog';
+import { foodDetailKey } from '@/hooks/useFoodSearch';
 import { useGapCloser } from '@/hooks/useGapCloser';
 import {
   MEAL_SIZES,
   gapCloserErrorMessage,
   mealForSize,
-  nutrientName,
+  orList,
+  shortfallAmount,
   suggestionToLogs,
+  targetsHit,
 } from '@/lib/gapCloser';
 import { formatGrams, formatKcalGrouped } from '@/lib/nutrition';
-import type { GapCloserSuggestion, Macros, MealSize } from '@/types/api';
+import type { GapCloserShortfall, GapCloserSuggestion, Macros, MealSize } from '@/types/api';
 import { useTheme } from '@/theme';
 
 const MAX_ITEMS = 3;
@@ -87,7 +92,9 @@ export function GapCloserCard({ remaining }: GapCloserCardProps) {
       ) : null}
       {data && data.suggestions.length === 0 && !data.shortfall ? (
         <Text style={[typography.body, { color: colors.textMuted }]}>
-          Nothing in your pantry fits right now.
+          {targetsHit(data.remaining)
+            ? 'You have hit today\'s targets. Nothing more needed.'
+            : 'Nothing in your pantry fits right now.'}
         </Text>
       ) : null}
       {data?.suggestions.map((suggestion) => (
@@ -98,13 +105,30 @@ export function GapCloserCard({ remaining }: GapCloserCardProps) {
           onLog={() => void logSuggestion(suggestion)}
         />
       ))}
-      {data?.shortfall ? (
-        <Text style={[typography.caption, { color: colors.warning }]}>
-          Your pantry can&apos;t close the gap. About {formatGrams(data.shortfall.amount)} g more{' '}
-          {nutrientName(data.shortfall.nutrient)} would.
-        </Text>
-      ) : null}
+      {data?.shortfall ? <ShortfallNote shortfall={data.shortfall} /> : null}
     </Card>
+  );
+}
+
+/** What the pantry is missing, and which foods would cover it with the fewest extra calories. */
+function ShortfallNote({ shortfall }: { shortfall: GapCloserShortfall }) {
+  const { colors, typography } = useTheme();
+  const foods = useQueries({
+    queries: shortfall.suggested_foods.map((id) => ({
+      queryKey: foodDetailKey(id),
+      queryFn: () => foodService.getFood(id),
+      staleTime: 5 * 60_000,
+      retry: false,
+    })),
+  });
+  const names = foods
+    .map((query) => query.data?.name.split(',')[0]?.trim().toLowerCase())
+    .filter((name): name is string => Boolean(name));
+  return (
+    <Text style={[typography.caption, { color: colors.warning }]}>
+      Your pantry can&apos;t close the gap. About {shortfallAmount(shortfall.nutrient, shortfall.amount)}{' '}
+      would{names.length ? `, from ${orList(names)}` : ''}.
+    </Text>
   );
 }
 

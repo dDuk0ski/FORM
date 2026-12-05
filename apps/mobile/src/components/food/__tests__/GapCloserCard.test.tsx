@@ -4,7 +4,14 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { MlApiError, ml } from '@/api/ml';
 import { foodService } from '@/api/foods';
 import { GapCloserCard } from '@/components/food';
-import { gapCloserErrorMessage, mealForSize, suggestionToLogs } from '@/lib/gapCloser';
+import {
+  gapCloserErrorMessage,
+  mealForSize,
+  orList,
+  shortfallAmount,
+  suggestionToLogs,
+  targetsHit,
+} from '@/lib/gapCloser';
 import { gapCloserFixture } from '@/mocks';
 import { createWrapper } from '@/test-utils/providers';
 
@@ -20,6 +27,22 @@ afterEach(() => {
 });
 
 describe('gap closer helpers', () => {
+  it('words a shortfall in kcal or grams', () => {
+    expect(shortfallAmount('protein_g', 21.6)).toBe('22 g more protein');
+    expect(shortfallAmount('kcal', 300)).toBe('300 kcal more');
+  });
+
+  it('joins food names with "or"', () => {
+    expect(orList([])).toBe('');
+    expect(orList(['tuna'])).toBe('tuna');
+    expect(orList(['tuna', 'chicken breast', 'lentils'])).toBe('tuna, chicken breast or lentils');
+  });
+
+  it('knows when the day is done', () => {
+    expect(targetsHit({ kcal: 30, protein_g: 2 })).toBe(true);
+    expect(targetsHit({ kcal: 30, protein_g: 20 })).toBe(false);
+  });
+
   it('turns a suggestion into one gram-based log per item', () => {
     const logs = suggestionToLogs(option, 'dinner', new Date('2026-12-02T19:00:00Z'));
     expect(logs).toHaveLength(2);
@@ -104,5 +127,35 @@ describe('GapCloserCard', () => {
     await renderCard();
     await fireEvent.press(screen.getByText('Suggest from my pantry'));
     expect(await screen.findByText(/About 22 g more protein would/)).toBeTruthy();
+  });
+
+  it('names the foods that would close a shortfall', async () => {
+    jest.spyOn(ml, 'gapCloser').mockResolvedValue({
+      ...gapCloserFixture,
+      suggestions: [],
+      shortfall: { nutrient: 'protein_g', amount: 22, suggested_foods: ['tuna', 'chicken'] },
+    });
+    jest.spyOn(foodService, 'getFood').mockImplementation(async (id) =>
+      id === 'tuna'
+        ? ({ id, name: 'Tuna, canned in water' } as never)
+        : ({ id, name: 'Chicken breast, roasted' } as never),
+    );
+    await renderCard();
+    await fireEvent.press(screen.getByText('Suggest from my pantry'));
+    expect(
+      await screen.findByText(/About 22 g more protein would, from tuna or chicken breast\./),
+    ).toBeTruthy();
+  });
+
+  it('says the day is done when nothing is left', async () => {
+    jest.spyOn(ml, 'gapCloser').mockResolvedValue({
+      ...gapCloserFixture,
+      remaining: { kcal: 20, protein_g: 1 },
+      suggestions: [],
+      shortfall: null,
+    });
+    await renderCard();
+    await fireEvent.press(screen.getByText('Suggest from my pantry'));
+    expect(await screen.findByText(/You have hit today's targets/)).toBeTruthy();
   });
 });

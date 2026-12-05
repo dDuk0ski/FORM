@@ -22,6 +22,23 @@ export function nutrientName(key: string): string {
   return NUTRIENT_NAMES[key] ?? key;
 }
 
+/** "22 g more protein" or "300 kcal more". */
+export function shortfallAmount(nutrient: string, amount: number): string {
+  const rounded = Math.round(amount);
+  return nutrient === 'kcal' ? `${rounded} kcal more` : `${rounded} g more ${nutrientName(nutrient)}`;
+}
+
+/** "chicken breast", "chicken breast or tuna", "chicken breast, tuna or lentils". */
+export function orList(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? '';
+  return `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`;
+}
+
+/** Below this the day is done and there is nothing to suggest (as the service decides). */
+export function targetsHit(remaining: { kcal: number; protein_g: number }): boolean {
+  return remaining.kcal < 50 && remaining.protein_g < 5;
+}
+
 /** Which meal a logged suggestion goes under: a snack is a snack, otherwise by time of day. */
 export function mealForSize(size: MealSize, now: Date = new Date()): MealType {
   return size === 'snack' ? 'snack' : defaultMeal(now);
@@ -49,7 +66,7 @@ export function suggestionToLogs(
   }));
 }
 
-/** A message the card can show. The service answers 503 MODEL_NOT_READY until the solver lands. */
+/** A message the card can show. */
 export function gapCloserErrorMessage(error: Error): string {
   if (error instanceof MlApiError) {
     if (error.code === 'MODEL_NOT_READY' || error.status === 503) {
