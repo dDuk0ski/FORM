@@ -187,6 +187,13 @@ export function createSupabaseRecipeService(client: RecipeClient): RecipeService
       }
     },
 
+    async undoCook(recipeLogId) {
+      const { error } = await client.rpc('undo_cooked_recipe', { p_recipe_log_id: recipeLogId });
+      if (error) {
+        fail(error, 'That could not be undone.');
+      }
+    },
+
     async listRecipeLogs(limit = 30): Promise<RecipeLog[]> {
       const { data, error } = await client
         .from('recipe_logs')
