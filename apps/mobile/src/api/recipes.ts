@@ -1,4 +1,12 @@
-import { supabase } from './supabase';
-import { createSupabaseRecipeService } from './recipes.supabase';
+import type { RecipeService } from '@/types/recipe';
 
-export const recipeService = createSupabaseRecipeService(supabase);
+import { env } from './env';
+import { mockRecipes } from './recipes.mock';
+import { createSupabaseRecipeService } from './recipes.supabase';
+import { supabase } from './supabase';
+
+export { RecipeServiceError } from './recipes.supabase';
+
+export const recipeService: RecipeService = env.useMocks
+  ? mockRecipes
+  : createSupabaseRecipeService(supabase);

@@ -11,6 +11,8 @@ export interface PantryItem {
     // optional until the form switches to grams
     grams?: number | null;
     food_id?: string | null;
+    // set on leftovers: the recipe_logs row they came from
+    recipe_log_id?: string | null;
 }
 
 // what the add/edit form produces: the database fills in everything except fields

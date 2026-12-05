@@ -4,7 +4,7 @@ import { supabase } from './supabase';
 
 // RLS only returns the signed-in user's rows, and user_id defaults to auth.uid()
 
-const COLUMNS = 'id, user_id, name, quantity, unit, expiration_date, category, grams, food_id';
+const COLUMNS = 'id, user_id, name, quantity, unit, expiration_date, category, grams, food_id, recipe_log_id';
 
 function friendlyError(error: { code?: string }): Error {
     if (error.code === '23514') return new Error('One of these values isn’t allowed. Check them and try again');
