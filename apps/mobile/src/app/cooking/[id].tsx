@@ -158,6 +158,7 @@ export default function CookingScreen() {
         </View>
 
         <ProgressBar
+          tone="calories"
           fraction={(step + 1) / recipe.steps.length}
           accessibilityLabel={`Step ${step + 1} of ${recipe.steps.length}`}
         />
@@ -216,15 +217,17 @@ export default function CookingScreen() {
           ) : null}
           <View style={{ flex: 2 }}>
             {!last ? (
-              <Button title="Next step" onPress={() => setIndex(step + 1)} />
+              <Button title="Next step" variant="soft" onPress={() => setIndex(step + 1)} />
             ) : makeable ? (
               <Button
+                variant="soft"
                 title={eaten > 0 ? `Done · log ${servingsLabel(eaten)}` : 'Done · all leftovers'}
                 disabled={cook.isPending}
                 onPress={finish}
               />
             ) : (
               <Button
+                variant="soft"
                 title="Done"
                 onPress={() => {
                   saveSession(null);
