@@ -98,7 +98,8 @@ export const supabaseWorkouts: WorkoutService = {
         return data as Workout;
     },
 
-    async finish(id, durationMinutes) {
+    // TODO(Train): save rpe (0 to 10)
+    async finish(id, durationMinutes, _rpe) {
         const { error } = await supabase.from('workouts').update({ duration_minutes: durationMinutes }).eq('id', id);
         if (error) throw new Error(`Couldn’t finish the workout. ${OFFLINE}`);
     },

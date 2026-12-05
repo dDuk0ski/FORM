@@ -48,7 +48,7 @@ export type WorkoutService = {
     listRecent(limit?: number): Promise<Workout[]>;
     get(id: string): Promise<WorkoutDetail | null>;
     start(name: string): Promise<Workout>;
-    finish(id: string, durationMinutes: number): Promise<void>;
+    finish(id: string, durationMinutes: number, rpe: number | null): Promise<void>;
     discard(id: string): Promise<void>;
     addExercise(workoutId: string, exerciseId: ExerciseId): Promise<WorkoutExercise>;
     removeExercise(workoutExerciseId: string): Promise<void>;

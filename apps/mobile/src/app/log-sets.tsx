@@ -7,7 +7,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, SegmentedPill, type PillOption } from '@/components';
 import { useNextSet } from '@/hooks/useNextSet';
 import { useFinishWorkout, useLogSet, useRemoveSet, useWorkout } from '@/hooks/useWorkouts';
-import { displayName, formatLb, isWorkoutDone, kgToLb, lbToKg, muscleLabel, workoutMinutes } from '@/lib/training';
+import {
+    displayName,
+    formatLb,
+    inputMode,
+    isWorkoutDone,
+    kgToLb,
+    lbToKg,
+    muscleLabel,
+    workoutMinutes,
+    type InputMode,
+} from '@/lib/training';
 import { useTheme, withAlpha } from '@/theme';
 import type { WorkoutDetail } from '@/types/workout';
 
@@ -22,25 +32,70 @@ const SET_NUMBER = { fontSize: 60, lineHeight: 60, fontWeight: '800' } as const;
 const SET_LABEL = { fontSize: 24, lineHeight: 38, fontWeight: '700' } as const;
 
 // reps in reserve: how many more they could have done. optional
+// how hard the whole session felt, asked on finish. optional
+const RPE_OPTIONS: PillOption<string>[] = Array.from({ length: 11 }, (_, n) => ({ value: String(n), label: String(n) }));
+
 const RIR_OPTIONS: PillOption<string>[] = ['0', '1', '2', '3', '4', '5'].map((n) => ({ value: n, label: n === '5' ? '5+' : n }));
 
 type Form = { weight: string; reps: string; rir: string | null };
 type NumberField = 'weight' | 'reps';
 
-function validateSet({ weight, reps }: Form): string | null {
+function validateSet({ weight, reps }: Form, mode: InputMode): string | null {
     const lb = Number(weight);
     const r = Number(reps);
-    if (weight.trim() === '' || !Number.isFinite(lb) || lb < 5 || lb > 1000) return 'Enter a weight from 5 to 1000 lb';
+    if (mode === 'bodyweight') {
+        // added weight is optional, blank counts as none
+        if (!Number.isFinite(lb) || lb < 0 || lb > 1000) return 'Enter added weight up to 1000 lb';
+    } else if (weight.trim() === '' || !Number.isFinite(lb) || lb < 5 || lb > 1000) return 'Enter a weight from 5 to 1000 lb';
     if (!Number.isInteger(r) || r < 1 || r > 100) return 'Enter 1 to 100 reps';
     return null;
 }
 
 // start from the last set they logged, then the model's plan, then a plain default
-function initialForm(exercise: LoggedExercise): Form {
+function initialForm(exercise: LoggedExercise, mode: InputMode): Form {
     const last = exercise.sets.at(-1);
     if (last) return { weight: formatLb(kgToLb(last.weight_kg)), reps: String(last.reps), rir: null };
+    if (mode === 'bodyweight') return { weight: '0', reps: String(exercise.prescribed_reps_max ?? DEFAULT_REPS), rir: null };
     const lb = exercise.prescribed_weight_kg !== null ? kgToLb(exercise.prescribed_weight_kg) : DEFAULT_LB;
     return { weight: formatLb(lb), reps: String(exercise.prescribed_reps_max ?? DEFAULT_REPS), rir: null };
+}
+
+function setText(weightKg: number, reps: number, mode: InputMode): string {
+    const lb = formatLb(kgToLb(weightKg));
+    if (mode !== 'bodyweight') return `${lb} lb × ${reps} reps`;
+    return weightKg > 0 ? `${reps} reps + ${lb} lb` : `${reps} reps`;
+}
+
+// cardio and stretching: no sets to enter, just mark it done
+function DoneCheck({ done, busy, onDone, onUndo }: { done: boolean; busy: boolean; onDone: () => void; onUndo: () => void }) {
+    const { colors, spacing, radii, typography } = useTheme();
+    return (
+        <View style={{ alignItems: 'center', gap: spacing.lg, marginTop: spacing.xl }}>
+            <Pressable
+                onPress={done ? onUndo : onDone}
+                disabled={busy}
+                accessibilityRole="checkbox"
+                accessibilityLabel="Done"
+                accessibilityState={{ checked: done, disabled: busy }}
+                accessibilityHint={done ? 'Marks it not done' : undefined}
+                style={({ pressed }) => ({
+                    width: 140,
+                    height: 140,
+                    borderRadius: radii.pill,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: done ? colors.stepper : colors.surface,
+                    opacity: pressed || busy ? 0.8 : 1,
+                })}
+            >
+                <SymbolView name="checkmark" tintColor={done ? colors.stepperText : colors.text} size={56} weight="bold" />
+            </Pressable>
+            <Text style={[typography.heading, { color: colors.text, fontWeight: '700' }]}>{done ? 'Done' : 'Mark done'}</Text>
+            <Text style={[typography.label, { color: colors.textSecondary, textAlign: 'center' }]}>
+                {done ? 'Tap the check to undo' : 'No sets to log for this one. It counts toward your workout time'}
+            </Text>
+        </View>
+    );
 }
 
 function CircleButton({ icon, label, onPress, disabled, size = 36, bold = false }: {
@@ -80,7 +135,9 @@ type LoggerProps = { exercise: LoggedExercise; index: number; total: number; onM
 // keyed by exercise in the screen below, so switching exercises starts a fresh form
 function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
     const { colors, spacing, radii, typography } = useTheme();
-    const [form, setForm] = useState<Form>(() => initialForm(exercise));
+    const mode = inputMode(exercise);
+    const [form, setForm] = useState<Form>(() => initialForm(exercise, mode));
+    const [showAdded, setShowAdded] = useState(() => mode === 'bodyweight' && Number(form.weight) > 0);
     const [submitted, setSubmitted] = useState(false);
     const logSet = useLogSet();
     const removeSet = useRemoveSet();
@@ -89,7 +146,7 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
     const target = Math.max(exercise.prescribed_sets ?? DEFAULT_SETS, step);
     const progress = Math.min(1, step / target);
     const suggestion = useNextSet(exercise.exercise_id, step);
-    const error = submitted ? validateSet(form) : null;
+    const error = submitted ? validateSet(form, mode) : null;
 
     const bump = (field: NumberField, delta: number) =>
         setForm((f) => {
@@ -99,13 +156,13 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
 
     const save = () => {
         setSubmitted(true);
-        if (validateSet(form)) return;
+        if (validateSet(form, mode)) return;
         // number after the highest live set, since removed sets can leave gaps
         const setIndex = Math.max(0, ...exercise.sets.map((s) => s.set_index)) + 1;
         logSet.mutate(
             {
                 workoutExerciseId: exercise.id,
-                set: { set_index: setIndex, weight_kg: lbToKg(Number(form.weight)), reps: Number(form.reps), rir: form.rir === null ? null : Number(form.rir) },
+                set: { set_index: setIndex, weight_kg: lbToKg(Number(form.weight) || 0), reps: Number(form.reps), rir: form.rir === null ? null : Number(form.rir) },
             },
             // effort is per set, so it starts blank again
             {
@@ -116,6 +173,11 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
             },
         );
     };
+
+    // cardio and stretching save one empty set as the done marker, since done = has a set everywhere
+    const markDone = () =>
+        logSet.mutate({ workoutExerciseId: exercise.id, set: { set_index: 1, weight_kg: 0, reps: 0, rir: null } });
+    const undoDone = () => exercise.sets.forEach((set) => removeSet.mutate(set.id));
 
     const confirmRemove = (setId: string, number: number) =>
         Alert.alert(`Remove set ${number}?`, undefined, [
@@ -187,85 +249,131 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                 keyboardShouldPersistTaps="handled"
                 automaticallyAdjustKeyboardInsets
             >
-                {/* logged sets, faded */}
-                {exercise.sets.map((set, i) => (
-                    <View key={set.id} style={{ flexDirection: 'row', alignItems: 'center', opacity: 0.5 }}>
-                        <View style={{ flex: 1 }}>
-                            <Text style={[typography.eyebrow, { color: colors.text }]}>
-                                {set.rir === null ? `SET ${i + 1}` : `SET ${i + 1} · ${set.rir} RIR`}
-                            </Text>
-                            <Text style={[typography.title, { color: colors.text, fontWeight: '600' }]}>
-                                {`${formatLb(kgToLb(set.weight_kg))} lb × ${set.reps} reps`}
-                            </Text>
+                {mode === 'done' ? (
+                    <DoneCheck
+                        done={exercise.sets.length > 0}
+                        busy={logSet.isPending || removeSet.isPending}
+                        onDone={markDone}
+                        onUndo={undoDone}
+                    />
+                ) : (
+                    <>
+                    {/* logged sets, faded */}
+                    {exercise.sets.map((set, i) => (
+                        <View key={set.id} style={{ flexDirection: 'row', alignItems: 'center', opacity: 0.5 }}>
+                            <View style={{ flex: 1 }}>
+                                <Text style={[typography.eyebrow, { color: colors.text }]}>
+                                    {set.rir === null ? `SET ${i + 1}` : `SET ${i + 1} · ${set.rir} RIR`}
+                                </Text>
+                                <Text style={[typography.title, { color: colors.text, fontWeight: '600' }]}>
+                                    {setText(set.weight_kg, set.reps, mode)}
+                                </Text>
+                            </View>
+                            <Pressable
+                                onPress={() => confirmRemove(set.id, i + 1)}
+                                accessibilityRole="button"
+                                accessibilityLabel={`Set ${i + 1} done. Remove`}
+                                hitSlop={10}
+                                style={{
+                                    width: 28,
+                                    height: 28,
+                                    borderRadius: radii.pill,
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    backgroundColor: withAlpha(colors.surface, 0.5),
+                                }}
+                            >
+                                <SymbolView name="checkmark" tintColor={colors.textSecondary} size={12} />
+                            </Pressable>
                         </View>
-                        <Pressable
-                            onPress={() => confirmRemove(set.id, i + 1)}
-                            accessibilityRole="button"
-                            accessibilityLabel={`Set ${i + 1} done. Remove`}
-                            hitSlop={10}
-                            style={{
-                                width: 28,
-                                height: 28,
-                                borderRadius: radii.pill,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                backgroundColor: withAlpha(colors.surface, 0.5),
-                            }}
-                        >
-                            <SymbolView name="checkmark" tintColor={colors.textSecondary} size={12} />
-                        </Pressable>
-                    </View>
-                ))}
+                    ))}
 
-                {/* the set being entered */}
-                <View style={{ gap: spacing.sm, marginTop: exercise.sets.length > 0 ? spacing.xl : 0 }}>
-                    <Text style={[typography.eyebrow, { color: colors.text }]}>{`SET ${step}`}</Text>
-                    {field('weight', 'lb', LB_STEP, 'Weight')}
-                    {field('reps', 'reps', 1, 'Reps', '×')}
+                    {/* the set being entered */}
+                    <View style={{ gap: spacing.sm, marginTop: exercise.sets.length > 0 ? spacing.xl : 0 }}>
+                        <Text style={[typography.eyebrow, { color: colors.text }]}>{`SET ${step}`}</Text>
+                        {mode === 'bodyweight' ? (
+                            <>
+                                {field('reps', 'reps', 1, 'Reps')}
+                                {showAdded ? field('weight', 'lb', LB_STEP, 'Added weight', '+') : null}
+                                <Pressable
+                                    onPress={() => {
+                                        // hiding it drops the weight back to none
+                                        if (showAdded) setForm((f) => ({ ...f, weight: '0' }));
+                                        setShowAdded(!showAdded);
+                                    }}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={showAdded ? 'Remove weight' : 'Add weight'}
+                                    style={({ pressed }) => ({
+                                        alignSelf: 'flex-start',
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                        gap: spacing.xs,
+                                        paddingHorizontal: spacing.lg,
+                                        paddingVertical: spacing.sm,
+                                        borderRadius: radii.pill,
+                                        backgroundColor: colors.surface,
+                                        opacity: pressed ? 0.7 : 1,
+                                    })}
+                                >
+                                    <SymbolView name={showAdded ? 'xmark' : 'plus'} tintColor={colors.text} size={12} weight="bold" />
+                                    <Text style={[typography.label, { color: colors.text, fontWeight: '700' }]}>
+                                        {showAdded ? 'Remove weight' : 'Add weight'}
+                                    </Text>
+                                </Pressable>
+                            </>
+                        ) : (
+                            <>
+                                {field('weight', 'lb', LB_STEP, 'Weight')}
+                                {field('reps', 'reps', 1, 'Reps', '×')}
+                            </>
+                        )}
 
-                    <View style={{ gap: spacing.xs, marginTop: spacing.md }}>
-                        <Text style={[typography.label, { color: colors.text, fontWeight: '700' }]}>Reps in reserve</Text>
-                        <SegmentedPill
-                            options={RIR_OPTIONS}
-                            selected={form.rir}
-                            onSelect={(rir) => setForm((f) => ({ ...f, rir: f.rir === rir ? null : rir }))}
-                            accessibilityLabel="Reps in reserve, 0 means you couldn't do another"
-                            height={40}
-                        />
-                        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                            <Text style={[typography.caption, { color: colors.textSecondary }]}>Couldn’t do another</Text>
-                            <Text style={[typography.caption, { color: colors.textSecondary }]}>Plenty left</Text>
+                        <View style={{ gap: spacing.xs, marginTop: spacing.md }}>
+                            <Text style={[typography.label, { color: colors.text, fontWeight: '700' }]}>Reps in reserve</Text>
+                            <SegmentedPill
+                                options={RIR_OPTIONS}
+                                selected={form.rir}
+                                onSelect={(rir) => setForm((f) => ({ ...f, rir: f.rir === rir ? null : rir }))}
+                                accessibilityLabel="Reps in reserve, 0 means you couldn't do another"
+                                height={40}
+                            />
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                                <Text style={[typography.caption, { color: colors.textSecondary }]}>Couldn’t do another</Text>
+                                <Text style={[typography.caption, { color: colors.textSecondary }]}>Plenty left</Text>
+                            </View>
                         </View>
-                    </View>
-                    {error ? <Text style={[typography.label, { color: colors.danger }]}>{error}</Text> : null}
-                    {logSet.error ? (
-                        <Text style={[typography.label, { color: colors.danger }]}>{logSet.error.message}</Text>
-                    ) : null}
+                        {error ? <Text style={[typography.label, { color: colors.danger }]}>{error}</Text> : null}
+                        {logSet.error ? (
+                            <Text style={[typography.label, { color: colors.danger }]}>{logSet.error.message}</Text>
+                        ) : null}
 
-                    {suggested && deltaLb !== 0 ? (
-                        <Pressable
-                            onPress={() => setForm((f) => ({ ...f, weight: formatLb(kgToLb(suggested.suggested.weight_kg)) }))}
-                            accessibilityRole="button"
-                            accessibilityHint="Uses the suggested weight"
-                            style={{
-                                alignSelf: 'flex-start',
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                gap: spacing.xs,
-                                marginTop: spacing.xs,
-                                paddingHorizontal: spacing.md,
-                                paddingVertical: spacing.xs,
-                                borderRadius: radii.pill,
-                                backgroundColor: colors.primarySoft,
-                            }}
-                        >
-                            <SymbolView name={deltaLb > 0 ? 'arrow.up' : 'arrow.down'} tintColor={colors.link} size={12} />
-                            <Text style={[typography.caption, { color: colors.link, fontWeight: '600' }]}>
-                                {`${formatLb(Math.abs(deltaLb))} lb suggested`}
-                            </Text>
-                        </Pressable>
-                    ) : null}
-                </View>
+                        {/* weight suggestions don't mean anything for body weight moves */}
+                        {mode === 'weighted' && suggested && deltaLb !== 0 ? (
+                            <Pressable
+                                onPress={() => setForm((f) => ({ ...f, weight: formatLb(kgToLb(suggested.suggested.weight_kg)) }))}
+                                accessibilityRole="button"
+                                accessibilityHint="Uses the suggested weight"
+                                style={{
+                                    alignSelf: 'flex-start',
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    gap: spacing.xs,
+                                    marginTop: spacing.xs,
+                                    paddingHorizontal: spacing.md,
+                                    paddingVertical: spacing.xs,
+                                    borderRadius: radii.pill,
+                                    backgroundColor: colors.primarySoft,
+                                }}
+                            >
+                                <SymbolView name={deltaLb > 0 ? 'arrow.up' : 'arrow.down'} tintColor={colors.link} size={12} />
+                                <Text style={[typography.caption, { color: colors.link, fontWeight: '600' }]}>
+                                    {`${formatLb(Math.abs(deltaLb))} lb suggested`}
+                                </Text>
+                            </Pressable>
+                        ) : null}
+                    </View>
+                    </>
+                )}
             </ScrollView>
 
             {/* new set + prev/next exercise */}
@@ -280,43 +388,53 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                     paddingBottom: spacing.xl,
                 }}
             >
-                {/* label hangs below the button so the arrows center on the button itself */}
-                <View style={{ alignItems: 'center' }}>
-                    <CircleButton icon="plus" label="Save set and start a new one" onPress={save} disabled={logSet.isPending} size={52} />
-                    <Text
-                        style={[
-                            typography.caption,
-                            { position: 'absolute', top: 52 + spacing.xs, width: 80, textAlign: 'center', color: colors.text, fontWeight: '700' },
-                        ]}
-                    >
-                        New set
-                    </Text>
-                </View>
+                {mode === 'done' ? (
+                    <View />
+                ) : (
+                    <>
+                    {/* label hangs below the button so the arrows center on the button itself */}
+                    <View style={{ alignItems: 'center' }}>
+                        <CircleButton icon="plus" label="Save set and start a new one" onPress={save} disabled={logSet.isPending} size={52} />
+                        <Text
+                            style={[
+                                typography.caption,
+                                { position: 'absolute', top: 52 + spacing.xs, width: 80, textAlign: 'center', color: colors.text, fontWeight: '700' },
+                            ]}
+                        >
+                            New set
+                        </Text>
+                    </View>
+                    </>
+                )}
                 <View style={{ gap: spacing.sm }}>
                     <CircleButton icon="chevron.up" label="Previous exercise" onPress={() => onMove(-1)} disabled={index === 0} size={40} />
                     <CircleButton icon="chevron.down" label="Next exercise" onPress={() => onMove(1)} disabled={index === total - 1} size={40} />
                 </View>
             </View>
 
-            {/* progress */}
-            <View style={{ width: '90%', alignSelf: 'center', gap: spacing.sm, paddingBottom: spacing.md }}>
-                <View
-                    accessible
-                    accessibilityRole="progressbar"
-                    accessibilityLabel={`Set ${step} of ${target}`}
-                    style={{ height: 4, borderRadius: radii.pill, backgroundColor: withAlpha(colors.stepper, 0.15) }}
-                >
-                    <View style={{ width: `${progress * 100}%`, height: '100%', borderRadius: radii.pill, backgroundColor: colors.stepper }} />
-                </View>
-                <View style={{ justifyContent: 'center' }}>
-                    <Text style={[typography.label, { color: colors.text, fontWeight: '700' }]}>
-                        {`Step ${step} of ${target} sets`}
-                    </Text>
-                    <Text style={[typography.label, { position: 'absolute', alignSelf: 'center', color: colors.textMuted }]}>
-                        {`${Math.round(progress * 100)}%`}
-                    </Text>
-                </View>
-            </View>
+            {mode === 'done' ? null : (
+                <>
+                    {/* progress */}
+                    <View style={{ width: '90%', alignSelf: 'center', gap: spacing.sm, paddingBottom: spacing.md }}>
+                        <View
+                            accessible
+                            accessibilityRole="progressbar"
+                            accessibilityLabel={`Set ${step} of ${target}`}
+                            style={{ height: 4, borderRadius: radii.pill, backgroundColor: withAlpha(colors.stepper, 0.15) }}
+                        >
+                            <View style={{ width: `${progress * 100}%`, height: '100%', borderRadius: radii.pill, backgroundColor: colors.stepper }} />
+                        </View>
+                        <View style={{ justifyContent: 'center' }}>
+                            <Text style={[typography.label, { color: colors.text, fontWeight: '700' }]}>
+                                {`Step ${step} of ${target} sets`}
+                            </Text>
+                            <Text style={[typography.label, { position: 'absolute', alignSelf: 'center', color: colors.textMuted }]}>
+                                {`${Math.round(progress * 100)}%`}
+                            </Text>
+                        </View>
+                    </View>
+                </>
+            )}
         </>
     );
 }
@@ -326,6 +444,7 @@ export default function LogSetsScreen() {
     const { workoutId, workoutExerciseId } = useLocalSearchParams<{ workoutId?: string; workoutExerciseId?: string }>();
     const { data: workout, isPending, error, refetch } = useWorkout(workoutId);
     const finish = useFinishWorkout();
+    const [rpe, setRpe] = useState<string | null>(null);
 
     const exercises = workout?.exercises ?? [];
     const index = Math.max(0, exercises.findIndex((e) => e.id === workoutExerciseId));
@@ -354,6 +473,21 @@ export default function LogSetsScreen() {
                     {/* shows up once every exercise has a set, until it's finished */}
                     {workout && isWorkoutDone(workout) && workout.duration_minutes === null ? (
                         <View style={{ width: '90%', alignSelf: 'center', gap: spacing.xs, paddingBottom: spacing.md }}>
+                            <Text style={[typography.label, { color: colors.text, fontWeight: '700' }]}>
+                                How hard was today?{' '}
+                                <Text style={{ color: colors.textSecondary, fontWeight: '500' }}>(optional)</Text>
+                            </Text>
+                            <SegmentedPill
+                                options={RPE_OPTIONS}
+                                selected={rpe}
+                                onSelect={(value) => setRpe(rpe === value ? null : value)}
+                                accessibilityLabel="Session effort, 0 is very easy, 10 is max effort"
+                                height={36}
+                            />
+                            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.sm }}>
+                                <Text style={[typography.caption, { color: colors.textSecondary }]}>Very easy</Text>
+                                <Text style={[typography.caption, { color: colors.textSecondary }]}>Max effort</Text>
+                            </View>
                             {finish.error ? (
                                 <Text style={[typography.label, { color: colors.danger, textAlign: 'center' }]}>
                                     {finish.error.message}
@@ -362,7 +496,7 @@ export default function LogSetsScreen() {
                             <Pressable
                                 onPress={() =>
                                     finish.mutate(
-                                        { id: workout.id, durationMinutes: workoutMinutes(workout) },
+                                        { id: workout.id, durationMinutes: workoutMinutes(workout), rpe: rpe === null ? null : Number(rpe) },
                                         { onSuccess: () => router.back() },
                                     )
                                 }
