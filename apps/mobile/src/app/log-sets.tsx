@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button } from '@/components';
+import { Button, SegmentedPill, type PillOption } from '@/components';
 import { useNextSet } from '@/hooks/useNextSet';
 import { useFinishWorkout, useLogSet, useRemoveSet, useWorkout } from '@/hooks/useWorkouts';
 import { displayName, formatLb, isWorkoutDone, kgToLb, lbToKg, muscleLabel, workoutMinutes } from '@/lib/training';
@@ -21,7 +21,11 @@ const LB_STEP = 5;
 const SET_NUMBER = { fontSize: 60, lineHeight: 60, fontWeight: '800' } as const;
 const SET_LABEL = { fontSize: 24, lineHeight: 38, fontWeight: '700' } as const;
 
-type Form = { weight: string; reps: string };
+// reps in reserve: how many more they could have done. optional
+const RIR_OPTIONS: PillOption<string>[] = ['0', '1', '2', '3', '4', '5'].map((n) => ({ value: n, label: n === '5' ? '5+' : n }));
+
+type Form = { weight: string; reps: string; rir: string | null };
+type NumberField = 'weight' | 'reps';
 
 function validateSet({ weight, reps }: Form): string | null {
     const lb = Number(weight);
@@ -34,9 +38,9 @@ function validateSet({ weight, reps }: Form): string | null {
 // start from the last set they logged, then the model's plan, then a plain default
 function initialForm(exercise: LoggedExercise): Form {
     const last = exercise.sets.at(-1);
-    if (last) return { weight: formatLb(kgToLb(last.weight_kg)), reps: String(last.reps) };
+    if (last) return { weight: formatLb(kgToLb(last.weight_kg)), reps: String(last.reps), rir: null };
     const lb = exercise.prescribed_weight_kg !== null ? kgToLb(exercise.prescribed_weight_kg) : DEFAULT_LB;
-    return { weight: formatLb(lb), reps: String(exercise.prescribed_reps_max ?? DEFAULT_REPS) };
+    return { weight: formatLb(lb), reps: String(exercise.prescribed_reps_max ?? DEFAULT_REPS), rir: null };
 }
 
 function CircleButton({ icon, label, onPress, disabled, size = 36, bold = false }: {
@@ -87,7 +91,7 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
     const suggestion = useNextSet(exercise.exercise_id, step);
     const error = submitted ? validateSet(form) : null;
 
-    const bump = (field: keyof Form, delta: number) =>
+    const bump = (field: NumberField, delta: number) =>
         setForm((f) => {
             const next = Math.max(0, (Number(f[field]) || 0) + delta);
             return { ...f, [field]: field === 'weight' ? formatLb(next) : String(Math.round(next)) };
@@ -101,9 +105,15 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
         logSet.mutate(
             {
                 workoutExerciseId: exercise.id,
-                set: { set_index: setIndex, weight_kg: lbToKg(Number(form.weight)), reps: Number(form.reps), rir: null },
+                set: { set_index: setIndex, weight_kg: lbToKg(Number(form.weight)), reps: Number(form.reps), rir: form.rir === null ? null : Number(form.rir) },
             },
-            { onSuccess: () => setSubmitted(false) },
+            // effort is per set, so it starts blank again
+            {
+                onSuccess: () => {
+                    setSubmitted(false);
+                    setForm((f) => ({ ...f, rir: null }));
+                },
+            },
         );
     };
 
@@ -118,7 +128,7 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
     const deltaLb = suggested ? kgToLb(suggested.suggested.weight_kg) - kgToLb(suggested.last_session.top_set.weight_kg) : 0;
     const subtitle = [`Track ${index + 1} of ${total}`, muscleLabel(exercise.muscles)].filter(Boolean).join(' · ');
 
-    const field = (key: keyof Form, unit: string, step: number, label: string, prefix?: string) => (
+    const field = (key: NumberField, unit: string, step: number, label: string, prefix?: string) => (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
             <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm }}>
                 {prefix ? <Text style={[SET_NUMBER, { color: colors.text }]}>{prefix}</Text> : null}
@@ -181,7 +191,9 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                 {exercise.sets.map((set, i) => (
                     <View key={set.id} style={{ flexDirection: 'row', alignItems: 'center', opacity: 0.5 }}>
                         <View style={{ flex: 1 }}>
-                            <Text style={[typography.eyebrow, { color: colors.text }]}>{`SET ${i + 1}`}</Text>
+                            <Text style={[typography.eyebrow, { color: colors.text }]}>
+                                {set.rir === null ? `SET ${i + 1}` : `SET ${i + 1} · ${set.rir} RIR`}
+                            </Text>
                             <Text style={[typography.title, { color: colors.text, fontWeight: '600' }]}>
                                 {`${formatLb(kgToLb(set.weight_kg))} lb × ${set.reps} reps`}
                             </Text>
@@ -210,6 +222,21 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                     <Text style={[typography.eyebrow, { color: colors.text }]}>{`SET ${step}`}</Text>
                     {field('weight', 'lb', LB_STEP, 'Weight')}
                     {field('reps', 'reps', 1, 'Reps', '×')}
+
+                    <View style={{ gap: spacing.xs, marginTop: spacing.md }}>
+                        <Text style={[typography.label, { color: colors.text, fontWeight: '700' }]}>Reps in reserve</Text>
+                        <SegmentedPill
+                            options={RIR_OPTIONS}
+                            selected={form.rir}
+                            onSelect={(rir) => setForm((f) => ({ ...f, rir: f.rir === rir ? null : rir }))}
+                            accessibilityLabel="Reps in reserve, 0 means you couldn't do another"
+                            height={40}
+                        />
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                            <Text style={[typography.caption, { color: colors.textSecondary }]}>Couldn’t do another</Text>
+                            <Text style={[typography.caption, { color: colors.textSecondary }]}>Plenty left</Text>
+                        </View>
+                    </View>
                     {error ? <Text style={[typography.label, { color: colors.danger }]}>{error}</Text> : null}
                     {logSet.error ? (
                         <Text style={[typography.label, { color: colors.danger }]}>{logSet.error.message}</Text>
