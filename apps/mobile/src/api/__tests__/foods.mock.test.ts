@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { FOOD_LOG_STORAGE_KEY, mockFoodService as service } from '@/api/foods.mock';
+import { pantry } from '@/api/pantry';
 import { buildCustomGramsLog, buildServingLog, hydrateLogEntry } from '@/lib/nutrition';
 import { foodsFixture } from '@/mocks/foods';
 import type { NewFoodLog } from '@/types/food';
@@ -172,5 +173,35 @@ describe('mock food service: active days', () => {
     await service.addLogEntry(makeLog('a', at(16, 8)));
     await service.removeLogEntry('a');
     await expect(service.activeDays('2026-10-01', '2026-10-31')).resolves.toEqual([]);
+  });
+});
+
+describe('pantry deduction', () => {
+  it('takes a logged food out of the pantry and gives it back on delete', async () => {
+    const stocked = await pantry.add({
+      name: 'Bananas',
+      quantity: 3,
+      unit: 'pcs',
+      expiration_date: null,
+      category: 'produce',
+      grams: 354,
+      food_id: banana.id,
+    });
+    const log = makeLog('pantry-1', at(16, 8));
+
+    await service.addLogEntry(log);
+    let row = (await pantry.list()).find((item) => item.id === stocked.id);
+    expect(row?.grams).toBeCloseTo(354 - log.grams, 1);
+    expect(row?.quantity).toBeLessThan(3);
+
+    // A retried save with the same id takes nothing more.
+    await service.addLogEntry(log);
+    row = (await pantry.list()).find((item) => item.id === stocked.id);
+    expect(row?.grams).toBeCloseTo(354 - log.grams, 1);
+
+    await service.removeLogEntry(log.id);
+    row = (await pantry.list()).find((item) => item.id === stocked.id);
+    expect(row?.grams).toBeCloseTo(354, 1);
+    await pantry.remove(stocked.id);
   });
 });
