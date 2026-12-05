@@ -31,7 +31,8 @@ it('shows what the mock pantry can make and opens a recipe', async () => {
 
   await fireEvent.press(screen.getByRole('button', { name: /^Pineapple Chicken,/ }));
   expect(await screen.findByRole('header', { name: 'Pineapple Chicken' })).toBeOnTheScreen();
-  expect(screen.getByText('You have everything for this.')).toBeOnTheScreen();
+  expect(screen.getByText(/^(\d+) of \1 in pantry$/)).toBeOnTheScreen();
+  expect(screen.getByText(/^Eat This \+\d+ kcal$/)).toBeOnTheScreen();
   expect(screen.getByText('Chicken breast')).toBeOnTheScreen();
 });
 

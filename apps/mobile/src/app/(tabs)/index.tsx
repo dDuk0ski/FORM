@@ -1,42 +1,125 @@
-import { router } from 'expo-router';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { useMemo } from 'react';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Card, Row, Screen, StatTile } from '@/components';
+import { Button } from '@/components';
 import { CookingBar } from '@/components/cook';
 import { GapCloserCard } from '@/components/food';
+import {
+  BriefCard,
+  MacroPager,
+  ProgressTile,
+  QuickLog,
+  QuickRecipes,
+  ReadinessTile,
+  TodayHeader,
+  WeeklyReportLink,
+} from '@/components/today';
+import { useCookingSession } from '@/hooks/useCookingSession';
+import { useDailyNutrients } from '@/hooks/useDailyNutrients';
+import { usePantry } from '@/hooks/usePantry';
+import { useQuickRecipes } from '@/hooks/useQuickRecipes';
 import { useToday } from '@/hooks/useToday';
+import { formatDayHeading, todayLocal } from '@/lib/dates';
+import { briefChips, flagSentence } from '@/lib/today';
 import { useTheme } from '@/theme';
 
-// Today: targets, consumed, remaining and readiness from GET /today.
-// TODO(Today): readiness check-in (sleep_h, soreness, stress) -> readiness_checkins.
-// TODO(Today): daily weigh-in -> body_metrics; show protein_split, micronutrient_flags.
+// Today, after the "alt home" frame: the brief, quick log, calories and macros (with the eight
+// micronutrients on the second page), weight and readiness, recipes that fit, and the gap
+// closer. Targets and flags come from GET /today; nutrients from the food log. While a recipe is
+// mid-cook, the "recipe mini viewer" bar floats over the bottom.
 export default function TodayScreen() {
-  const { colors, spacing, typography } = useTheme();
+  const { colors, spacing, radii, typography } = useTheme();
+  const today = todayLocal();
   const { data, isPending, error, refetch } = useToday();
+  const nutrients = useDailyNutrients(today);
+  const pantry = usePantry();
+  const quick = useQuickRecipes();
+  const cooking = useCookingSession();
+
+  const items = useMemo(() => pantry.data ?? [], [pantry.data]);
+  const flags = useMemo(() => data?.micronutrient_flags ?? [], [data]);
+  const chips = useMemo(() => briefChips(items, flags, today), [items, flags, today]);
+  const lines = data
+    ? [data.rationale, data.protein_split.advice, flags[0] ? flagSentence(flags[0]) : '']
+        .map((line) => line.trim())
+        .filter(Boolean)
+    : [];
+
   return (
-    <Screen title="Today">
-      {isPending ? (
-        <ActivityIndicator accessibilityLabel="Loading today" />
-      ) : error ? (
-        <Card>
-          <Text style={[typography.body, { color: colors.danger }]}>{error.message}</Text>
-          <Button title="Retry" variant="secondary" onPress={() => refetch()} />
-        </Card>
-      ) : (
-        <Card>
-          <View style={{ flexDirection: 'row', gap: spacing.md }}>
-            <StatTile label="Calories left" value={data.remaining.kcal} unit="kcal" />
-            <StatTile label="Readiness" value={data.readiness.score} />
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.headerHome }}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: cooking.data ? 88 : 0 }}>
+        <View
+          style={{
+            width: '90%',
+            alignSelf: 'center',
+            marginTop: spacing.md,
+            marginBottom: spacing.lg,
+            gap: spacing.lg,
+          }}
+        >
+          <TodayHeader dateLabel={formatDayHeading()} />
+          {data && lines.length ? <BriefCard lines={lines} chips={chips} /> : null}
+        </View>
+
+        <View
+          style={{
+            flexGrow: 1,
+            backgroundColor: colors.surface,
+            borderTopLeftRadius: radii.sheet,
+            borderTopRightRadius: radii.sheet,
+          }}
+        >
+          <View
+            style={{
+              width: '90%',
+              alignSelf: 'center',
+              paddingVertical: spacing.xl,
+              gap: spacing.xl,
+            }}
+          >
+            <QuickLog />
+
+            {isPending ? (
+              <ActivityIndicator accessibilityLabel="Loading today" />
+            ) : error ? (
+              <View style={{ gap: spacing.md }}>
+                <Text style={[typography.body, { color: colors.danger }]}>{error.message}</Text>
+                <Button title="Retry" variant="secondary" onPress={() => void refetch()} />
+              </View>
+            ) : (
+              <>
+                <MacroPager
+                  targets={data.targets}
+                  consumed={data.consumed}
+                  remaining={data.remaining}
+                  nutrients={nutrients.data}
+                  flags={flags}
+                />
+                <View style={{ flexDirection: 'row', gap: spacing.md }}>
+                  <ProgressTile />
+                  <ReadinessTile score={data.readiness.score} advice={data.readiness.advice} />
+                </View>
+                <WeeklyReportLink />
+                <QuickRecipes picks={quick.picks} kcalLeft={data.remaining.kcal} />
+                <GapCloserCard remaining={data.remaining} />
+              </>
+            )}
           </View>
-          <Row label="Target" value={`${data.targets.kcal} kcal`} />
-          <Row label="Eaten" value={`${data.consumed.kcal} kcal`} />
-          <Row label="Protein left" value={`${data.remaining.protein_g} g`} />
-          <Text style={[typography.caption, { color: colors.textMuted }]}>{data.rationale}</Text>
-        </Card>
-      )}
-      <CookingBar />
-      {data ? <GapCloserCard remaining={data.remaining} /> : null}
-      <Button title="Log food" onPress={() => router.push('/log-food')} />
-    </Screen>
+        </View>
+      </ScrollView>
+      {cooking.data ? (
+        <View
+          style={{
+            position: 'absolute',
+            left: '5%',
+            right: '5%',
+            bottom: spacing.md,
+          }}
+        >
+          <CookingBar floating />
+        </View>
+      ) : null}
+    </SafeAreaView>
   );
 }

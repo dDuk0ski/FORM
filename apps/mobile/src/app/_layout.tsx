@@ -48,7 +48,18 @@ function RootNavigator() {
         <Stack.Screen name="log-sets" />
         <Stack.Screen name="fitness-setup" options={{ gestureEnabled: false }} />
         <Stack.Screen name="recipe/[id]" />
+        <Stack.Screen
+          name="quick-recipe"
+          options={{
+            presentation: 'formSheet',
+            sheetAllowedDetents: [0.8, 1],
+            sheetGrabberVisible: true,
+            sheetCornerRadius: radii.sheet,
+            contentStyle: { backgroundColor: colors.surface },
+          }}
+        />
         <Stack.Screen name="recipe-history" />
+        <Stack.Screen name="weekly-report" />
         <Stack.Screen name="cooking/[id]" options={{ presentation: 'fullScreenModal' }} />
       </Stack.Protected>
       <Stack.Protected guard={needsSetup}>
