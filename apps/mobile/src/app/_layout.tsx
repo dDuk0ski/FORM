@@ -44,6 +44,16 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen
+          name="quick-add"
+          options={{
+            presentation: 'formSheet',
+            sheetAllowedDetents: 'fitToContents',
+            sheetGrabberVisible: true,
+            sheetCornerRadius: radii.sheet,
+            contentStyle: { backgroundColor: colors.surface },
+          }}
+        />
+        <Stack.Screen
           name="readiness-checkin"
           options={{
             presentation: 'formSheet',

@@ -19,5 +19,5 @@ it('renders the Today tab with mocked data', async () => {
   expect(
     await screen.findByLabelText('2,068 of 2,680 calories eaten'),
   ).toBeOnTheScreen();
-  expect(screen.getByRole('button', { name: 'Log meal' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Quick add' })).toBeOnTheScreen();
 });

@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 
-import { haptics } from '@/lib/haptics';
+import { FloatingTabBar } from '@/components/FloatingTabBar';
 import { useTheme } from '@/theme';
 
 // Order matters: this is the order of the tab bar. Today (index) is the default route.
@@ -17,8 +17,8 @@ export default function TabLayout() {
   const { colors } = useTheme();
   return (
     <Tabs
-      // A tick under the thumb on every switch; the screens slide a little and fade.
-      screenListeners={{ tabPress: () => haptics.select() }}
+      // The Figma's floating pill with a + in the middle; it plays the tab haptics itself.
+      tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
         headerShown: false,
         animation: 'shift',

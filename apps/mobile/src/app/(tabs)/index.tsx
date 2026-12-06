@@ -8,7 +8,6 @@ import {
   BriefCard,
   MacroPager,
   ProgressTile,
-  QuickLog,
   ReadinessTile,
   WaterTile,
   TodayHeader,
@@ -87,8 +86,6 @@ export default function TodayScreen() {
               gap: spacing.xl,
             }}
           >
-            <QuickLog />
-
             {isPending ? (
               <ActivityIndicator accessibilityLabel="Loading today" />
             ) : error ? (

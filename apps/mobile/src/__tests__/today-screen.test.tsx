@@ -8,7 +8,7 @@ beforeEach(() => {
   jest.spyOn(onboarding, 'isComplete').mockResolvedValue(true);
 });
 
-it('shows the brief, macros and quick log from the mocked GET /today', async () => {
+it('shows the brief and macros, and quick add from the tab bar', async () => {
   await renderRouter('src/app');
 
   expect(await screen.findByText("Today's brief")).toBeOnTheScreen();
@@ -22,9 +22,13 @@ it('shows the brief, macros and quick log from the mocked GET /today', async () 
   expect(screen.getByText('Low magnesium')).toBeOnTheScreen();
 
   expect(screen.getByText('48 g left')).toBeOnTheScreen();
-  for (const name of ['Log meal', 'Log weigh in', 'Log workout']) {
-    expect(screen.getByRole('button', { name })).toBeOnTheScreen();
+
+  // Quick log lives behind the tab bar's + now.
+  await fireEvent.press(screen.getByRole('button', { name: 'Quick add' }));
+  for (const name of ['Log meal', 'Log weigh in', 'Log workout', 'Log check in']) {
+    expect(await screen.findByRole('button', { name })).toBeOnTheScreen();
   }
+  expect(screen.getByRole('button', { name: 'Add a glass of water' })).toBeOnTheScreen();
 });
 
 it('shows the eight micronutrients on the Details page', async () => {

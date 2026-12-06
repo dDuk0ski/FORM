@@ -15,6 +15,7 @@ beforeEach(() => {
 it('opens Log food with the nutrition card and log from Today', async () => {
   await renderRouter('src/app');
 
+  await fireEvent.press(await screen.findByRole('button', { name: 'Quick add' }));
   await fireEvent.press(await screen.findByRole('button', { name: 'Log meal' }));
 
   expect(await screen.findByRole('header', { name: 'Log food' })).toBeOnTheScreen();
