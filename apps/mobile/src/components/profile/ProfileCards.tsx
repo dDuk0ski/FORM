@@ -6,7 +6,9 @@ import { ProfileError } from '@/api/profile';
 import { Card, ErrorState, LoadingState } from '@/components';
 import { softShadow } from '@/components/food';
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
+import { useAppearance, type AppearanceChoice } from '@/lib/appearance';
 import { errorMessage } from '@/lib/errors';
+import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme';
 import type { Units } from '@/types/bodyMetrics';
 import type { Goal } from '@/types/setup';
@@ -157,6 +159,32 @@ export function UnitsCard() {
           />
         </>
       )}
+    </ProfileCard>
+  );
+}
+
+const APPEARANCE_CHOICES: readonly Choice<AppearanceChoice>[] = [
+  { value: 'system', label: 'System' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
+
+/** Light or dark mode, or follow the phone's setting. */
+export function AppearanceCard() {
+  const [choice, setChoice] = useAppearance();
+  return (
+    <ProfileCard title="Appearance">
+      <ChoicePills
+        label="Appearance"
+        options={APPEARANCE_CHOICES}
+        selected={choice}
+        onSelect={(next) => {
+          if (next !== choice) {
+            haptics.select();
+            setChoice(next);
+          }
+        }}
+      />
     </ProfileCard>
   );
 }

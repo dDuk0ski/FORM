@@ -1,16 +1,17 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { NumberPadDone } from '@/components/NumberPadDone';
 import { useOnboardingStatus } from '@/hooks/useOnboarding';
 import { useSession } from '@/hooks/useSession';
+import { restoreAppearance } from '@/lib/appearance';
 import { radii, useTheme } from '@/theme';
 
 function RootNavigator() {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const { data: session, isPending: sessionPending } = useSession();
   const { data: isOnboarded, isPending: onboardingPending } = useOnboardingStatus(session?.user.id);
   const isSignedIn = session != null;
@@ -28,6 +29,8 @@ function RootNavigator() {
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: colors.background },
+        // the status bar belongs to the screens here, so it follows the scheme chosen in Profile
+        statusBarStyle: scheme === 'dark' ? 'light' : 'dark',
       }}
     >
       <Stack.Protected guard={isReady}>
@@ -35,16 +38,6 @@ function RootNavigator() {
         <Stack.Screen name="(modals)" options={{ presentation: 'modal' }} />
         <Stack.Screen
           name="pantry-item"
-          options={{
-            presentation: 'formSheet',
-            sheetAllowedDetents: 'fitToContents',
-            sheetGrabberVisible: true,
-            sheetCornerRadius: radii.sheet,
-            contentStyle: { backgroundColor: colors.surface },
-          }}
-        />
-        <Stack.Screen
-          name="quick-add"
           options={{
             presentation: 'formSheet',
             sheetAllowedDetents: 'fitToContents',
@@ -94,11 +87,17 @@ function RootNavigator() {
 
 export default function RootLayout() {
   const [queryClient] = useState(() => new QueryClient());
+  const { scheme } = useTheme();
+  // a saved Light or Dark choice from Profile wins over the phone's setting
+  useEffect(() => {
+    void restoreAppearance();
+  }, []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
-        <StatusBar style="auto" />
+        {/* follows the app's scheme, which Profile can set apart from the phone's */}
+        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <RootNavigator />
         <NumberPadDone />
       </QueryClientProvider>

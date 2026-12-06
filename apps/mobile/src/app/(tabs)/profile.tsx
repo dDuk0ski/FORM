@@ -2,6 +2,7 @@ import { Alert, Text } from 'react-native';
 
 import { Button } from '@/components';
 import {
+  AppearanceCard,
   GoalCard,
   ProfileDataSourceNotice,
   ProfileLayout,
@@ -10,7 +11,7 @@ import {
 import { useSignOut } from '@/hooks/useSession';
 import { useTheme } from '@/theme';
 
-// Profile: settings only, goal, units and sign out. Weight and progress live on Today
+// Profile: settings only, goal, units, appearance and sign out. Weight and progress live on Today
 // (Quick log weigh-in and the Progress tile), so they are not repeated here.
 // Goal and units are edited here (docs/PROFILE.md); the cards live in src/components/profile.
 // TODO(Profile): edit profiles row (sex, birth_date, height_cm,
@@ -32,10 +33,11 @@ export default function ProfileScreen() {
   };
 
   return (
-    <ProfileLayout title="Profile" subtitle="Your goal and units">
+    <ProfileLayout title="Profile" subtitle="Your goal, units and look">
       <ProfileDataSourceNotice />
       <GoalCard />
       <UnitsCard />
+      <AppearanceCard />
       <Button title="Sign out" variant="secondary" onPress={handleSignOut} disabled={signOut.isPending} />
       {signOut.isError ? (
         <Text accessibilityRole="alert" style={[typography.label, { color: colors.danger, textAlign: 'center' }]}>

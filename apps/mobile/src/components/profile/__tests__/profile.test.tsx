@@ -8,6 +8,7 @@ import { ProfileError, profileService } from '@/api/profile';
 import { PROFILE_GOAL_STORAGE_KEY } from '@/api/profile.mock';
 import { mockSetup } from '@/api/setup.mock';
 import ProfileScreen from '@/app/(tabs)/profile';
+import { APPEARANCE_STORAGE_KEY } from '@/lib/appearance';
 import { createWrapper } from '@/test-utils/providers';
 
 jest.mock('expo-router', () => ({
@@ -46,12 +47,13 @@ afterEach(() => {
 });
 
 describe('Profile: layout', () => {
-  it('shows only settings: Goal and Units cards, then Sign out last', async () => {
+  it('shows only settings: Goal, Units and Appearance cards, then Sign out last', async () => {
     await open();
     expect(screen.getAllByRole('header').map((node) => node.props.children)).toEqual([
       'Profile',
       'Goal',
       'Units',
+      'Appearance',
     ]);
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeOnTheScreen();
   });
@@ -129,7 +131,9 @@ describe('Profile: Goal card', () => {
       .mockRejectedValue(new ProfileError('signed_out', 'Sign in to see your profile.'));
     await open();
     expect(screen.getAllByText('Sign in to see your profile.')).toHaveLength(2);
-    expect(screen.queryByRole('radio')).toBeNull();
+    // only Appearance (saved on the device) still offers choices
+    expect(screen.queryByRole('radio', { name: 'Gain' })).toBeNull();
+    expect(screen.queryByRole('radio', { name: 'Metric' })).toBeNull();
   });
 });
 
@@ -185,5 +189,15 @@ describe('Profile: sign out (Mason)', () => {
     const buttons = alert.mock.calls[0]![2] as AlertButton[];
     expect(buttons[0]!.onPress).toBeUndefined();
     expect(signOut).not.toHaveBeenCalled();
+  });
+});
+
+describe('Profile: Appearance card', () => {
+  it('starts on System and saves Dark on this device', async () => {
+    await open();
+    expect(await screen.findByRole('radio', { name: 'System', checked: true })).toBeOnTheScreen();
+    await fireEvent.press(pill('Dark'));
+    expect(screen.getByRole('radio', { name: 'Dark', checked: true })).toBeOnTheScreen();
+    expect(await AsyncStorage.getItem(APPEARANCE_STORAGE_KEY)).toBe('dark');
   });
 });
