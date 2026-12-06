@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, SegmentedPill, type PillOption } from '@/components';
@@ -67,16 +68,20 @@ export default function RecipeScreen() {
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.headerRecipes }}>
       <View style={{ width: '90%', alignSelf: 'center', height: 150 }}>
         <RoundBackButton onPress={() => router.back()} />
-        <View
+        {/* the tapped recipe's circle grows into the header (a stand-in for a true shared
+            element transition, which needs a native feature flag) */}
+        <Animated.View
+          entering={ZoomIn.springify().damping(13).stiffness(150)}
           importantForAccessibility="no-hide-descendants"
           pointerEvents="none"
           style={{ position: 'absolute', top: 24, left: 0, right: 0, alignItems: 'center' }}
         >
           <SymbolView name={visual.icon} size={72} tintColor={colors.recipeHero} />
-        </View>
+        </Animated.View>
       </View>
 
-      <View
+      <Animated.View
+        entering={FadeInDown.springify().damping(18).delay(60)}
         style={{
           flex: 1,
           backgroundColor: colors.surface,
@@ -276,7 +281,7 @@ export default function RecipeScreen() {
             />
           )}
         </View>
-      </View>
+      </Animated.View>
     </SafeAreaView>
   );
 }
