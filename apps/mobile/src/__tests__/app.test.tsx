@@ -17,5 +17,5 @@ it('renders the Today tab with mocked data', async () => {
   // findBy waits: the root layout renders nothing until the session check resolves.
   expect(await screen.findByRole('header', { name: 'Today' })).toBeOnTheScreen();
   expect(await screen.findByText('612 kcal')).toBeOnTheScreen();
-  expect(screen.getByText('2068 kcal')).toBeOnTheScreen();
+  expect(screen.getByText('2,068 kcal')).toBeOnTheScreen();
 });

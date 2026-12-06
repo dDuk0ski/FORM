@@ -435,6 +435,25 @@ describe('formatting', () => {
     expect(formatKcal(104.6)).toBe('105');
     expect(formatKcal(0)).toBe('0');
   });
+
+  it('never prints float noise or more than one decimal for grams', () => {
+    expect(formatGrams(-45.40000000000006)).toBe('-45.4');
+    expect(formatGrams(45.40000000000006)).toBe('45.4');
+    expect(formatGrams(12.06)).toBe('12.1');
+    expect(formatGrams(12.04)).toBe('12');
+    expect(formatGrams(0)).toBe('0');
+    expect(formatGrams(-0.04)).toBe('0');
+    expect(formatGrams(123456.789)).toBe('123456.8');
+  });
+
+  it('rounds noisy, negative and large calorie values', () => {
+    expect(formatKcal(260.86000000000001)).toBe('261');
+    expect(formatKcal(-45.6)).toBe('-46');
+    expect(formatKcalGrouped(2092.5)).toBe('2,093');
+    expect(formatKcalGrouped(2448)).toBe('2,448');
+    expect(formatKcalGrouped(0)).toBe('0');
+    expect(formatKcalGrouped(1234567.4)).toBe('1,234,567');
+  });
 });
 
 function logInput(id: string, serving: typeof piece, quantity: number) {
