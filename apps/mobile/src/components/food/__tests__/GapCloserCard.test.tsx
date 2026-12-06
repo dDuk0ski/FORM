@@ -105,4 +105,29 @@ describe('GapCloserCard', () => {
     await fireEvent.press(screen.getByText('Suggest from my pantry'));
     expect(await screen.findByText(/About 22 g more protein would/)).toBeTruthy();
   });
+
+  it('clamps a negative remaining value to 0 instead of printing a minus', async () => {
+    const { wrapper } = createWrapper();
+    await render(
+      <GapCloserCard
+        remaining={{ kcal: 356.2, protein_g: -45.40000000000006, carb_g: 0, fat_g: 0 }}
+      />,
+      { wrapper },
+    );
+    expect(
+      screen.getByText('From your pantry, for the 356 kcal and 0 g protein you have left.'),
+    ).toBeTruthy();
+    expect(screen.queryByText(/-/)).toBeNull();
+  });
+
+  it('says the targets are hit when nothing is left', async () => {
+    const { wrapper } = createWrapper();
+    await render(
+      <GapCloserCard remaining={{ kcal: -120.5, protein_g: -3.2, carb_g: 0, fat_g: 0 }} />,
+      { wrapper },
+    );
+    expect(screen.getByText("You've hit your targets for today.")).toBeTruthy();
+    expect(screen.queryByText(/From your pantry/)).toBeNull();
+    expect(screen.getByText('Suggest from my pantry')).toBeTruthy();
+  });
 });

@@ -49,14 +49,18 @@ export function GapCloserCard({ remaining }: GapCloserCardProps) {
   };
 
   const data = suggest.data;
+  // Never a negative "left": past a target counts as nothing left of it.
+  const kcalLeft = Math.max(0, Math.round(remaining.kcal));
+  const proteinLeft = Math.max(0, Number(formatGrams(remaining.protein_g)));
   return (
     <Card>
       <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
         What to eat next
       </Text>
       <Text style={[typography.body, { color: colors.textMuted }]}>
-        From your pantry, for the {formatKcalGrouped(remaining.kcal)} kcal and{' '}
-        {formatGrams(remaining.protein_g)} g protein you have left.
+        {kcalLeft === 0 && proteinLeft === 0
+          ? "You've hit your targets for today."
+          : `From your pantry, for the ${formatKcalGrouped(kcalLeft)} kcal and ${formatGrams(proteinLeft)} g protein you have left.`}
       </Text>
       <SegmentedControl
         options={MEAL_SIZES}
