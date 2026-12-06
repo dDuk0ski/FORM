@@ -1,17 +1,12 @@
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 
 import { BodyMetricsError } from '@/api/bodyMetrics';
 import { ProfileError } from '@/api/profile';
 import { Card, ErrorState, LoadingState } from '@/components';
-import { LogWeighInButton, ViewProgressButton, formatEntryDate } from '@/components/body';
 import { softShadow } from '@/components/food';
-import { useBodyMetrics, useUnits } from '@/hooks/useBodyMetrics';
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
-import { todayLocal } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
-import { latestWeighIn, pointsInRange, rangeFor } from '@/lib/progress';
-import { formatWeight, formatWeightChange } from '@/lib/units';
 import { useTheme } from '@/theme';
 import type { Units } from '@/types/bodyMetrics';
 import type { Goal } from '@/types/setup';
@@ -50,88 +45,6 @@ function ProfileCard({ title, children }: { title: string; children: ReactNode }
 }
 
 /** The latest weigh-in in the person's units with its date, and Log weigh-in. */
-export function WeightCard() {
-  const { colors, spacing, typography } = useTheme();
-  const metrics = useBodyMetrics();
-  const units = useUnits();
-
-  let body;
-  if (metrics.isPending || units.isPending) {
-    body = <LoadingState label="Loading weigh-ins…" />;
-  } else if (units.isError || !units.data) {
-    body = (
-      <ErrorState
-        message={safeMessage(units.error, 'Your units could not be loaded.')}
-        onRetry={() => void units.refetch()}
-      />
-    );
-  } else if (metrics.isError) {
-    body = (
-      <ErrorState
-        message={safeMessage(metrics.error, 'Your weigh-ins could not be loaded.')}
-        onRetry={() => void metrics.refetch()}
-      />
-    );
-  } else {
-    const latest = latestWeighIn(metrics.data);
-    body = latest ? (
-      <View style={{ gap: spacing.xs / 2 }}>
-        <Text testID="latest-weight" style={[typography.number, { color: colors.text }]}>
-          {formatWeight(latest.weightKg, units.data)}
-        </Text>
-        <Text style={[typography.label, { color: colors.textMuted }]}>
-          {formatEntryDate(latest.date)}
-        </Text>
-      </View>
-    ) : (
-      <Text style={[typography.body, { color: colors.textMuted }]}>No weigh-ins yet</Text>
-    );
-  }
-
-  return (
-    <ProfileCard title="Weight">
-      {body}
-      <LogWeighInButton />
-    </ProfileCard>
-  );
-}
-
-/** One line about this month's weight change, and View progress. */
-export function ProgressCard() {
-  const { colors, typography } = useTheme();
-  const metrics = useBodyMetrics();
-  const units = useUnits();
-
-  let line: string | null = null;
-  if (metrics.isSuccess && units.isSuccess) {
-    const points = pointsInRange(metrics.data, rangeFor('month', todayLocal()));
-    if (metrics.data.length === 0) {
-      line = 'Log weigh-ins to see your trend.';
-    } else if (points.length < 2) {
-      line = 'Log another weigh-in this month to see a change.';
-    } else {
-      const change = formatWeightChange(
-        points[points.length - 1]!.weightKg,
-        points[0]!.weightKg,
-        units.data,
-      );
-      line = `${change} this month`;
-    }
-  }
-
-  return (
-    <ProfileCard title="Progress">
-      {line ? (
-        <Text testID="progress-line" style={[typography.body, { color: colors.text }]}>
-          {line}
-        </Text>
-      ) : null}
-      <ViewProgressButton />
-    </ProfileCard>
-  );
-}
-
-/** "Saved" after a successful save, and the error (as an alert) after a failed one. */
 function SaveStatus({
   saved,
   error,

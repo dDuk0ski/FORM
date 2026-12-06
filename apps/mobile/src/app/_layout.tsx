@@ -69,7 +69,6 @@ function RootNavigator() {
             contentStyle: { backgroundColor: colors.surface },
           }}
         />
-        <Stack.Screen name="recipe-history" />
         <Stack.Screen name="weekly-report" />
         <Stack.Screen name="cooking/[id]" options={{ presentation: 'fullScreenModal' }} />
       </Stack.Protected>

@@ -32,26 +32,20 @@ it('opens the Quick Recipe sheet from Today and picks another recipe', async () 
   expect(screen.getByText('251 kcal')).toBeOnTheScreen();
 });
 
-it('eats a recipe from its screen and undoes it', async () => {
+it('sets the batch on the recipe screen and starts cooking it', async () => {
   const pineappleChicken = 'a08e5851-f51c-5253-8fca-1134a67b24b2';
   await renderRouter('src/app', { initialUrl: `/recipe/${pineappleChicken}` });
 
-  const eat = await screen.findByText(/^Eat This \+329 kcal$/);
-  expect(screen.getByText(/^Fits your day · leaves 283 kcal/)).toBeOnTheScreen();
-  const before = await pantry.list();
+  // One serving's effect on the day; how many are eaten is asked at the end of cooking.
+  expect(await screen.findByText(/^Fits your day · leaves 283 kcal/)).toBeOnTheScreen();
+  const start = await screen.findByText(/^Start cooking · \d+ servings?$/);
+  const servings = Number(/· (\d+)/.exec(String(start.props.children))?.[1]);
 
-  // The mock services wait on real timers.
-  jest.useRealTimers();
-  await fireEvent.press(eat);
-  expect(await screen.findByText(/^Added to /)).toBeOnTheScreen();
-  expect(screen.getByText('329 kcal · 283 kcal left today')).toBeOnTheScreen();
-  expect(screen.getByText('Added +329 kcal')).toBeOnTheScreen();
-  expect((await pantry.list()).length).not.toBe(before.length);
+  await fireEvent.press(screen.getByRole('button', { name: 'Fewer servings to cook' }));
+  const fewer = `Start cooking · ${servings - 1} ${servings - 1 === 1 ? 'serving' : 'servings'}`;
+  expect(await screen.findByText(fewer)).toBeOnTheScreen();
+  expect(screen.queryByText(/^Eat This/)).toBeNull();
 
-  await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
-  expect(await screen.findByText(/^Eat This \+329 kcal$/)).toBeOnTheScreen();
-  expect(screen.queryByText(/^Added to /)).toBeNull();
-  expect((await pantry.list()).map((item) => item.id).sort()).toEqual(
-    before.map((item) => item.id).sort(),
-  );
+  await fireEvent.press(screen.getByText(fewer));
+  expect(await screen.findByText('Next step')).toBeOnTheScreen();
 });

@@ -1,7 +1,7 @@
 import { useQueries } from '@tanstack/react-query';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 
 import { foodService } from '@/api/foods';
@@ -30,7 +30,11 @@ import type { MealType } from '@/types/food';
 const MAX_ITEMS = 3;
 const LAYOUT = LinearTransition.springify().damping(20);
 
-type GapCloserCardProps = { remaining: Macros };
+type GapCloserCardProps = {
+  remaining: Macros;
+  /** Bumped by the card's refresh button to ask again. */
+  refreshKey?: number;
+};
 
 // kcalLeft is worked out when logging, before /today refreshes, as on the recipe screen.
 type Logged = { ids: string[]; meal: MealType; kcal: number; kcalLeft: number };
@@ -41,7 +45,7 @@ type Logged = { ids: string[]; meal: MealType; kcal: number; kcalLeft: number };
  * "Eat this" tap; the others sit under it as one-line alternatives that open in its place.
  * Right after eating, "Added to Snack · Undo" removes what it logged.
  */
-export function GapCloserCard({ remaining }: GapCloserCardProps) {
+export function GapCloserCard({ remaining, refreshKey = 0 }: GapCloserCardProps) {
   const { colors, spacing, typography } = useTheme();
   const [size, setSize] = useState<MealSize>('meal');
   const [picked, setPicked] = useState(0);
@@ -52,12 +56,13 @@ export function GapCloserCard({ remaining }: GapCloserCardProps) {
   const removeLog = useRemoveLogEntry();
   const { mutate: ask } = suggest;
 
-  // Ask on first show and whenever the size changes: there is no separate "suggest" step.
+  // Ask on first show, whenever the size changes and on every refresh of the card: there is no
+  // separate "suggest" step.
   useEffect(() => {
     ask({ meal_size: size, max_items: MAX_ITEMS, exclude_food_ids: [] });
-  }, [size, ask]);
+  }, [size, ask, refreshKey]);
 
-  const refresh = () => {
+  const retry = () => {
     setLogged(null);
     setLogError(null);
     setPicked(0);
@@ -109,16 +114,6 @@ export function GapCloserCard({ remaining }: GapCloserCardProps) {
         <Text style={[typography.label, { flex: 1, color: colors.textSecondary, fontWeight: '700' }]}>
           Or eat from your pantry
         </Text>
-        <Pressable
-          onPress={refresh}
-          disabled={busy}
-          accessibilityRole="button"
-          accessibilityLabel="Suggest again"
-          hitSlop={10}
-          style={{ opacity: busy ? 0.4 : 1 }}
-        >
-          <SymbolView name="arrow.triangle.2.circlepath" size={16} tintColor={colors.link} />
-        </Pressable>
       </View>
 
       <SegmentedPill
@@ -151,7 +146,7 @@ export function GapCloserCard({ remaining }: GapCloserCardProps) {
           <Text accessibilityRole="alert" style={[typography.body, { color: colors.danger }]}>
             {gapCloserErrorMessage(suggest.error)}
           </Text>
-          <Button title="Try again" variant="softOutline" onPress={refresh} />
+          <Button title="Try again" variant="softOutline" onPress={retry} />
         </View>
       ) : null}
       {logError ? (

@@ -1,12 +1,10 @@
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { FadeIn } from 'react-native-reanimated';
 
 import { InfoChip, RecipeCircle } from '@/components/cook/RecipeBits';
 import { PressableScale } from '@/components/motion';
-import { haptics } from '@/lib/haptics';
 import { formatKcalGrouped } from '@/lib/nutrition';
 import { recipeVisual, rotate } from '@/lib/quickRecipe';
 import type { QuickRecipe } from '@/lib/today';
@@ -17,9 +15,17 @@ import { useTheme } from '@/theme';
  * calories left, with a refresh button to show the next one. Tapping it opens the Quick Recipe
  * sheet with all the picks.
  */
-export function QuickRecipes({ picks, kcalLeft }: { picks: QuickRecipe[]; kcalLeft: number }) {
+export function QuickRecipes({
+  picks,
+  kcalLeft,
+  offset = 0,
+}: {
+  picks: QuickRecipe[];
+  kcalLeft: number;
+  /** Which pick to show; the card's refresh button moves it on. */
+  offset?: number;
+}) {
   const { colors, spacing, radii, typography } = useTheme();
-  const [offset, setOffset] = useState(0);
   const top = rotate(picks, offset)[0];
   const kcalText = formatKcalGrouped(Math.max(0, Math.round(kcalLeft)));
 
@@ -29,19 +35,6 @@ export function QuickRecipes({ picks, kcalLeft }: { picks: QuickRecipe[]; kcalLe
         <Text style={[typography.label, { flex: 1, color: colors.textSecondary, fontWeight: '700' }]}>
           Cook something
         </Text>
-        {picks.length > 1 ? (
-          <Pressable
-            onPress={() => {
-              haptics.select();
-              setOffset((value) => value + 1);
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Show another recipe"
-            hitSlop={10}
-          >
-            <SymbolView name="arrow.triangle.2.circlepath" size={16} tintColor={colors.link} />
-          </Pressable>
-        ) : null}
       </View>
       {top ? (
         <PressableScale

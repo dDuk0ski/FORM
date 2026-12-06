@@ -51,7 +51,7 @@ afterEach(() => {
 it('uses the real services and shows no device-only notice', async () => {
   expect(PROFILE_DATA_SOURCE).toBe('api');
   await render(<ProfileScreen />, { wrapper: createTestWrapper().wrapper });
-  await waitFor(() => expect(screen.getByTestId('latest-weight')).toHaveTextContent('78.5 kg'));
+  await waitFor(() => expect(screen.getByRole('header', { name: 'Goal' })).toBeOnTheScreen());
   expect(screen.queryByText('Sample data')).toBeNull();
 });
 

@@ -4,15 +4,11 @@ import { router } from 'expo-router';
 import { Alert, type AlertButton } from 'react-native';
 
 import { auth } from '@/api/auth';
-import { BodyMetricsError, bodyMetricsService } from '@/api/bodyMetrics';
-import { BODY_METRICS_STORAGE_KEY } from '@/api/bodyMetrics.mock';
 import { ProfileError, profileService } from '@/api/profile';
 import { PROFILE_GOAL_STORAGE_KEY } from '@/api/profile.mock';
 import { mockSetup } from '@/api/setup.mock';
 import ProfileScreen from '@/app/(tabs)/profile';
-import { addDays, todayLocal } from '@/lib/dates';
 import { createWrapper } from '@/test-utils/providers';
-import type { BodyMetric } from '@/types/bodyMetrics';
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn(), replace: jest.fn() },
@@ -25,16 +21,6 @@ function createTestWrapper() {
     mutations: { retry: false, gcTime: Infinity },
   });
   return result;
-}
-
-const row = (daysAgo: number, weightKg: number): BodyMetric => ({
-  date: addDays(todayLocal(), -daysAgo),
-  weightKg,
-  waistCm: null,
-});
-
-async function seedWeighIns(rows: BodyMetric[]) {
-  await AsyncStorage.setItem(BODY_METRICS_STORAGE_KEY, JSON.stringify(rows));
 }
 
 async function open() {
@@ -60,12 +46,10 @@ afterEach(() => {
 });
 
 describe('Profile: layout', () => {
-  it('shows Weight, Progress, Goal and Units cards, then Sign out last', async () => {
+  it('shows only settings: Goal and Units cards, then Sign out last', async () => {
     await open();
     expect(screen.getAllByRole('header').map((node) => node.props.children)).toEqual([
       'Profile',
-      'Weight',
-      'Progress',
       'Goal',
       'Units',
     ]);
@@ -86,76 +70,6 @@ describe('Profile: layout', () => {
     await open();
     expect(screen.queryByText(/premium/i)).toBeNull();
     expect(screen.queryByText(/timezone/i)).toBeNull();
-  });
-});
-
-describe('Profile: Weight card', () => {
-  it('shows "No weigh-ins yet" and Log weigh-in when there are none', async () => {
-    await open();
-    expect(screen.getByText('No weigh-ins yet')).toBeOnTheScreen();
-    expect(screen.getByText('Log weigh-ins to see your trend.')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Log weigh-in' }));
-    expect(router.push).toHaveBeenCalledWith('/weigh-in');
-  });
-
-  it('shows the latest weigh-in in lb by default, with its date', async () => {
-    await seedWeighIns([row(3, 80), row(0, 78.47)]);
-    await open();
-    expect(screen.getByTestId('latest-weight')).toHaveTextContent('173.0 lb');
-    expect(screen.getByText('Today')).toBeOnTheScreen();
-  });
-
-  it('switching units to Metric changes the latest weight to kg', async () => {
-    await seedWeighIns([row(1, 78.47)]);
-    await open();
-    expect(screen.getByTestId('latest-weight')).toHaveTextContent('173.0 lb');
-    expect(screen.getByText('Yesterday')).toBeOnTheScreen();
-
-    await fireEvent.press(pill('Metric'));
-
-    await waitFor(() => expect(screen.getByTestId('latest-weight')).toHaveTextContent('78.5 kg'));
-    expect(pill('Metric')).toBeChecked();
-    expect(pill('Imperial')).not.toBeChecked();
-  });
-
-  it('shows a safe error with Try again when weigh-ins fail to load', async () => {
-    jest
-      .spyOn(bodyMetricsService, 'list')
-      .mockRejectedValue(
-        new BodyMetricsError('request_failed', 'Your weigh-ins could not be loaded.'),
-      );
-    await open();
-    expect(screen.getAllByText('Your weigh-ins could not be loaded.').length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('button', { name: 'Try again' }).length).toBeGreaterThan(0);
-  });
-
-  it('never shows raw error text', async () => {
-    jest.spyOn(bodyMetricsService, 'list').mockRejectedValue(new Error('raw server text'));
-    await open();
-    expect(screen.queryByText('raw server text')).toBeNull();
-    expect(screen.getByText('Your weigh-ins could not be loaded.')).toBeOnTheScreen();
-  });
-});
-
-describe('Profile: Progress card', () => {
-  it('shows this month’s change in the person’s units', async () => {
-    await seedWeighIns([row(20, 80), row(10, 79), row(0, 78.47)]);
-    await open();
-    expect(screen.getByTestId('progress-line')).toHaveTextContent('-3.4 lb this month');
-  });
-
-  it('asks for another weigh-in when this month has only one', async () => {
-    await seedWeighIns([row(45, 80), row(0, 79)]);
-    await open();
-    expect(screen.getByTestId('progress-line')).toHaveTextContent(
-      'Log another weigh-in this month to see a change.',
-    );
-  });
-
-  it('View progress opens /progress', async () => {
-    await open();
-    await fireEvent.press(screen.getByRole('button', { name: 'View progress' }));
-    expect(router.push).toHaveBeenCalledWith('/progress');
   });
 });
 

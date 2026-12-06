@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, TrainHeader } from '@/components';
+import { Button } from '@/components';
+import { RoundBackButton } from '@/components/food';
 import { useTrainingPreferences } from '@/hooks/useTrainingPreferences';
 import { useAddManyToToday, useRecommendations, useTodayWorkout } from '@/hooks/useWorkouts';
 import { displayName, exerciseGroup, groupIcon, recommendLabel } from '@/lib/training';
@@ -98,7 +99,14 @@ export default function RecommendWorkoutScreen() {
 
     return (
         <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.headerTrain }}>
-            <TrainHeader workout={workout} />
+            {/* just a way back and the title: the Train header is one screen behind */}
+            <View style={{ width: '90%', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', marginTop: spacing.md, marginBottom: spacing.lg }}>
+                <RoundBackButton onPress={() => router.back()} />
+                <Text accessibilityRole="header" style={[typography.heading, { flex: 1, textAlign: 'center', color: colors.text, fontWeight: '700' }]}>
+                    Recommended workouts
+                </Text>
+                <View style={{ width: 44 }} />
+            </View>
 
             {/* white sheet */}
             <View
@@ -110,7 +118,7 @@ export default function RecommendWorkoutScreen() {
                 }}
             >
                 <ScrollView contentContainerStyle={{ width: '90%', alignSelf: 'center', paddingTop: spacing.xl, gap: spacing.md }}>
-                    <Text style={[typography.heading, { color: colors.text, fontWeight: '700' }]}>Recommended workouts</Text>
+                    <Text style={[typography.label, { color: colors.textSecondary }]}>Pick the ones to add to today.</Text>
 
                     {recs.isPending ? (
                         <ActivityIndicator accessibilityLabel="Loading recommendations" style={{ marginTop: spacing.xl }} />

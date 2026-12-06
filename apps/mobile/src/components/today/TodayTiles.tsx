@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { LineChart } from '@/components/body/LineChart';
 import { useBodyMetrics, useUnits } from '@/hooks/useBodyMetrics';
+import { useReadinessScore, useTodayCheckin } from '@/hooks/useReadiness';
 import { formatWeight } from '@/lib/units';
 import { useTheme } from '@/theme';
 
@@ -76,10 +77,26 @@ export function ProgressTile() {
 }
 
 /** Readiness from GET /today; opens Train. */
-export function ReadinessTile({ score, advice }: { score: number; advice: string }) {
+/**
+ * Today's readiness, from the same check-in and GET /readiness as the Train card (GET /today has
+ * no readiness yet). Before a check-in it asks for one and opens the check-in sheet.
+ */
+export function ReadinessTile() {
   const { colors, spacing, typography } = useTheme();
+  const checkin = useTodayCheckin();
+  const scored = useReadinessScore();
+  const checkedIn = Boolean(checkin.data);
+  const score = checkedIn && scored.data ? scored.data.score : 0;
+  const advice = !checkedIn ? "Check in to get today's score." : (scored.data?.advice ?? '');
   return (
-    <Tile onPress={() => router.push('/train')} label={`Readiness ${score}. ${advice}. Open Train`}>
+    <Tile
+      onPress={() => router.push(checkedIn ? '/train' : '/readiness-checkin')}
+      label={
+        checkedIn
+          ? `Readiness ${score}. ${advice} Open Train`
+          : "Readiness. Check in to get today's score"
+      }
+    >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
         <SymbolView name="bolt.heart.fill" size={12} tintColor={colors.quickLogWorkout} />
         <Text style={[typography.label, { color: colors.quickLogWorkout }]}>Readiness</Text>

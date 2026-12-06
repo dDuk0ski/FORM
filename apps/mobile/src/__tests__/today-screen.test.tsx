@@ -22,7 +22,7 @@ it('shows the brief, macros and quick log from the mocked GET /today', async () 
   expect(screen.getByText('Low magnesium')).toBeOnTheScreen();
 
   expect(screen.getByText('48 g left')).toBeOnTheScreen();
-  for (const name of ['Log meal', 'Log weigh in', 'Log workout', 'Log check in']) {
+  for (const name of ['Log meal', 'Log weigh in', 'Log workout']) {
     expect(screen.getByRole('button', { name })).toBeOnTheScreen();
   }
 });

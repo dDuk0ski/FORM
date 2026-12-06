@@ -1,7 +1,9 @@
 import { SymbolView } from 'expo-symbols';
-import { Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 
 import { GapCloserCard } from '@/components/food';
+import { haptics } from '@/lib/haptics';
 import { formatKcalGrouped } from '@/lib/nutrition';
 import type { QuickRecipe } from '@/lib/today';
 import { useTheme } from '@/theme';
@@ -15,6 +17,8 @@ import { QuickRecipes } from './QuickRecipes';
  */
 export function WhatToEatNext({ picks, remaining }: { picks: QuickRecipe[]; remaining: Macros }) {
   const { colors, spacing, typography } = useTheme();
+  // One refresh for the whole card: the next recipe and a fresh ask for pantry options.
+  const [round, setRound] = useState(0);
   return (
     <View style={{ gap: spacing.lg }}>
       <View>
@@ -23,14 +27,26 @@ export function WhatToEatNext({ picks, remaining }: { picks: QuickRecipe[]; rema
             What to eat next
           </Text>
           <SymbolView name="sparkle" size={15} tintColor={colors.onBriefChipNutrient} />
+          <View style={{ flex: 1 }} />
+          <Pressable
+            onPress={() => {
+              haptics.select();
+              setRound((value) => value + 1);
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Suggest something else"
+            hitSlop={10}
+          >
+            <SymbolView name="arrow.triangle.2.circlepath" size={18} tintColor={colors.link} />
+          </Pressable>
         </View>
         <Text style={[typography.caption, { color: colors.textMuted }]}>
           {formatKcalGrouped(Math.max(0, Math.round(remaining.kcal)))} kcal and{' '}
           {Math.max(0, Math.round(remaining.protein_g))} g protein left today
         </Text>
       </View>
-      <QuickRecipes picks={picks} kcalLeft={remaining.kcal} />
-      <GapCloserCard remaining={remaining} />
+      <QuickRecipes picks={picks} kcalLeft={remaining.kcal} offset={round} />
+      <GapCloserCard remaining={remaining} refreshKey={round} />
     </View>
   );
 }

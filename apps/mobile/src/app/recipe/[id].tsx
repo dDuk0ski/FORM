@@ -1,20 +1,19 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, SegmentedPill, type PillOption } from '@/components';
-import { InfoChip, UndoToast } from '@/components/cook/RecipeBits';
+import { InfoChip } from '@/components/cook/RecipeBits';
 import { RoundBackButton } from '@/components/food';
 import { usePantry } from '@/hooks/usePantry';
-import { useCookRecipe, useRecipe, useUndoCook } from '@/hooks/useRecipes';
+import { useRecipe } from '@/hooks/useRecipes';
 import { useToday } from '@/hooks/useToday';
-import { defaultMeal, formatKcalGrouped, mealLabel } from '@/lib/nutrition';
+import { formatKcalGrouped } from '@/lib/nutrition';
 import { fitsYourDay, recipeVisual } from '@/lib/quickRecipe';
-import { cookErrorMessage, matchRecipe, pantryStock, shortFoodName } from '@/lib/recipes';
+import { matchRecipe, pantryStock, shortFoodName } from '@/lib/recipes';
 import { useTheme, type ColorTokens } from '@/theme';
-import type { MealType } from '@/types/food';
 
 type Tab = 'ingredients' | 'steps';
 
@@ -23,26 +22,19 @@ const TABS: PillOption<Tab>[] = [
   { value: 'steps', label: 'Steps' },
 ];
 
-type Added = { logId: string; meal: MealType; kcal: number; kcalLeft: number | null };
-
-// The "Recipe view" frame: what one serving does to the day, what the pantry has, the steps,
-// and "Eat this", which cooks the batch (log_cooked_recipe: the pantry pays for the whole
-// batch, the servings not eaten become leftovers) and logs the servings eaten. Right after,
-// "Added to Dinner · Undo" can take it back (undo_cooked_recipe).
+// The "Recipe view" frame: what one serving does to the day, what the pantry has for the batch,
+// and the steps. One choice here, how many servings to cook; "Start cooking" opens cooking
+// mode, which asks how many are eaten at the end and logs the rest as leftovers.
 export default function RecipeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors, spacing, radii, typography } = useTheme();
   const { recipe, isPending, error } = useRecipe(id);
   const pantry = usePantry();
   const today = useToday();
-  const cook = useCookRecipe();
-  const undo = useUndoCook();
   // The batch defaults to the recipe's own size once it loads.
   const [batchChoice, setBatch] = useState<number | null>(null);
-  const [eaten, setEaten] = useState(1);
   const [tab, setTab] = useState<Tab>('ingredients');
-  const [added, setAdded] = useState<Added | null>(null);
-  const made = Math.max(batchChoice ?? recipe?.servings ?? 1, eaten);
+  const made = batchChoice ?? recipe?.servings ?? 1;
 
   // The whole batch leaves the pantry, so the check is against servings made.
   const match = useMemo(
@@ -65,35 +57,11 @@ export default function RecipeScreen() {
   }
 
   const per = recipe.per_serving;
-  const kcal = Math.round(per.kcal * eaten);
   const missing = match.total - match.haveCount;
   const visual = recipeVisual(recipe);
   const remaining = today.data?.remaining;
-
-  const eat = () => {
-    const meal = defaultMeal();
-    cook.mutate(
-      { recipe_id: recipe.id, servings_made: made, servings_eaten: eaten, meal },
-      {
-        onSuccess: (logId) =>
-          setAdded({
-            logId,
-            meal,
-            kcal,
-            kcalLeft: remaining ? Math.max(0, Math.round(remaining.kcal - kcal)) : null,
-          }),
-        onError: (e) => Alert.alert('Not logged', cookErrorMessage(e)),
-      },
-    );
-  };
-
-  const takeBack = () => {
-    if (!added) return;
-    undo.mutate(added.logId, {
-      onSuccess: () => setAdded(null),
-      onError: (e) => Alert.alert('Not undone', e.message),
-    });
-  };
+  const startCooking = () =>
+    router.push({ pathname: '/cooking/[id]', params: { id: recipe.id, made: String(made) } });
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.headerRecipes }}>
@@ -161,11 +129,11 @@ export default function RecipeScreen() {
               />
               <MacroBox label="Fats" value={`${Math.round(per.fat_g)} g`} tone="macroValueFat" />
             </View>
-            {remaining && !added ? (
+            {remaining ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
                 <SymbolView name="sparkle" size={13} tintColor={colors.onBriefChipNutrient} />
                 <Text style={[typography.label, { flex: 1, color: colors.textSecondary }]}>
-                  {fitsYourDay(per.kcal * eaten, per.protein_g * eaten, remaining)}
+                  {fitsYourDay(per.kcal, per.protein_g, remaining)}
                 </Text>
               </View>
             ) : null}
@@ -190,17 +158,16 @@ export default function RecipeScreen() {
                 }}
               >
                 <Text style={[typography.label, { flex: 1, color: colors.textMuted }]}>
-                  For {made} {made === 1 ? 'serving' : 'servings'}
-                  {made > eaten ? ` · ${made - eaten} to leftovers` : ''}
+                  Cook {made} {made === 1 ? 'serving' : 'servings'}
+                  {made > 1 ? ' · what you don\'t eat becomes leftovers' : ''}
                 </Text>
                 <MiniStepper
                   value={made}
-                  min={eaten}
+                  min={1}
                   max={recipe.servings * 3}
                   onChange={setBatch}
                   label="Servings to cook"
                   compact
-                  disabled={added !== null}
                 />
               </View>
               {match.ingredients.map((status) => (
@@ -274,16 +241,7 @@ export default function RecipeScreen() {
                   </Text>
                 </View>
               ))}
-              <Button
-                title="Cook step by step"
-                variant="softOutline"
-                onPress={() =>
-                  router.push({
-                    pathname: '/cooking/[id]',
-                    params: { id: recipe.id, made: String(made) },
-                  })
-                }
-              />
+
             </View>
           )}
 
@@ -303,53 +261,20 @@ export default function RecipeScreen() {
             paddingBottom: spacing.xl,
           }}
         >
-          {added ? (
-            <UndoToast
-              title={`Added to ${mealLabel(added.meal)}`}
-              detail={
-                added.kcalLeft === null
-                  ? `${formatKcalGrouped(added.kcal)} kcal`
-                  : `${formatKcalGrouped(added.kcal)} kcal · ${formatKcalGrouped(added.kcalLeft)} kcal left today`
-              }
-              onUndo={takeBack}
-              undoing={undo.isPending}
+          {match.makeable ? (
+            <Button
+              title={`Start cooking · ${made} ${made === 1 ? 'serving' : 'servings'}`}
+              variant="soft"
+              onPress={startCooking}
             />
-          ) : null}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-            <MiniStepper
-              value={eaten}
-              min={1}
-              max={recipe.servings * 3}
-              onChange={setEaten}
-              label="Servings to eat"
-              caption={eaten === 1 ? 'serving' : 'servings'}
-              disabled={added !== null}
+          ) : (
+            <Button
+              title={`Missing ${missing} ${missing === 1 ? 'ingredient' : 'ingredients'}`}
+              variant="softOutline"
+              disabled
+              onPress={() => undefined}
             />
-            <View style={{ flex: 1 }}>
-              {added ? (
-                <Button
-                  title={`Added +${formatKcalGrouped(added.kcal)} kcal`}
-                  variant="soft"
-                  disabled
-                  onPress={() => undefined}
-                />
-              ) : match.makeable ? (
-                <Button
-                  title={`Eat This +${formatKcalGrouped(kcal)} kcal`}
-                  variant="soft"
-                  disabled={cook.isPending}
-                  onPress={eat}
-                />
-              ) : (
-                <Button
-                  title={`Missing ${missing} ${missing === 1 ? 'ingredient' : 'ingredients'}`}
-                  variant="softOutline"
-                  disabled
-                  onPress={() => undefined}
-                />
-              )}
-            </View>
-          </View>
+          )}
         </View>
       </View>
     </SafeAreaView>

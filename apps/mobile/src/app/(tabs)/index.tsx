@@ -106,7 +106,7 @@ export default function TodayScreen() {
                 />
                 <View style={{ flexDirection: 'row', gap: spacing.md }}>
                   <ProgressTile />
-                  <ReadinessTile score={data.readiness.score} advice={data.readiness.advice} />
+                  <ReadinessTile />
                 </View>
                 <WeeklyReportLink />
                 <WhatToEatNext picks={quick.picks} remaining={data.remaining} />

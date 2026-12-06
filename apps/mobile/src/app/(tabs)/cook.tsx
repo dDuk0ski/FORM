@@ -5,11 +5,12 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, SearchInput, SegmentedPill, type PillOption } from '@/components';
-import { CookingBar, LeftoversCard, RecipeLogRow } from '@/components/cook';
+import { CookingBar, LeftoversCard } from '@/components/cook';
 import { usePantry } from '@/hooks/usePantry';
 import { useRecipeLogs, useRecipes } from '@/hooks/useRecipes';
 import { todayLocal } from '@/lib/dates';
 import { formatKcalGrouped } from '@/lib/nutrition';
+import { historyRows, type HistoryRow } from '@/lib/recipeHistory';
 import { pantryPicks, rankRecipes, type RecipeCard, type RecipeFilter } from '@/lib/recipes';
 import { useTheme } from '@/theme';
 import type { FoodId } from '@/types/api';
@@ -21,7 +22,10 @@ const FILTERS: PillOption<RecipeFilter>[] = [
 
 // Cook: the seeded recipes ranked against the pantry. "Cook now" shows only what the pantry
 // covers in full (the same rule cook_recipe enforces). Tapping pantry foods narrows the list to
-// recipes that use all of them.
+// recipes that use all of them. "Cooked before" lists every recipe already made, the ones the
+// pantry covers right now first; it replaces the separate recipe history screen.
+
+const HISTORY_PREVIEW = 3;
 export default function CookScreen() {
   const { colors, spacing, radii, typography } = useTheme();
   const recipes = useRecipes();
@@ -29,7 +33,8 @@ export default function CookScreen() {
   const [filter, setFilter] = useState<RecipeFilter>('cook_now');
   const [picked, setPicked] = useState<FoodId[]>([]);
   const [query, setQuery] = useState('');
-  const recent = useRecipeLogs(3);
+  const logs = useRecipeLogs();
+  const [showAllHistory, setShowAllHistory] = useState(false);
 
   const items = useMemo(() => pantry.data ?? [], [pantry.data]);
   const leftovers = items.filter((item) => item.recipe_log_id && item.quantity > 0);
@@ -38,6 +43,12 @@ export default function CookScreen() {
     () => rankRecipes(recipes.data ?? [], items, { filter, picked, query, today: todayLocal() }),
     [recipes.data, items, filter, picked, query],
   );
+
+  const history = useMemo(
+    () => historyRows(logs.data ?? [], recipes.data ?? [], items),
+    [logs.data, recipes.data, items],
+  );
+  const shownHistory = showAllHistory ? history : history.slice(0, HISTORY_PREVIEW);
 
   const togglePick = (food: FoodId) =>
     setPicked((current) =>
@@ -167,26 +178,28 @@ export default function CookScreen() {
             </View>
           )}
 
-          {recent.data && recent.data.length > 0 ? (
-            <View>
+          {history.length > 0 ? (
+            <View style={{ gap: spacing.sm }}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Text
                   style={[typography.heading, { flex: 1, color: colors.text, fontWeight: '700' }]}
                 >
-                  Cooked recently
+                  Cooked before
                 </Text>
-                <Pressable
-                  onPress={() => router.push('/recipe-history')}
-                  accessibilityRole="button"
-                  hitSlop={8}
-                >
-                  <Text style={[typography.label, { color: colors.link, fontWeight: '700' }]}>
-                    See all
-                  </Text>
-                </Pressable>
+                {history.length > HISTORY_PREVIEW ? (
+                  <Pressable
+                    onPress={() => setShowAllHistory((open) => !open)}
+                    accessibilityRole="button"
+                    hitSlop={8}
+                  >
+                    <Text style={[typography.label, { color: colors.link, fontWeight: '700' }]}>
+                      {showAllHistory ? 'Show less' : `Show all ${history.length}`}
+                    </Text>
+                  </Pressable>
+                ) : null}
               </View>
-              {recent.data.map((log, index) => (
-                <RecipeLogRow key={log.id} log={log} divider={index > 0} />
+              {shownHistory.map((row) => (
+                <HistoryItem key={row.recipe.id} row={row} />
               ))}
             </View>
           ) : null}
@@ -233,6 +246,47 @@ function RecipeRow({ card }: { card: RecipeCard }) {
           </Text>
         </View>
       ) : null}
+    </Pressable>
+  );
+}
+
+function HistoryItem({ row }: { row: HistoryRow }) {
+  const { colors, spacing, radii, typography } = useTheme();
+  const { recipe, cooks, makeable, missing } = row;
+  const kcal = formatKcalGrouped(recipe.per_serving.kcal);
+  const times = cooks === 1 ? 'once' : `${cooks} times`;
+  return (
+    <Pressable
+      onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } })}
+      accessibilityRole="button"
+      accessibilityLabel={`${recipe.name}, cooked ${times}, ${makeable ? 'you have everything' : `missing ${missing}`}`}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.md,
+        paddingVertical: spacing.md,
+        paddingHorizontal: spacing.lg,
+        borderRadius: radii.xlSoft,
+        backgroundColor: colors.surfaceMuted,
+        opacity: pressed ? 0.8 : 1,
+      })}
+    >
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={[typography.body, { color: colors.text, fontWeight: '700' }]}>
+          {recipe.name}
+        </Text>
+        <Text style={[typography.label, { color: colors.textSecondary }]}>
+          Cooked {times} · {kcal} kcal a serving
+        </Text>
+      </View>
+      <Text
+        style={[
+          typography.label,
+          { color: makeable ? colors.link : colors.textMuted, fontWeight: '700' },
+        ]}
+      >
+        {makeable ? 'Ready' : `Missing ${missing}`}
+      </Text>
     </Pressable>
   );
 }

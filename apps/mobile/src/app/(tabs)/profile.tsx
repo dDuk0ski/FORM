@@ -5,14 +5,13 @@ import {
   GoalCard,
   ProfileDataSourceNotice,
   ProfileLayout,
-  ProgressCard,
   UnitsCard,
-  WeightCard,
 } from '@/components/profile';
 import { useSignOut } from '@/hooks/useSession';
 import { useTheme } from '@/theme';
 
-// Profile: account, body stats and goal, plus the weekly report.
+// Profile: settings only, goal, units and sign out. Weight and progress live on Today
+// (Quick log weigh-in and the Progress tile), so they are not repeated here.
 // Goal and units are edited here (docs/PROFILE.md); the cards live in src/components/profile.
 // TODO(Profile): edit profiles row (sex, birth_date, height_cm,
 // activity_level). Starting targets come from the server.
@@ -33,10 +32,8 @@ export default function ProfileScreen() {
   };
 
   return (
-    <ProfileLayout title="Profile" subtitle="Your weight, goal and units">
+    <ProfileLayout title="Profile" subtitle="Your goal and units">
       <ProfileDataSourceNotice />
-      <WeightCard />
-      <ProgressCard />
       <GoalCard />
       <UnitsCard />
       <Button title="Sign out" variant="secondary" onPress={handleSignOut} disabled={signOut.isPending} />
