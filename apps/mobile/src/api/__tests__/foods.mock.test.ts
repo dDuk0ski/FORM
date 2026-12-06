@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { FOOD_LOG_STORAGE_KEY, mockFoodService as service } from '@/api/foods.mock';
+import { pantry } from '@/api/pantry';
 import { buildCustomGramsLog, buildServingLog, hydrateLogEntry } from '@/lib/nutrition';
 import { foodsFixture } from '@/mocks/foods';
 import type { NewFoodLog } from '@/types/food';
@@ -172,5 +173,65 @@ describe('mock food service: active days', () => {
     await service.addLogEntry(makeLog('a', at(16, 8)));
     await service.removeLogEntry('a');
     await expect(service.activeDays('2026-10-01', '2026-10-31')).resolves.toEqual([]);
+  });
+});
+
+describe('pantry deduction', () => {
+  it('takes a logged food out of the pantry and gives it back on delete', async () => {
+    const stocked = await pantry.add({
+      name: 'Bananas',
+      quantity: 3,
+      unit: 'pcs',
+      expiration_date: null,
+      category: 'produce',
+      grams: 354,
+      food_id: banana.id,
+    });
+    const log = makeLog('pantry-1', at(16, 8));
+
+    await service.addLogEntry(log);
+    let row = (await pantry.list()).find((item) => item.id === stocked.id);
+    expect(row?.grams).toBeCloseTo(354 - log.grams, 1);
+    expect(row?.quantity).toBeLessThan(3);
+
+    // A retried save with the same id takes nothing more.
+    await service.addLogEntry(log);
+    row = (await pantry.list()).find((item) => item.id === stocked.id);
+    expect(row?.grams).toBeCloseTo(354 - log.grams, 1);
+
+    await service.removeLogEntry(log.id);
+    row = (await pantry.list()).find((item) => item.id === stocked.id);
+    expect(row?.grams).toBeCloseTo(354, 1);
+    await pantry.remove(stocked.id);
+  });
+
+  it('brings a used-up row back with its expiry date, unit and quantity', async () => {
+    await pantry.add({
+      name: 'Bananas',
+      quantity: 1,
+      unit: 'pcs',
+      expiration_date: '2026-10-20',
+      category: 'produce',
+      grams: 50,
+      food_id: banana.id,
+    });
+    const log = makeLog('pantry-2', at(16, 9));
+    expect(log.grams).toBeGreaterThan(50);
+
+    await service.addLogEntry(log);
+    expect((await pantry.list()).filter((item) => item.food_id === banana.id)).toEqual([]);
+
+    await service.removeLogEntry(log.id);
+    const back = (await pantry.list()).filter((item) => item.food_id === banana.id);
+    expect(back).toHaveLength(1);
+    expect(back[0]).toMatchObject({
+      name: 'Bananas',
+      quantity: 1,
+      unit: 'pcs',
+      expiration_date: '2026-10-20',
+      category: 'produce',
+      grams: 50,
+    });
+    await pantry.remove(back[0]!.id);
   });
 });
