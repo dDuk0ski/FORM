@@ -102,7 +102,7 @@ export function workoutSummary(workout: WorkoutDetail | null | undefined): strin
     const count = workout.exercises.length;
     const muscles = [...new Set(workout.exercises.flatMap((e) => e.muscles.slice(0, 1)))].map(muscleName);
     const list = muscles.length > 1 ? `${muscles.slice(0, -1).join(', ')} and ${muscles.at(-1)}` : muscles[0];
-    const done = workout.exercises.filter((e) => e.sets.length > 0).length;
+    const done = workout.exercises.filter(isExerciseDone).length;
     const finished = workout.duration_minutes !== null ? ` Finished in ${workout.duration_minutes} min, nice work!` : ' All done, nice work!';
     const progress = done === 0 ? '' : done === count ? finished : ` ${done} of ${count} done.`;
     return `${count} ${count === 1 ? 'exercise' : 'exercises'} today${list ? `, focusing on ${list}` : ''}.${progress}`;
@@ -130,6 +130,19 @@ export function workoutMinutes(workout: WorkoutDetail): number {
 // every exercise has at least one set
 export function isWorkoutDone(workout: WorkoutDetail): boolean {
     return workout.exercises.length > 0 && workout.exercises.every((e) => e.sets.length > 0);
+}
+
+// sets planned for an exercise when the plan doesn't say
+export const DEFAULT_SETS = 3;
+
+// an exercise counts as done once all its planned sets are logged, not after the first one
+export function isExerciseDone(exercise: { sets: unknown[]; prescribed_sets: number | null }): boolean {
+    return exercise.sets.length >= (exercise.prescribed_sets ?? DEFAULT_SETS);
+}
+
+// at least one set logged anywhere, so the workout can be finished (skipped exercises are fine)
+export function hasAnySet(workout: WorkoutDetail): boolean {
+    return workout.exercises.some((e) => e.sets.length > 0);
 }
 
 // which logger an exercise gets

@@ -8,10 +8,11 @@ import { Button, SegmentedPill, type PillOption } from '@/components';
 import { useNextSet } from '@/hooks/useNextSet';
 import { useFinishWorkout, useLogSet, useRemoveSet, useWorkout } from '@/hooks/useWorkouts';
 import {
+    DEFAULT_SETS,
     displayName,
     formatLb,
+    hasAnySet,
     inputMode,
-    isWorkoutDone,
     kgToLb,
     lbToKg,
     muscleLabel,
@@ -23,7 +24,6 @@ import type { WorkoutDetail } from '@/types/workout';
 
 type LoggedExercise = WorkoutDetail['exercises'][number];
 
-const DEFAULT_SETS = 3;
 const DEFAULT_LB = 45;
 const DEFAULT_REPS = 8;
 const LB_STEP = 5;
@@ -33,7 +33,8 @@ const SET_LABEL = { fontSize: 24, lineHeight: 38, fontWeight: '700' } as const;
 
 // reps in reserve: how many more they could have done. optional
 // how hard the whole session felt, asked on finish. optional
-const RPE_OPTIONS: PillOption<string>[] = Array.from({ length: 11 }, (_, n) => ({ value: String(n), label: String(n) }));
+// 1 to 10, matching the workouts.session_rpe check in the database
+const RPE_OPTIONS: PillOption<string>[] = Array.from({ length: 10 }, (_, n) => ({ value: String(n + 1), label: String(n + 1) }));
 
 const RIR_OPTIONS: PillOption<string>[] = ['0', '1', '2', '3', '4', '5'].map((n) => ({ value: n, label: n === '5' ? '5+' : n }));
 
@@ -144,7 +145,8 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
 
     const step = exercise.sets.length + 1;
     const target = Math.max(exercise.prescribed_sets ?? DEFAULT_SETS, step);
-    const progress = Math.min(1, step / target);
+    // logged sets only, so nothing logged is 0%
+    const progress = Math.min(1, exercise.sets.length / target);
     const suggestion = useNextSet(exercise.exercise_id, step);
     const error = submitted ? validateSet(form, mode) : null;
 
@@ -470,8 +472,8 @@ export default function LogSetsScreen() {
                         total={exercises.length}
                         onMove={(step) => router.setParams({ workoutExerciseId: exercises[index + step]?.id })}
                     />
-                    {/* shows up once every exercise has a set, until it's finished */}
-                    {workout && isWorkoutDone(workout) && workout.duration_minutes === null ? (
+                    {/* shows up once any set is logged, until it's finished; untouched exercises are left out */}
+                    {workout && hasAnySet(workout) && workout.duration_minutes === null ? (
                         <View style={{ width: '90%', alignSelf: 'center', gap: spacing.xs, paddingBottom: spacing.md }}>
                             <Text style={[typography.label, { color: colors.text, fontWeight: '700' }]}>
                                 How hard was today?{' '}
@@ -481,7 +483,7 @@ export default function LogSetsScreen() {
                                 options={RPE_OPTIONS}
                                 selected={rpe}
                                 onSelect={(value) => setRpe(rpe === value ? null : value)}
-                                accessibilityLabel="Session effort, 0 is very easy, 10 is max effort"
+                                accessibilityLabel="Session effort, 1 is very easy, 10 is max effort"
                                 height={36}
                             />
                             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.sm }}>

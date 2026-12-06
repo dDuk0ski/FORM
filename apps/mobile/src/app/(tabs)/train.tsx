@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, TrainHeader } from '@/components';
 import { useTrainingPreferences } from '@/hooks/useTrainingPreferences';
 import { useRemoveExercise, useTodayWorkout } from '@/hooks/useWorkouts';
-import { displayName, muscleLabel } from '@/lib/training';
+import { displayName, isExerciseDone, muscleLabel } from '@/lib/training';
 import { useTheme } from '@/theme';
 import type { WorkoutDetail } from '@/types/workout';
 
@@ -89,7 +89,7 @@ function CurrentCard({ exercise, index, onLongPress }: ItemProps) {
 function SetlistRow({ exercise, index, divider, onLongPress }: ItemProps & { divider: boolean }) {
     const { colors, spacing, typography } = useTheme();
     const name = displayName(exercise.exercise_name);
-    const done = exercise.sets.length > 0;
+    const done = isExerciseDone(exercise);
     return (
         <Pressable
             onPress={() => openLogger(exercise.workout_id, exercise.id)}
