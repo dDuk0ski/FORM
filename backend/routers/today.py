@@ -541,5 +541,4 @@ def get_today(
         },
         "micronutrient_flags": [],
         "log_quality": log_quality,
-        "stub": True,
     }
