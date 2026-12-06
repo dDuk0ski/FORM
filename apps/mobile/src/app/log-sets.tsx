@@ -2,9 +2,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import Animated, { FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, SegmentedPill, type PillOption, NUMBER_PAD_DONE } from '@/components';
+import { WeightWheel } from '@/components/WeightWheel';
+import { haptics } from '@/lib/haptics';
 import { useNextSet } from '@/hooks/useNextSet';
 import { useFinishWorkout, useLogSet, useRemoveSet, useWorkout } from '@/hooks/useWorkouts';
 import {
@@ -167,6 +170,7 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
             // effort is per set, so it starts blank again
             {
                 onSuccess: () => {
+                    haptics.success();
                     setSubmitted(false);
                     setForm((f) => ({ ...f, rir: null }));
                 },
@@ -176,7 +180,10 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
 
     // cardio and stretching save one empty set as the done marker, since done = has a set everywhere
     const markDone = () =>
-        logSet.mutate({ workoutExerciseId: exercise.id, set: { set_index: 1, weight_kg: 0, reps: 0, rir: null } });
+        logSet.mutate(
+            { workoutExerciseId: exercise.id, set: { set_index: 1, weight_kg: 0, reps: 0, rir: null } },
+            { onSuccess: () => haptics.success() },
+        );
     const undoDone = () => exercise.sets.forEach((set) => removeSet.mutate(set.id));
 
     const confirmRemove = (setId: string, number: number) =>
@@ -261,7 +268,13 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                     <>
                     {/* logged sets, faded */}
                     {exercise.sets.map((set, i) => (
-                        <View key={set.id} style={{ flexDirection: 'row', alignItems: 'center', opacity: 0.5 }}>
+                        <Animated.View
+                            key={set.id}
+                            entering={FadeInDown.springify().damping(18)}
+                            exiting={FadeOut.duration(150)}
+                            layout={LinearTransition}
+                            style={{ flexDirection: 'row', alignItems: 'center', opacity: 0.5 }}
+                        >
                             <View style={{ flex: 1 }}>
                                 <Text style={[typography.eyebrow, { color: colors.text }]}>
                                     {set.rir === null ? `SET ${i + 1}` : `SET ${i + 1} · ${set.rir} RIR`}
@@ -286,7 +299,7 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                             >
                                 <SymbolView name="checkmark" tintColor={colors.textSecondary} size={12} />
                             </Pressable>
-                        </View>
+                        </Animated.View>
                     ))}
 
                     {/* the set being entered */}
@@ -296,6 +309,13 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                             <>
                                 {field('reps', 'reps', 1, 'Reps')}
                                 {showAdded ? field('weight', 'lb', LB_STEP, 'Added weight', '+') : null}
+                                {showAdded ? (
+                                    <WeightWheel
+                                        value={Number(form.weight) || 0}
+                                        onChange={(lb) => setForm((f) => ({ ...f, weight: formatLb(lb) }))}
+                                        accessibilityLabel="Added weight"
+                                    />
+                                ) : null}
                                 <Pressable
                                     onPress={() => {
                                         // hiding it drops the weight back to none
@@ -325,6 +345,10 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                         ) : (
                             <>
                                 {field('weight', 'lb', LB_STEP, 'Weight')}
+                                <WeightWheel
+                                    value={Number(form.weight) || 0}
+                                    onChange={(lb) => setForm((f) => ({ ...f, weight: formatLb(lb) }))}
+                                />
                                 {field('reps', 'reps', 1, 'Reps', '×')}
                             </>
                         )}
@@ -498,7 +522,12 @@ export default function LogSetsScreen() {
                                 onPress={() =>
                                     finish.mutate(
                                         { id: workout.id, durationMinutes: workoutMinutes(workout), rpe: rpe === null ? null : Number(rpe) },
-                                        { onSuccess: () => router.back() },
+                                        {
+                                            onSuccess: () => {
+                                                haptics.success();
+                                                router.back();
+                                            },
+                                        },
                                     )
                                 }
                                 disabled={finish.isPending}

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -35,6 +35,8 @@ export default function TodayScreen() {
   const pantry = usePantry();
   const quick = useQuickRecipes();
   const cooking = useCookingSession();
+  // The cooking bar slims down once the page is scrolled past the brief.
+  const [scrolled, setScrolled] = useState(false);
 
   const items = useMemo(() => pantry.data ?? [], [pantry.data]);
   const flags = useMemo(() => data?.micronutrient_flags ?? [], [data]);
@@ -47,7 +49,14 @@ export default function TodayScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.headerHome }}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: cooking.data ? 88 : 0 }}>
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: cooking.data ? 88 : 0 }}
+        scrollEventThrottle={32}
+        onScroll={(event) => {
+          const past = event.nativeEvent.contentOffset.y > 120;
+          if (past !== scrolled) setScrolled(past);
+        }}
+      >
         <View
           style={{
             width: '90%',
@@ -115,7 +124,7 @@ export default function TodayScreen() {
             bottom: spacing.md,
           }}
         >
-          <CookingBar floating />
+          <CookingBar floating compact={scrolled} />
         </View>
       ) : null}
     </SafeAreaView>

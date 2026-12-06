@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Pressable, Text, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
 import { softShadow } from '@/components/food/softShadow';
 import { useCookingSession, useSaveCookingSession } from '@/hooks/useCookingSession';
@@ -8,19 +9,21 @@ import { useTheme } from '@/theme';
 
 // The "recipe mini viewer" frame: "Pineapple Chicken · step 2 of 4", shown while a recipe is
 // mid-cook (floating over the bottom of Today, at the top of Cook). Tap it or the chevron to go
-// back to cooking mode at the same step; the x drops the session.
-export function CookingBar({ floating = false }: { floating?: boolean }) {
+// back to cooking mode at the same step; the x drops the session. `compact` is the slim pill it
+// shrinks to while Today is scrolled, so it covers less of the screen.
+export function CookingBar({ floating = false, compact = false }: { floating?: boolean; compact?: boolean }) {
   const { colors, spacing, radii, typography } = useTheme();
   const { data: session } = useCookingSession();
   const save = useSaveCookingSession();
   if (!session) return null;
 
   return (
-    <View
+    <Animated.View
+      layout={LinearTransition.springify().damping(20)}
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        borderRadius: radii.xlSoft,
+        borderRadius: compact ? radii.pill : radii.xlSoft,
         backgroundColor: colors.cookingBar,
         paddingLeft: spacing.lg,
         ...(floating ? softShadow(colors) : null),
@@ -40,7 +43,7 @@ export function CookingBar({ floating = false }: { floating?: boolean }) {
           flexDirection: 'row',
           alignItems: 'center',
           gap: spacing.md,
-          paddingVertical: spacing.md,
+          paddingVertical: compact ? spacing.sm : spacing.md,
           opacity: pressed ? 0.8 : 1,
         })}
       >
@@ -52,14 +55,20 @@ export function CookingBar({ floating = false }: { floating?: boolean }) {
           >
             {session.recipe_name}
           </Text>
-          <Text style={[typography.caption, { color: colors.onCookingBar, opacity: 0.75 }]}>
-            Cooking · step {session.step + 1} of {session.steps_total}
-          </Text>
+          {compact ? null : (
+            <Animated.Text
+              entering={FadeIn.duration(150)}
+              exiting={FadeOut.duration(100)}
+              style={[typography.caption, { color: colors.onCookingBar, opacity: 0.75 }]}
+            >
+              Cooking · step {session.step + 1} of {session.steps_total}
+            </Animated.Text>
+          )}
         </View>
         <View
           style={{
-            width: 32,
-            height: 32,
+            width: compact ? 26 : 32,
+            height: compact ? 26 : 32,
             borderRadius: 16,
             backgroundColor: colors.surface,
             alignItems: 'center',
@@ -78,6 +87,6 @@ export function CookingBar({ floating = false }: { floating?: boolean }) {
       >
         <SymbolView name="xmark" tintColor={colors.onCookingBar} size={14} />
       </Pressable>
-    </View>
+    </Animated.View>
   );
 }

@@ -125,7 +125,6 @@ export function GapCloserCard({ remaining }: GapCloserCardProps) {
         options={MEAL_SIZES}
         selected={size}
         onSelect={(next) => {
-          if (next !== size) haptics.select();
           setLogged(null);
           setLogError(null);
           setPicked(0);

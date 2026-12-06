@@ -1,7 +1,8 @@
 import { router, type Href } from 'expo-router';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { PressableScale } from '@/components/motion';
 import { useTheme, type ColorTokens } from '@/theme';
 
 type Action = { label: string; icon: SFSymbol; color: keyof ColorTokens; href: Href };
@@ -10,6 +11,7 @@ const ACTIONS: Action[] = [
   { label: 'Meal', icon: 'fork.knife', color: 'quickLogMeal', href: '/log-food' },
   { label: 'Weigh in', icon: 'scalemass.fill', color: 'quickLogWeighIn', href: '/weigh-in' },
   { label: 'Workout', icon: 'dumbbell.fill', color: 'quickLogWorkout', href: '/train' },
+  { label: 'Check in', icon: 'heart.fill', color: 'quickLogCheckIn', href: '/readiness-checkin' },
 ];
 
 export function QuickLog() {
@@ -21,16 +23,14 @@ export function QuickLog() {
       </Text>
       <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
         {ACTIONS.map((action) => (
-          <Pressable
+          <PressableScale
             key={action.label}
+            haptic
+            scale={0.92}
             onPress={() => router.push(action.href)}
             accessibilityRole="button"
             accessibilityLabel={`Log ${action.label.toLowerCase()}`}
-            style={({ pressed }) => ({
-              alignItems: 'center',
-              gap: spacing.xs,
-              opacity: pressed ? 0.7 : 1,
-            })}
+            style={{ alignItems: 'center', gap: spacing.xs }}
           >
             <View
               style={{
@@ -45,7 +45,7 @@ export function QuickLog() {
               <SymbolView name={action.icon} size={24} tintColor={colors.onQuickLog} />
             </View>
             <Text style={[typography.caption, { color: colors.text }]}>{action.label}</Text>
-          </Pressable>
+          </PressableScale>
         ))}
       </View>
     </View>

@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 
+import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme';
 
 import type { PillOption } from './OptionPills';
@@ -41,7 +42,10 @@ export function SegmentedPill<T extends string>({
             accessibilityRole="radio"
             accessibilityLabel={option.label}
             accessibilityState={{ checked: isSelected }}
-            onPress={() => onSelect(option.value)}
+            onPress={() => {
+              haptics.select();
+              onSelect(option.value);
+            }}
             style={{
               flex: 1,
               alignItems: 'center',

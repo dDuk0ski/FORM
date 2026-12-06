@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
 import { auth } from '@/api/auth';
+import { clearCookingSession } from '@/hooks/useCookingSession';
 import type { Credentials, VerifyEmailInput } from '@/types/auth';
 
 // auth hooks: one for reading the session, one per write
@@ -41,7 +42,10 @@ export function useSignIn() {
 export function useSignOut() {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: () => auth.signOut(),
+        mutationFn: async () => {
+            await auth.signOut();
+            await clearCookingSession();
+        },
         // drop everything cached for this user so the next sign in starts clean
         onSuccess: () => {
             queryClient.clear();
@@ -53,7 +57,13 @@ export function useSignOut() {
 export function useVerifyEmail() {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: (input: VerifyEmailInput) => auth.verifyEmail(input),
+        // verifying is how a new account starts, so it starts without leftover device state
+        mutationFn: async (input: VerifyEmailInput) => {
+            const session = await auth.verifyEmail(input);
+            await clearCookingSession();
+            queryClient.removeQueries({ queryKey: ['cooking-session'] });
+            return session;
+        },
         // a verified email means a signed in user, so the cache gets the new session
         onSuccess: (session) => queryClient.setQueryData(SESSION_KEY, session),
     });

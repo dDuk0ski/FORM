@@ -2,7 +2,7 @@ import { SymbolView } from 'expo-symbols';
 import { Text, View } from 'react-native';
 
 import { GapCloserCard } from '@/components/food';
-import { formatGrams, formatKcalGrouped } from '@/lib/nutrition';
+import { formatKcalGrouped } from '@/lib/nutrition';
 import type { QuickRecipe } from '@/lib/today';
 import { useTheme } from '@/theme';
 import type { Macros } from '@/types/api';
@@ -26,7 +26,7 @@ export function WhatToEatNext({ picks, remaining }: { picks: QuickRecipe[]; rema
         </View>
         <Text style={[typography.caption, { color: colors.textMuted }]}>
           {formatKcalGrouped(Math.max(0, Math.round(remaining.kcal)))} kcal and{' '}
-          {formatGrams(Math.max(0, remaining.protein_g))} g protein left today
+          {Math.max(0, Math.round(remaining.protein_g))} g protein left today
         </Text>
       </View>
       <QuickRecipes picks={picks} kcalLeft={remaining.kcal} />
