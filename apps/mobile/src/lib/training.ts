@@ -138,3 +138,12 @@ export function readinessLevel(score: number): 'Low' | 'OK' | 'Good' {
     if (score < 75) return 'OK';
     return 'Good';
 }
+
+// which logger an exercise gets
+export type InputMode = 'weighted' | 'bodyweight' | 'done';
+
+export function inputMode(exercise: { category: string | null; equipment: string[] }): InputMode {
+    if (exercise.category === 'cardio' || exercise.category === 'stretching') return 'done';
+    if (exercise.equipment.length > 0 && exercise.equipment.every((e) => e === 'body_weight')) return 'bodyweight';
+    return 'weighted';
+}

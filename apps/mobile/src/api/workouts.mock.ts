@@ -10,6 +10,8 @@ let nextId = 1;
 
 const id = (prefix: string) => `${prefix}-${nextId++}`;
 
+const sessionRpe = new Map<string, number | null>();
+
 export const mockWorkouts: WorkoutService = {
     async listRecent(limit = 20) {
         return [...workouts].reverse().slice(0, limit);
@@ -35,8 +37,9 @@ export const mockWorkouts: WorkoutService = {
         return workout;
     },
 
-    async finish(workoutId, durationMinutes) {
+    async finish(workoutId, durationMinutes, rpe) {
         workouts = workouts.map((w) => (w.id === workoutId ? { ...w, duration_minutes: durationMinutes } : w));
+        sessionRpe.set(workoutId, rpe);
     },
 
     async discard(workoutId) {
@@ -54,6 +57,8 @@ export const mockWorkouts: WorkoutService = {
             exercise_id: exerciseId,
             exercise_name: exercise?.name ?? 'Exercise',
             muscles: exercise ? [...exercise.primary_muscles, ...exercise.secondary_muscles] : [],
+            category: exercise?.category ?? null,
+            equipment: exercise?.equipment ?? [],
             position: exercises.filter((e) => e.workout_id === workoutId).length + 1,
             prescribed_sets: null,
             prescribed_reps_min: null,

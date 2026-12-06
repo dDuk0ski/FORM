@@ -55,8 +55,8 @@ function useWorkoutMutation<T, R>(fn: (vars: T) => Promise<R>) {
 export const useStartWorkout = () => useWorkoutMutation((name: string) => workouts.start(name));
 
 export const useFinishWorkout = () =>
-    useWorkoutMutation(({ id, durationMinutes }: { id: string; durationMinutes: number }) =>
-        workouts.finish(id, durationMinutes),
+    useWorkoutMutation(({ id, durationMinutes, rpe }: { id: string; durationMinutes: number; rpe: number | null }) =>
+        workouts.finish(id, durationMinutes, rpe),
     );
 
 export const useDiscardWorkout = () => useWorkoutMutation((id: string) => workouts.discard(id));
