@@ -11,10 +11,13 @@ const FOOD_LOG_ROOT = ['food-log'] as const;
 // Same key useToday uses. Invalidated after every write so the ML "remaining" numbers
 // refresh (see the TODO(Today) in useToday.ts).
 const ML_TODAY_ROOT = ['ml', 'today'] as const;
+// Logging a food takes it out of the pantry (the food_logs trigger), and a delete puts it back.
+const PANTRY_ROOT = ['pantry'] as const;
 
 function refreshDerivedQueries(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: FOOD_LOG_ROOT });
   void queryClient.invalidateQueries({ queryKey: ML_TODAY_ROOT });
+  void queryClient.invalidateQueries({ queryKey: PANTRY_ROOT });
 }
 
 /** Entries logged on one local day. */

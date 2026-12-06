@@ -1,5 +1,6 @@
 import { Text } from 'react-native';
 
+import { env } from '@/api/env';
 import { ErrorState, LoadingState } from '@/components';
 import { useDailyNutrition, useRemoveLogEntry } from '@/hooks/useFoodLog';
 import { useToday } from '@/hooks/useToday';
@@ -10,6 +11,11 @@ import type { IsoDate } from '@/types/api';
 
 import { DailyNutritionCard } from './DailyNutritionCard';
 import { FoodLogList } from './FoodLogList';
+
+export const SAMPLE_TARGETS_NOTE =
+  'Targets are sample values until the nutrition service is connected.';
+export const ESTIMATE_TARGETS_NOTE =
+  'Starting estimate from your profile. It adapts after 2-3 weeks of logging.';
 
 /**
  * Today's totals and logged foods. Consumed amounts are ALWAYS the sum of the logged
@@ -46,10 +52,16 @@ export function TodayNutrition({
   }
 
   const targets = today.data?.targets ?? null;
+  // Mock mode: the fixture's targets are sample values. Real mode: targets come from the
+  // backend, so the only note is the estimate hint while they are still formula-based.
   const targetsNote = targets
-    ? today.data?.stub
-      ? 'Targets are sample values until the nutrition service is connected.'
-      : null
+    ? env.useMocks
+      ? today.data?.stub
+        ? SAMPLE_TARGETS_NOTE
+        : null
+      : today.data?.target_source === 'formula'
+        ? ESTIMATE_TARGETS_NOTE
+        : null
     : today.isError
       ? 'Targets are unavailable right now, so only totals are shown.'
       : null;
