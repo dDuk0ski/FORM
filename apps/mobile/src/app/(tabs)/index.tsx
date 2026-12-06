@@ -4,16 +4,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components';
 import { CookingBar } from '@/components/cook';
-import { GapCloserCard } from '@/components/food';
 import {
   BriefCard,
   MacroPager,
   ProgressTile,
   QuickLog,
-  QuickRecipes,
   ReadinessTile,
   TodayHeader,
   WeeklyReportLink,
+  WhatToEatNext,
 } from '@/components/today';
 import { useCookingSession } from '@/hooks/useCookingSession';
 import { useDailyNutrients } from '@/hooks/useDailyNutrients';
@@ -101,8 +100,7 @@ export default function TodayScreen() {
                   <ReadinessTile score={data.readiness.score} advice={data.readiness.advice} />
                 </View>
                 <WeeklyReportLink />
-                <QuickRecipes picks={quick.picks} kcalLeft={data.remaining.kcal} />
-                <GapCloserCard remaining={data.remaining} />
+                <WhatToEatNext picks={quick.picks} remaining={data.remaining} />
               </>
             )}
           </View>

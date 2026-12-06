@@ -15,7 +15,7 @@ it('opens the Quick Recipe sheet from Today and picks another recipe', async () 
   await renderRouter('src/app');
 
   // The mock pantry covers two recipes that fit the 612 kcal left; highest protein first.
-  expect(await screen.findByText('Fit your 612 kcal left')).toBeOnTheScreen();
+  expect(await screen.findByText(/612 kcal and 48 g protein left today/)).toBeOnTheScreen();
   const card = await screen.findByRole('button', { name: /^Pineapple Chicken, 33 minutes/ });
   await fireEvent.press(card);
 

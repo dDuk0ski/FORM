@@ -4,6 +4,7 @@ import type { MealType, NewFoodLog } from '@/types/food';
 
 import { nowUtcIso } from './dates';
 import { defaultMeal, newEntryId } from './nutrition';
+import { shortFoodName } from './recipes';
 
 export const MEAL_SIZES: { value: MealSize; label: string }[] = [
   { value: 'snack', label: 'Snack' },
@@ -32,6 +33,19 @@ export function shortfallAmount(nutrient: string, amount: number): string {
 export function orList(names: string[]): string {
   if (names.length <= 1) return names[0] ?? '';
   return `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`;
+}
+
+/**
+ * A suggestion's foods as a dish name people would say: "Greek yogurt & chicken breast",
+ * "Oats, banana & peanut butter". Preparation words and USDA qualifiers are dropped.
+ */
+export function mealName(names: string[]): string {
+  const words = names.map((name, index) => {
+    const short = (shortFoodName(name).split(',')[0] ?? name).trim();
+    return index === 0 ? short : short.charAt(0).toLowerCase() + short.slice(1);
+  });
+  if (words.length <= 1) return words[0] ?? '';
+  return `${words.slice(0, -1).join(', ')} & ${words[words.length - 1]}`;
 }
 
 /** Below this the day is done and there is nothing to suggest (as the service decides). */

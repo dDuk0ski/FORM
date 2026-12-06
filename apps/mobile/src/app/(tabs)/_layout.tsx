@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 
+import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme';
 
 // Order matters: this is the order of the tab bar. Today (index) is the default route.
@@ -16,9 +17,13 @@ export default function TabLayout() {
   const { colors } = useTheme();
   return (
     <Tabs
+      // A tick under the thumb on every switch; the screens slide a little and fade.
+      screenListeners={{ tabPress: () => haptics.select() }}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
+        animation: 'shift',
+        // Near-black, not system blue: each tab's own header color does the branding.
+        tabBarActiveTintColor: colors.text,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
       }}

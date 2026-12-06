@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { useTheme, type ColorTokens } from '@/theme';
 
@@ -28,6 +30,12 @@ export function ProgressBar({ fraction, accessibilityLabel, tone = 'default' }: 
   const clamped = Math.min(1, Math.max(0, Number.isFinite(fraction) ? fraction : 0));
   const percent = Math.round(clamped * 100);
   const over = fraction > 1;
+  // The fill slides to its new length instead of jumping.
+  const width = useSharedValue(0);
+  useEffect(() => {
+    width.value = withTiming(clamped, { duration: 650, easing: Easing.out(Easing.cubic) });
+  }, [clamped, width]);
+  const fillStyle = useAnimatedStyle(() => ({ width: `${width.value * 100}%` }));
   const fill =
     tone === 'default'
       ? over
@@ -48,13 +56,8 @@ export function ProgressBar({ fraction, accessibilityLabel, tone = 'default' }: 
         overflow: 'hidden',
       }}
     >
-      <View
-        style={{
-          width: `${percent}%`,
-          height: '100%',
-          borderRadius: radii.pill,
-          backgroundColor: fill,
-        }}
+      <Animated.View
+        style={[{ height: '100%', borderRadius: radii.pill, backgroundColor: fill }, fillStyle]}
       />
     </View>
   );

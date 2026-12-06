@@ -2,17 +2,20 @@ import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { FadeIn } from 'react-native-reanimated';
 
 import { InfoChip, RecipeCircle } from '@/components/cook/RecipeBits';
+import { PressableScale } from '@/components/motion';
+import { haptics } from '@/lib/haptics';
 import { formatKcalGrouped } from '@/lib/nutrition';
 import { recipeVisual, rotate } from '@/lib/quickRecipe';
 import type { QuickRecipe } from '@/lib/today';
 import { useTheme } from '@/theme';
 
 /**
- * "Quick recipes" on Today, after the alt home frame: one recipe the pantry covers that fits
- * the calories left, with a refresh button to show the next one. Tapping it opens the Quick
- * Recipe sheet with all the picks.
+ * The recipe half of "What to eat next" on Today: one recipe the pantry covers that fits the
+ * calories left, with a refresh button to show the next one. Tapping it opens the Quick Recipe
+ * sheet with all the picks.
  */
 export function QuickRecipes({ picks, kcalLeft }: { picks: QuickRecipe[]; kcalLeft: number }) {
   const { colors, spacing, radii, typography } = useTheme();
@@ -23,12 +26,15 @@ export function QuickRecipes({ picks, kcalLeft }: { picks: QuickRecipe[]; kcalLe
   return (
     <View style={{ gap: spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
-          Quick recipes
+        <Text style={[typography.label, { flex: 1, color: colors.textSecondary, fontWeight: '700' }]}>
+          Cook something
         </Text>
         {picks.length > 1 ? (
           <Pressable
-            onPress={() => setOffset((value) => value + 1)}
+            onPress={() => {
+              haptics.select();
+              setOffset((value) => value + 1);
+            }}
             accessibilityRole="button"
             accessibilityLabel="Show another recipe"
             hitSlop={10}
@@ -37,17 +43,15 @@ export function QuickRecipes({ picks, kcalLeft }: { picks: QuickRecipe[]; kcalLe
           </Pressable>
         ) : null}
       </View>
-      <Text style={[typography.caption, { color: colors.textMuted, marginTop: -spacing.xs }]}>
-        Fit your {kcalText} kcal left
-      </Text>
-
       {top ? (
-        <Pressable
+        <PressableScale
+          key={top.recipe.id}
           onPress={() => router.push({ pathname: '/quick-recipe', params: { id: top.recipe.id } })}
           accessibilityRole="button"
           accessibilityLabel={`${top.recipe.name}, ${top.recipe.minutes} minutes, ${Math.round(top.kcal)} kcal, ${Math.round(top.proteinG)} grams protein per serving`}
           accessibilityHint="Opens quick recipes"
-          style={({ pressed }) => ({
+          entering={FadeIn.duration(220)}
+          style={{
             flexDirection: 'row',
             alignItems: 'center',
             gap: spacing.md,
@@ -56,8 +60,7 @@ export function QuickRecipes({ picks, kcalLeft }: { picks: QuickRecipe[]; kcalLe
             borderWidth: 1,
             borderColor: colors.cardBorder,
             backgroundColor: colors.surface,
-            opacity: pressed ? 0.85 : 1,
-          })}
+          }}
         >
           <RecipeCircle visual={recipeVisual(top.recipe)} size={56} />
           <View style={{ flex: 1, gap: spacing.xs }}>
@@ -71,7 +74,7 @@ export function QuickRecipes({ picks, kcalLeft }: { picks: QuickRecipe[]; kcalLe
             </View>
           </View>
           <SymbolView name="chevron.right" size={14} tintColor={colors.textMuted} />
-        </Pressable>
+        </PressableScale>
       ) : (
         <Pressable
           onPress={() => router.push('/cook')}

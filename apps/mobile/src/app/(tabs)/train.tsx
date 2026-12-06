@@ -1,9 +1,11 @@
 import { Redirect, router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, ReadinessCard, TrainHeader } from '@/components';
+import { PressableScale } from '@/components/motion';
 import { useTrainingPreferences } from '@/hooks/useTrainingPreferences';
 import { useRemoveExercise, useTodayWorkout } from '@/hooks/useWorkouts';
 import { displayName, muscleLabel } from '@/lib/training';
@@ -60,25 +62,28 @@ function CurrentCard({ exercise, index, onLongPress }: ItemProps) {
             }}
         >
             <Text style={[typography.label, { color: colors.onSetlistCurrent, fontWeight: '700' }]}>{number(index)}</Text>
-            <Text style={[typography.title, { color: colors.onSetlistCurrent }]}>{name}</Text>
+            <Text style={[typography.heading, { fontSize: 24, lineHeight: 30, fontWeight: '800', color: colors.onSetlistCurrent }]}>
+                {name}
+            </Text>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
                 <Text style={[typography.label, { flex: 1, color: colors.onSetlistCurrent }]}>
                     {muscleLabel(exercise.muscles)}
                 </Text>
-                <Pressable
+                <PressableScale
+                    haptic
+                    scale={0.94}
                     onPress={() => openLogger(exercise.workout_id, exercise.id)}
                     accessibilityRole="button"
                     accessibilityLabel={`Start ${name}`}
-                    style={({ pressed }) => ({
+                    style={{
                         paddingHorizontal: spacing.xxl,
                         paddingVertical: 10,
                         borderRadius: radii.pill,
                         backgroundColor: colors.stepper,
-                        opacity: pressed ? 0.8 : 1,
-                    })}
+                    }}
                 >
                     <Text style={[typography.body, { color: colors.stepperText, fontWeight: '600' }]}>Start</Text>
-                </Pressable>
+                </PressableScale>
             </View>
         </Pressable>
     );
@@ -107,7 +112,7 @@ function SetlistRow({ exercise, index, divider, onLongPress }: ItemProps & { div
             })}
         >
             <Text style={[typography.label, { color: colors.textMuted, fontWeight: '700' }]}>{number(index)}</Text>
-            <Text style={[typography.heading, { fontSize: 22, lineHeight: 30, flex: 1, color: colors.text, fontWeight: '800' }]}>{name}</Text>
+            <Text style={[typography.heading, { fontSize: 18, lineHeight: 24, flex: 1, color: colors.text, fontWeight: '700' }]}>{name}</Text>
             {done ? <SymbolView name="checkmark.circle.fill" tintColor={colors.link} size={20} /> : null}
         </Pressable>
     );
@@ -127,7 +132,7 @@ export default function TrainScreen() {
     return (
         <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.headerTrain }}>
             <TrainHeader workout={workout} />
-            <View style={{ width: '90%', alignSelf: 'center', marginTop: -spacing.sm, marginBottom: spacing.lg }}>
+            <View style={{ width: '90%', alignSelf: 'center', marginBottom: spacing.lg }}>
                 <ReadinessCard />
             </View>
 
@@ -169,18 +174,24 @@ export default function TrainScreen() {
                                 {/* the next one up turns into the card in place, the list never reorders */}
                                 {exercises.map((exercise, i) =>
                                     i === currentIndex ? (
-                                        <View key={exercise.id} style={{ marginHorizontal: '-3.4%', marginVertical: spacing.xs }}>
-                                            <CurrentCard exercise={exercise} index={i} onLongPress={() => promptRemove(exercise)} />
-                                        </View>
-                                    ) : (
-                                        <SetlistRow
+                                        <Animated.View
                                             key={exercise.id}
-                                            exercise={exercise}
-                                            index={i}
-                                            onLongPress={() => promptRemove(exercise)}
-                                            // no line touching the card or above the first row
-                                            divider={i > 0 && i - 1 !== currentIndex}
-                                        />
+                                            entering={FadeIn.duration(250)}
+                                            layout={LinearTransition.springify().damping(18)}
+                                            style={{ marginHorizontal: '-3.4%', marginVertical: spacing.xs }}
+                                        >
+                                            <CurrentCard exercise={exercise} index={i} onLongPress={() => promptRemove(exercise)} />
+                                        </Animated.View>
+                                    ) : (
+                                        <Animated.View key={exercise.id} entering={FadeIn.duration(250)} layout={LinearTransition.springify().damping(18)}>
+                                            <SetlistRow
+                                                exercise={exercise}
+                                                index={i}
+                                                onLongPress={() => promptRemove(exercise)}
+                                                // no line touching the card or above the first row
+                                                divider={i > 0 && i - 1 !== currentIndex}
+                                            />
+                                        </Animated.View>
                                     ),
                                 )}
 
