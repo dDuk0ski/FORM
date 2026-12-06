@@ -273,8 +273,9 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                             entering={FadeInDown.springify().damping(18)}
                             exiting={FadeOut.duration(150)}
                             layout={LinearTransition}
-                            style={{ flexDirection: 'row', alignItems: 'center', opacity: 0.5 }}
                         >
+                          {/* faded inside: the entering animation owns the outer view's opacity */}
+                          <View style={{ flexDirection: 'row', alignItems: 'center', opacity: 0.5 }}>
                             <View style={{ flex: 1 }}>
                                 <Text style={[typography.eyebrow, { color: colors.text }]}>
                                     {set.rir === null ? `SET ${i + 1}` : `SET ${i + 1} · ${set.rir} RIR`}
@@ -299,6 +300,7 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                             >
                                 <SymbolView name="checkmark" tintColor={colors.textSecondary} size={12} />
                             </Pressable>
+                          </View>
                         </Animated.View>
                     ))}
 
