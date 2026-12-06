@@ -1,4 +1,4 @@
-import { useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -9,9 +9,11 @@ import {
   type NativeSyntheticEvent,
   useWindowDimensions,
 } from 'react-native';
+import Animated, { FadeOut, ZoomIn } from 'react-native-reanimated';
 
 import { ProgressBar } from '@/components/ProgressBar';
 import { formatNutrientAmount, nutrientCaption, nutrientFraction } from '@/lib/dailyNutrients';
+import { haptics } from '@/lib/haptics';
 import { formatGrams } from '@/lib/nutrition';
 import { useTheme } from '@/theme';
 import type { Macros, MicronutrientFlag } from '@/types/api';
@@ -64,6 +66,24 @@ export function MacroPager({ targets, consumed, remaining, nutrients, flags }: M
   };
   const flagged = new Set(flags.map((flag) => flag.nutrient));
 
+  // A moment of reward: when a log takes protein past its target, the rings pulse, the phone
+  // buzzes and a chip says so for a few seconds. Only on the crossing, never on first load.
+  const proteinHit = targets.protein_g > 0 && consumed.protein_g >= targets.protein_g;
+  const wasHit = useRef(proteinHit);
+  const [pulse, setPulse] = useState(0);
+  const [cheer, setCheer] = useState(false);
+  useEffect(() => {
+    if (proteinHit && !wasHit.current) {
+      haptics.success();
+      setPulse((value) => value + 1);
+      setCheer(true);
+      const timer = setTimeout(() => setCheer(false), 3500);
+      wasHit.current = proteinHit;
+      return () => clearTimeout(timer);
+    }
+    wasHit.current = proteinHit;
+  }, [proteinHit]);
+
   return (
     <View onLayout={onLayout} style={{ gap: spacing.sm }}>
       {width > 0 ? (
@@ -80,7 +100,34 @@ export function MacroPager({ targets, consumed, remaining, nutrients, flags }: M
             onLayout={measure(0)}
             style={{ width, flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}
           >
-            <CalorieRing eaten={consumed.kcal} target={targets.kcal} />
+            <View style={{ alignItems: 'center' }}>
+              <CalorieRing
+                eaten={consumed.kcal}
+                target={targets.kcal}
+                protein={{ eaten: consumed.protein_g, target: targets.protein_g }}
+                carbs={{ eaten: consumed.carb_g, target: targets.carb_g }}
+                pulse={pulse}
+              />
+              {cheer ? (
+                <Animated.View
+                  entering={ZoomIn.springify().damping(12)}
+                  exiting={FadeOut.duration(250)}
+                  accessibilityLiveRegion="polite"
+                  style={{
+                    position: 'absolute',
+                    bottom: -spacing.sm,
+                    paddingHorizontal: spacing.sm,
+                    paddingVertical: 2,
+                    borderRadius: 999,
+                    backgroundColor: colors.macroProtein,
+                  }}
+                >
+                  <Text style={[typography.caption, { color: colors.surface, fontWeight: '700' }]}>
+                    Protein target hit
+                  </Text>
+                </Animated.View>
+              ) : null}
+            </View>
             <View style={{ flex: 1, gap: spacing.sm }}>
               {MACROS.map(({ key, label, tone }) => {
                 const left = remaining[key];

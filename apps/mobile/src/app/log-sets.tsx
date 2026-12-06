@@ -525,10 +525,9 @@ export default function LogSetsScreen() {
                                     finish.mutate(
                                         { id: workout.id, durationMinutes: workoutMinutes(workout), rpe: rpe === null ? null : Number(rpe) },
                                         {
-                                            onSuccess: () => {
-                                                haptics.success();
-                                                router.back();
-                                            },
+                                            // the summary screen plays the success buzz
+                                            onSuccess: () =>
+                                                router.replace({ pathname: '/workout-summary', params: { workoutId: workout.id } }),
                                         },
                                     )
                                 }
