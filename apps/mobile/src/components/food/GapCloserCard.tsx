@@ -170,12 +170,17 @@ export function GapCloserCard({ remaining, refreshKey = 0 }: GapCloserCardProps)
       ) : null}
 
       {best ? (
-        <Animated.View key={best.rank} entering={FadeIn.duration(220)} layout={LAYOUT}>
+        // The picked option rises into the big card; the one it replaces drops to a row.
+        <Animated.View
+          key={best.rank}
+          entering={FadeInDown.springify().damping(16).stiffness(170)}
+          layout={LAYOUT}
+        >
           <Suggestion suggestion={best} disabled={busy} onEat={() => void eat(best)} />
         </Animated.View>
       ) : null}
       {others.map((other) => (
-        <Animated.View key={other.rank} entering={FadeIn.duration(220)} layout={LAYOUT}>
+        <Animated.View key={other.rank} entering={FadeIn.duration(260)} layout={LAYOUT}>
           <Alternative
             suggestion={other}
             disabled={busy}

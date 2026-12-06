@@ -2,10 +2,13 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown, LinearTransition, ZoomIn } from 'react-native-reanimated';
 
 import { Button } from '@/components';
 import { InfoChip, RecipeCircle } from '@/components/cook/RecipeBits';
+import { PressableScale } from '@/components/motion';
 import { QUICK_RECIPE_LIMIT, useQuickRecipes } from '@/hooks/useQuickRecipes';
+import { haptics } from '@/lib/haptics';
 import { formatKcalGrouped } from '@/lib/nutrition';
 import { recipeVisual } from '@/lib/quickRecipe';
 import { useTheme } from '@/theme';
@@ -55,6 +58,7 @@ export default function QuickRecipeSheet() {
   const steps = expanded ? recipe.steps : recipe.steps.slice(0, COLLAPSED_STEPS);
 
   const choose = (next: string) => {
+    haptics.select();
     setChosen(next);
     setExpanded(false);
   };
@@ -82,39 +86,59 @@ export default function QuickRecipeSheet() {
         style={{ height: BIG, alignItems: 'center', justifyContent: 'center' }}
       >
         {left ? (
-          <SideCircle pick={left.recipe} onPress={() => choose(left.recipe.id)} side="left" />
+          <SideCircle
+            key={`left-${left.recipe.id}`}
+            pick={left.recipe}
+            onPress={() => choose(left.recipe.id)}
+            side="left"
+          />
         ) : null}
         {right ? (
-          <SideCircle pick={right.recipe} onPress={() => choose(right.recipe.id)} side="right" />
+          <SideCircle
+            key={`right-${right.recipe.id}`}
+            pick={right.recipe}
+            onPress={() => choose(right.recipe.id)}
+            side="right"
+          />
         ) : null}
-        <View
+        {/* the picked recipe pops in, the old one is replaced rather than slid */}
+        <Animated.View
+          key={recipe.id}
+          entering={ZoomIn.springify().damping(14).stiffness(180)}
           accessible
           accessibilityRole="radio"
           accessibilityState={{ selected: true }}
           accessibilityLabel={recipe.name}
         >
           <RecipeCircle visual={recipeVisual(recipe)} size={BIG} selected />
-        </View>
+        </Animated.View>
       </View>
 
-      <Pressable
-        // Replace, not push: the recipe screen is a full page, not a sheet on top of this one.
-        onPress={() => router.replace({ pathname: '/recipe/[id]', params: { id: recipe.id } })}
-        accessibilityRole="button"
-        accessibilityHint="Opens the full recipe"
-        style={{ alignItems: 'center', gap: spacing.sm }}
-      >
-        <Text style={[typography.title, { color: colors.text, fontSize: 24, textAlign: 'center' }]}>
-          {recipe.name}
-        </Text>
-        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-          <InfoChip label={`${recipe.minutes} min`} />
-          <InfoChip label={`${formatKcalGrouped(Math.round(pick.kcal))} kcal`} />
-          <InfoChip label={`${Math.round(pick.proteinG)} g P`} tone="protein" />
-        </View>
-      </Pressable>
+      <Animated.View key={`name-${recipe.id}`} entering={FadeInDown.duration(260)}>
+        <Pressable
+          // Replace, not push: the recipe screen is a full page, not a sheet on top of this one.
+          onPress={() => router.replace({ pathname: '/recipe/[id]', params: { id: recipe.id } })}
+          accessibilityRole="button"
+          accessibilityHint="Opens the full recipe"
+          style={{ alignItems: 'center', gap: spacing.sm }}
+        >
+          <Text
+            style={[typography.title, { color: colors.text, fontSize: 24, textAlign: 'center' }]}
+          >
+            {recipe.name}
+          </Text>
+          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+            <InfoChip label={`${recipe.minutes} min`} />
+            <InfoChip label={`${formatKcalGrouped(Math.round(pick.kcal))} kcal`} />
+            <InfoChip label={`${Math.round(pick.proteinG)} g P`} tone="protein" />
+          </View>
+        </Pressable>
+      </Animated.View>
 
-      <View
+      <Animated.View
+        key={`steps-${recipe.id}`}
+        entering={FadeIn.duration(300).delay(80)}
+        layout={LinearTransition.springify().damping(20)}
         style={{
           gap: spacing.md,
           padding: spacing.lg,
@@ -172,7 +196,7 @@ export default function QuickRecipeSheet() {
             />
           </Pressable>
         ) : null}
-      </View>
+      </Animated.View>
 
       <Button
         title="Cook Selected Meal"
@@ -198,22 +222,23 @@ function SideCircle({
   side: 'left' | 'right';
 }) {
   return (
-    <Pressable
+    <PressableScale
+      entering={FadeIn.duration(220)}
+      scale={0.92}
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityState={{ selected: false }}
       accessibilityLabel={pick.name}
-      style={({ pressed }) => ({
+      style={{
         position: 'absolute',
         top: (BIG - SMALL) / 2,
         // The inner edge tucks OVERLAP points under the big circle in the middle.
         ...(side === 'left'
           ? { right: '50%', marginRight: BIG / 2 - OVERLAP }
           : { left: '50%', marginLeft: BIG / 2 - OVERLAP }),
-        opacity: pressed ? 0.8 : 1,
-      })}
+      }}
     >
       <RecipeCircle visual={recipeVisual(pick)} size={SMALL} />
-    </Pressable>
+    </PressableScale>
   );
 }

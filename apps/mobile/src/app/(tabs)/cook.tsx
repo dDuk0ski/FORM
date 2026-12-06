@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, SearchInput, SegmentedPill, type PillOption } from '@/components';
@@ -172,8 +173,15 @@ export default function CookScreen() {
                     : 'No recipes match.'}
                 </Text>
               ) : null}
-              {cards.map((card) => (
-                <RecipeRow key={card.recipe.id} card={card} />
+              {/* cards slide into their new order when the filter, search or picks change */}
+              {cards.map((card, index) => (
+                <Animated.View
+                  key={card.recipe.id}
+                  entering={FadeInDown.delay(Math.min(index, 6) * 40).duration(260)}
+                  layout={LinearTransition.springify().damping(20)}
+                >
+                  <RecipeRow card={card} />
+                </Animated.View>
               ))}
             </View>
           )}

@@ -10,6 +10,7 @@ import {
   ProgressTile,
   QuickLog,
   ReadinessTile,
+  WaterTile,
   TodayHeader,
   WeeklyReportLink,
   WhatToEatNext,
@@ -104,8 +105,12 @@ export default function TodayScreen() {
                   nutrients={nutrients.data}
                   flags={flags}
                 />
-                <View style={{ flexDirection: 'row', gap: spacing.md }}>
-                  <ProgressTile />
+                {/* the Figma's pair: weight trend and water, then readiness on its own row */}
+                <View style={{ gap: spacing.md }}>
+                  <View style={{ flexDirection: 'row', gap: spacing.md }}>
+                    <ProgressTile />
+                    <WaterTile />
+                  </View>
                   <ReadinessTile />
                 </View>
                 <WeeklyReportLink />
