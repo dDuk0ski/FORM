@@ -204,4 +204,34 @@ describe('pantry deduction', () => {
     expect(row?.grams).toBeCloseTo(354, 1);
     await pantry.remove(stocked.id);
   });
+
+  it('brings a used-up row back with its expiry date, unit and quantity', async () => {
+    await pantry.add({
+      name: 'Bananas',
+      quantity: 1,
+      unit: 'pcs',
+      expiration_date: '2026-10-20',
+      category: 'produce',
+      grams: 50,
+      food_id: banana.id,
+    });
+    const log = makeLog('pantry-2', at(16, 9));
+    expect(log.grams).toBeGreaterThan(50);
+
+    await service.addLogEntry(log);
+    expect((await pantry.list()).filter((item) => item.food_id === banana.id)).toEqual([]);
+
+    await service.removeLogEntry(log.id);
+    const back = (await pantry.list()).filter((item) => item.food_id === banana.id);
+    expect(back).toHaveLength(1);
+    expect(back[0]).toMatchObject({
+      name: 'Bananas',
+      quantity: 1,
+      unit: 'pcs',
+      expiration_date: '2026-10-20',
+      category: 'produce',
+      grams: 50,
+    });
+    await pantry.remove(back[0]!.id);
+  });
 });

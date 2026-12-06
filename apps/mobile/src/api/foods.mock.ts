@@ -6,6 +6,7 @@ import { hydrateLogEntry } from '@/lib/nutrition';
 import { planTake } from '@/lib/pantryDeduction';
 import { foodsFixture } from '@/mocks/foods';
 import type { FoodId, IsoDate } from '@/types/api';
+import type { PantryItem } from '@/types/pantry';
 import {
   LOG_SOURCES,
   MEAL_TYPES,
@@ -33,27 +34,44 @@ const MOCK_DELAY_MS = 300;
 export const FOOD_LOG_STORAGE_KEY = 'form.mock.food_log.v2';
 
 // What each mock log took from the (in-memory) mock pantry, so a delete can give it back.
-const taken = new Map<string, { food_id: FoodId; grams: number }>();
+// Rows a log used up are kept whole, so a delete brings them back with their expiry date.
+const taken = new Map<string, { food_id: FoodId; grams: number; removed: PantryItem[] }>();
 
 /** Like the food_logs trigger: logging takes the food out of the pantry, up to what is there. */
 async function takeFromPantry(log: NewFoodLog): Promise<void> {
   if (log.source === 'recipe' || taken.has(log.id)) return;
-  const { changes, taken: grams } = planTake(await pantry.list(), log.food_id, log.grams);
+  const items = await pantry.list();
+  const { changes, taken: grams } = planTake(items, log.food_id, log.grams);
+  const removed = items.filter((item) =>
+    changes.some((change) => 'remove' in change && change.id === item.id),
+  );
   for (const change of changes) {
     await ('remove' in change
       ? pantry.remove(change.id)
       : pantry.update(change.id, { grams: change.grams, quantity: change.quantity }));
   }
-  if (grams > 0) taken.set(log.id, { food_id: log.food_id, grams });
+  if (grams > 0) taken.set(log.id, { food_id: log.food_id, grams, removed });
 }
 
-/** Undo a log's deduction: onto the row that expires first, or a new row in grams. */
+/**
+ * Undo a log's deduction, like return_to_pantry: rows it used up come back as they were, and
+ * the rest goes onto the row that expires first, or a new row in grams.
+ */
 async function returnToPantry(logId: string): Promise<void> {
   const took = taken.get(logId);
   if (!took) return;
   taken.delete(logId);
+  const restored = took.removed.reduce((sum, item) => sum + (item.grams ?? 0), 0);
+  await giveBack(took.food_id, took.grams - restored);
+  for (const { id: _id, user_id: _user, ...row } of took.removed) {
+    await pantry.add(row);
+  }
+}
+
+async function giveBack(foodId: FoodId, grams: number): Promise<void> {
+  if (grams <= 0) return;
   const rows = (await pantry.list())
-    .filter((item) => item.food_id === took.food_id && (item.grams ?? 0) > 0)
+    .filter((item) => item.food_id === foodId && (item.grams ?? 0) > 0)
     .sort((a, b) =>
       (a.expiration_date ?? '9999-12-31').localeCompare(b.expiration_date ?? '9999-12-31'),
     );
@@ -61,19 +79,19 @@ async function returnToPantry(logId: string): Promise<void> {
   if (row) {
     const before = row.grams ?? 0;
     await pantry.update(row.id, {
-      grams: Math.round((before + took.grams) * 10) / 10,
-      quantity: Math.round(((row.quantity * (before + took.grams)) / before) * 100) / 100,
+      grams: Math.round((before + grams) * 10) / 10,
+      quantity: Math.round(((row.quantity * (before + grams)) / before) * 100) / 100,
     });
     return;
   }
   await pantry.add({
-    name: findFood(took.food_id)?.name ?? 'Food',
-    quantity: took.grams,
+    name: findFood(foodId)?.name ?? 'Food',
+    quantity: grams,
     unit: 'g',
     expiration_date: null,
     category: null,
-    grams: took.grams,
-    food_id: took.food_id,
+    grams,
+    food_id: foodId,
   });
 }
 
