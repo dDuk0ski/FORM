@@ -10,7 +10,6 @@ const TABS: { name: string; title: string; icon: SFSymbol }[] = [
   { name: 'pantry', title: 'Pantry', icon: 'basket' },
   { name: 'cook', title: 'Cook', icon: 'fork.knife' },
   { name: 'train', title: 'Train', icon: 'dumbbell' },
-  { name: 'profile', title: 'Profile', icon: 'person.crop.circle' },
 ];
 
 export default function TabLayout() {

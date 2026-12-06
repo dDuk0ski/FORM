@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { BodyMetricsError } from '@/api/bodyMetrics';
 import { ProfileError } from '@/api/profile';
 import { Card, ErrorState, LoadingState } from '@/components';
 import { softShadow } from '@/components/food';
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
+import { useToday } from '@/hooks/useToday';
 import { useAppearance, type AppearanceChoice } from '@/lib/appearance';
 import { errorMessage } from '@/lib/errors';
 import { haptics } from '@/lib/haptics';
+import { formatKcalGrouped } from '@/lib/nutrition';
 import { useTheme } from '@/theme';
 import type { Units } from '@/types/bodyMetrics';
 import type { Goal } from '@/types/setup';
@@ -185,6 +187,64 @@ export function AppearanceCard() {
           }
         }}
       />
+    </ProfileCard>
+  );
+}
+
+/**
+ * Today's daily targets and where they came from: a starting estimate from the profile
+ * (Mifflin-St Jeor), or the adaptive model once there are enough logged days.
+ */
+export function TargetsCard() {
+  const { colors, spacing, typography } = useTheme();
+  const today = useToday();
+
+  if (today.isPending) {
+    return (
+      <ProfileCard title="Daily targets">
+        <LoadingState label="Loading your targets…" />
+      </ProfileCard>
+    );
+  }
+  if (today.isError || !today.data) {
+    return (
+      <ProfileCard title="Daily targets">
+        <ErrorState
+          title="Couldn't load your targets"
+          message="Try again in a moment."
+          onRetry={() => void today.refetch()}
+        />
+      </ProfileCard>
+    );
+  }
+
+  const { targets, target_source, tdee_estimate } = today.data;
+  const rows: { label: string; value: string; color: keyof typeof colors }[] = [
+    { label: 'Calories', value: `${formatKcalGrouped(Math.round(targets.kcal))} kcal`, color: 'progressGood' },
+    { label: 'Protein', value: `${Math.round(targets.protein_g)} g`, color: 'macroProtein' },
+    { label: 'Carbs', value: `${Math.round(targets.carb_g)} g`, color: 'macroCarbs' },
+    { label: 'Fat', value: `${Math.round(targets.fat_g)} g`, color: 'macroFat' },
+  ];
+  const adaptive = target_source === 'adaptive';
+
+  return (
+    <ProfileCard title="Daily targets">
+      <View style={{ gap: spacing.sm }}>
+        {rows.map((row) => (
+          <View key={row.label} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors[row.color] }} />
+            <Text style={[typography.body, { flex: 1, color: colors.text }]}>{row.label}</Text>
+            <Text style={[typography.body, { color: colors.text, fontWeight: '600', fontVariant: ['tabular-nums'] }]}>
+              {row.value}
+            </Text>
+          </View>
+        ))}
+      </View>
+      <Text style={[typography.label, { color: colors.textMuted }]}>
+        {adaptive
+          ? `Adapting to your log. Your estimated burn is ${formatKcalGrouped(Math.round(tdee_estimate))} kcal a day.`
+          : 'Starting estimate from your profile. It adapts after 2-3 weeks of logging.'}
+      </Text>
     </ProfileCard>
   );
 }

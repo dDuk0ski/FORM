@@ -22,7 +22,6 @@ const ICONS: Record<string, { icon: SFSymbol; title: string }> = {
   pantry: { icon: 'basket.fill', title: 'Pantry' },
   cook: { icon: 'fork.knife', title: 'Cook' },
   train: { icon: 'dumbbell.fill', title: 'Train' },
-  profile: { icon: 'person.crop.circle', title: 'Profile' },
 };
 
 const BAR_HEIGHT = 64;

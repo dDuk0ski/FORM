@@ -7,7 +7,7 @@ import { auth } from '@/api/auth';
 import { ProfileError, profileService } from '@/api/profile';
 import { PROFILE_GOAL_STORAGE_KEY } from '@/api/profile.mock';
 import { mockSetup } from '@/api/setup.mock';
-import ProfileScreen from '@/app/(tabs)/profile';
+import ProfileScreen from '@/app/profile';
 import { APPEARANCE_STORAGE_KEY } from '@/lib/appearance';
 import { createWrapper } from '@/test-utils/providers';
 
@@ -47,10 +47,12 @@ afterEach(() => {
 });
 
 describe('Profile: layout', () => {
-  it('shows only settings: Goal, Units and Appearance cards, then Sign out last', async () => {
+  it('shows targets, then Goal, Units and Appearance, then Sign out last', async () => {
     await open();
+    await screen.findByText('Calories');
     expect(screen.getAllByRole('header').map((node) => node.props.children)).toEqual([
       'Profile',
+      'Daily targets',
       'Goal',
       'Units',
       'Appearance',
@@ -199,5 +201,15 @@ describe('Profile: Appearance card', () => {
     await fireEvent.press(pill('Dark'));
     expect(screen.getByRole('radio', { name: 'Dark', checked: true })).toBeOnTheScreen();
     expect(await AsyncStorage.getItem(APPEARANCE_STORAGE_KEY)).toBe('dark');
+  });
+});
+
+describe('Profile: Daily targets card', () => {
+  it('shows the targets from GET /today and where they come from', async () => {
+    await open();
+    // mock mode with no setup: the sample day's targets, which are adaptive
+    expect(await screen.findByText('2,680 kcal')).toBeOnTheScreen();
+    expect(screen.getByText('175 g')).toBeOnTheScreen();
+    expect(screen.getByText(/Adapting to your log/)).toBeOnTheScreen();
   });
 });

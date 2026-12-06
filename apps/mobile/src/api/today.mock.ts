@@ -27,8 +27,11 @@ export async function mockToday(): Promise<TodayResponse> {
   const targets: Macros = chosen
     ? { kcal: chosen.calories, protein_g: chosen.proteinG, carb_g: chosen.carbsG, fat_g: chosen.fatG }
     : todayFixture.targets;
+  // targets picked in setup are a starting estimate (Mifflin-St Jeor), not sample values
+  const { stub, ...rest } = todayFixture;
+  const base = chosen ? { ...rest, target_source: 'formula' as const } : { ...rest, stub };
   return {
-    ...todayFixture,
+    ...base,
     targets,
     consumed,
     remaining: {

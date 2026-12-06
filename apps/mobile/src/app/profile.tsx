@@ -1,9 +1,11 @@
+import { router } from 'expo-router';
 import { Alert, Text } from 'react-native';
 
 import { Button } from '@/components';
 import {
   AppearanceCard,
   GoalCard,
+  TargetsCard,
   ProfileDataSourceNotice,
   ProfileLayout,
   UnitsCard,
@@ -11,7 +13,7 @@ import {
 import { useSignOut } from '@/hooks/useSession';
 import { useTheme } from '@/theme';
 
-// Profile: settings only, goal, units, appearance and sign out. Weight and progress live on Today
+// Profile, opened from the avatar on Today: targets, goal, units, appearance and sign out. Weight and progress live on Today
 // (Quick log weigh-in and the Progress tile), so they are not repeated here.
 // Goal and units are edited here (docs/PROFILE.md); the cards live in src/components/profile.
 // TODO(Profile): edit profiles row (sex, birth_date, height_cm,
@@ -33,8 +35,9 @@ export default function ProfileScreen() {
   };
 
   return (
-    <ProfileLayout title="Profile" subtitle="Your goal, units and look">
+    <ProfileLayout title="Profile" subtitle="Your targets and settings" onBack={() => router.back()}>
       <ProfileDataSourceNotice />
+      <TargetsCard />
       <GoalCard />
       <UnitsCard />
       <AppearanceCard />

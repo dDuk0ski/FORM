@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 
 import { bodyMetricsService } from '@/api/bodyMetrics';
 import { PROFILE_DATA_SOURCE, profileService } from '@/api/profile';
-import ProfileScreen from '@/app/(tabs)/profile';
+import ProfileScreen from '@/app/profile';
 import { createWrapper } from '@/test-utils/providers';
 
 // The Profile tab in REAL mode (EXPO_PUBLIC_USE_MOCKS=0). The services are spied on, so
