@@ -17,7 +17,7 @@ it('renders the Today tab with mocked data', async () => {
   // findBy waits: the root layout renders nothing until the session check resolves.
   expect(await screen.findByRole('header', { name: 'Today' })).toBeOnTheScreen();
   expect(
-    await screen.findByLabelText('2,068 of 2,680 calories eaten'),
+    await screen.findByLabelText('0 of 2,680 calories eaten'),
   ).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Quick add' })).toBeOnTheScreen();
 });

@@ -2,7 +2,6 @@ import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
 import { auth } from '@/api/auth';
 import { onboarding } from '@/api/onboarding';
-import { pantry } from '@/api/pantry';
 
 beforeEach(() => {
   jest
@@ -14,8 +13,8 @@ beforeEach(() => {
 it('opens the Quick Recipe sheet from Today and picks another recipe', async () => {
   await renderRouter('src/app');
 
-  // The mock pantry covers two recipes that fit the 612 kcal left; highest protein first.
-  expect(await screen.findByText(/612 kcal and 48 g protein left today/)).toBeOnTheScreen();
+  // The mock pantry covers recipes that fit the day (nothing logged yet); highest protein first.
+  expect(await screen.findByText(/2,680 kcal and 175 g protein left today/)).toBeOnTheScreen();
   const card = await screen.findByRole('button', { name: /^Pineapple Chicken, 33 minutes/ });
   await fireEvent.press(card);
 
@@ -37,7 +36,7 @@ it('sets the batch on the recipe screen and starts cooking it', async () => {
   await renderRouter('src/app', { initialUrl: `/recipe/${pineappleChicken}` });
 
   // One serving's effect on the day; how many are eaten is asked at the end of cooking.
-  expect(await screen.findByText(/^Fits your day · leaves 283 kcal/)).toBeOnTheScreen();
+  expect(await screen.findByText(/^Fits your day · leaves 2,351 kcal/)).toBeOnTheScreen();
   const start = await screen.findByText(/^Start cooking · \d+ servings?$/);
   const servings = Number(/· (\d+)/.exec(String(start.props.children))?.[1]);
 

@@ -1,4 +1,5 @@
-import { Text } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 
 import { env } from '@/api/env';
 import { ErrorState, LoadingState } from '@/components';
@@ -6,6 +7,7 @@ import { useDailyNutrition, useRemoveLogEntry } from '@/hooks/useFoodLog';
 import { useToday } from '@/hooks/useToday';
 import { errorMessage } from '@/lib/errors';
 import { todayLocal } from '@/lib/dates';
+import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme';
 import type { IsoDate } from '@/types/api';
 
@@ -14,6 +16,9 @@ import { FoodLogList } from './FoodLogList';
 
 export const SAMPLE_TARGETS_NOTE =
   'Targets are sample values until the nutrition service is connected.';
+/** How long a removed entry can be brought back before it is actually removed. */
+export const UNDO_MS = 5000;
+
 export const ESTIMATE_TARGETS_NOTE =
   'Starting estimate from your profile. It adapts after 2-3 weeks of logging.';
 
@@ -32,11 +37,54 @@ export function TodayNutrition({
   /** Passed to the Nutrition card; off where the screen header shows "kcal left". */
   showHeadline?: boolean;
 }) {
-  const { colors, typography } = useTheme();
+  const { colors, radii, spacing, typography } = useTheme();
   const day = date ?? todayLocal();
   const { entries, totals, isLoading, isError, error, refetch } = useDailyNutrition(day);
   const today = useToday();
   const remove = useRemoveLogEntry();
+
+  // Remove waits a few seconds so it can be undone: the row hides at once, and the entry is only
+  // removed when the timer runs out, another entry is removed, or the screen closes.
+  const [pending, setPending] = useState<{ id: string; name: string } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingRef = useRef(pending);
+  const mutateRef = useRef(remove.mutate);
+  useEffect(() => {
+    pendingRef.current = pending;
+    mutateRef.current = remove.mutate;
+  });
+  const commit = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    const current = pendingRef.current;
+    if (current) mutateRef.current(current.id);
+    pendingRef.current = null;
+    setPending(null);
+  };
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+      const current = pendingRef.current;
+      if (current) mutateRef.current(current.id);
+    },
+    [],
+  );
+  const startRemove = (entryId: string) => {
+    commit();
+    const entry = entries.find((e) => e.id === entryId);
+    const next = { id: entryId, name: entry?.food_name ?? 'Entry' };
+    pendingRef.current = next;
+    setPending(next);
+    haptics.tap();
+    timer.current = setTimeout(commit, UNDO_MS);
+  };
+  const undo = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    pendingRef.current = null;
+    setPending(null);
+    haptics.select();
+  };
 
   if (isLoading) {
     return <LoadingState label="Loading your log…" />;
@@ -74,9 +122,31 @@ export function TodayNutrition({
         targetsNote={targetsNote}
         showHeadline={showHeadline}
       />
+      {pending ? (
+        <View
+          accessibilityLiveRegion="polite"
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: spacing.md,
+            paddingVertical: spacing.sm,
+            paddingHorizontal: spacing.md,
+            borderRadius: radii.pill,
+            backgroundColor: colors.text,
+          }}
+        >
+          <Text numberOfLines={1} style={[typography.label, { flex: 1, color: colors.background }]}>
+            Removed {pending.name}
+          </Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Undo removing ${pending.name}`} hitSlop={8} onPress={undo}>
+            <Text style={[typography.label, { color: colors.background, fontWeight: '700' }]}>Undo</Text>
+          </Pressable>
+        </View>
+      ) : null}
       <FoodLogList
-        entries={entries}
-        onRemove={(entryId) => remove.mutate(entryId)}
+        entries={pending ? entries.filter((entry) => entry.id !== pending.id) : entries}
+        onRemove={startRemove}
         removingId={remove.isPending ? (remove.variables ?? null) : null}
       />
       {remove.isError ? (

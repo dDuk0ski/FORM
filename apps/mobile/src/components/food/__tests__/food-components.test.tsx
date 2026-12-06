@@ -421,3 +421,41 @@ describe('FoodLogList meal tabs', () => {
     expect(screen.queryByTestId(/^meal-icon-/, { includeHiddenElements: true })).toBeNull();
   });
 });
+
+describe('TodayNutrition remove with undo', () => {
+  async function seedBanana() {
+    await foodService.addLogEntry(
+      buildServingLog({
+        id: 'le_undo',
+        food: banana,
+        serving: banana.servings[0]!,
+        quantity: 1,
+        loggedAt: new Date().toISOString(),
+        meal: 'snack',
+      }),
+    );
+  }
+
+  it('hides the entry at once and brings it back on Undo, without removing it', async () => {
+    await seedBanana();
+    const remove = jest.spyOn(foodService, 'removeLogEntry');
+    await renderWithProviders(<TodayNutrition />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Remove Banana, raw' }));
+
+    expect(screen.queryByLabelText('Remove Banana, raw')).toBeNull();
+    expect(screen.getByText('Removed Banana, raw')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo removing Banana, raw' }));
+    expect(await screen.findByLabelText('Remove Banana, raw')).toBeOnTheScreen();
+    expect(remove).not.toHaveBeenCalled();
+    await expect(foodService.listLogEntries(todayLocal())).resolves.toHaveLength(1);
+  });
+
+  it('removes the entry for real once the screen closes', async () => {
+    await seedBanana();
+    const { unmount } = await renderWithProviders(<TodayNutrition />);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Remove Banana, raw' }));
+    await unmount();
+    await waitFor(() => expect(foodService.listLogEntries(todayLocal())).resolves.toHaveLength(0));
+  });
+});

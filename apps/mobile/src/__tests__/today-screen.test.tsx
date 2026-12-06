@@ -21,7 +21,7 @@ it('shows the brief and macros, and quick add from the tab bar', async () => {
   ).toBeOnTheScreen();
   expect(screen.getByText('Low magnesium')).toBeOnTheScreen();
 
-  expect(screen.getByText('48 g left')).toBeOnTheScreen();
+  expect(screen.getByText('175 g left')).toBeOnTheScreen();
 
   // Quick log lives behind the tab bar's + now.
   await fireEvent.press(screen.getByRole('button', { name: 'Quick add' }));

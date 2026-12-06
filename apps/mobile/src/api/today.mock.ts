@@ -7,8 +7,9 @@ import { foodService } from './foods';
 import { setupApi } from './setup';
 
 /**
- * GET /today in mock mode, so the demo day responds: the fixture's day so far, plus whatever was
- * logged today in the (mock) food log, against the targets chosen in setup when there are any.
+ * GET /today in mock mode, so the demo day responds: what was logged today in the (mock) food log,
+ * against the targets chosen in setup when there are any. Only the log counts, so Today and the Log
+ * food screen always show the same total.
  */
 export async function mockToday(): Promise<TodayResponse> {
   const [entries, setup] = await Promise.all([
@@ -16,12 +17,11 @@ export async function mockToday(): Promise<TodayResponse> {
     setupApi.get().catch(() => ({})),
   ]);
   const logged = sumMacros(entries.map((entry) => entry.nutrients));
-  const base = todayFixture.consumed;
   const consumed: Macros = {
-    kcal: base.kcal + (logged.kcal.value ?? 0),
-    protein_g: base.protein_g + (logged.protein_g.value ?? 0),
-    carb_g: base.carb_g + (logged.carb_g.value ?? 0),
-    fat_g: base.fat_g + (logged.fat_g.value ?? 0),
+    kcal: logged.kcal.value ?? 0,
+    protein_g: logged.protein_g.value ?? 0,
+    carb_g: logged.carb_g.value ?? 0,
+    fat_g: logged.fat_g.value ?? 0,
   };
   const chosen = 'targets' in setup ? setup.targets : undefined;
   const targets: Macros = chosen
