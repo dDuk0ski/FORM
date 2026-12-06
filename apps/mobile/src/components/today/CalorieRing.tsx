@@ -26,8 +26,8 @@ type CalorieRingProps = {
 };
 
 const SEGMENT_W = 4;
-const SEGMENT_H = 10;
-const GAP = 4;
+const SEGMENT_H = 8;
+const GAP = 3;
 
 // Concentric rings of short segments, drawn with plain Views (no SVG library is installed):
 // calories outside, protein and carbs inside. Each fills to its share of the target and sweeps
@@ -38,7 +38,7 @@ export function CalorieRing({
   protein,
   carbs,
   pulse = 0,
-  size = 132,
+  size = 156,
 }: CalorieRingProps) {
   const { colors, typography } = useTheme();
   const shown = useCountUp(eaten);
@@ -81,7 +81,7 @@ export function CalorieRing({
       ))}
       <Text
         style={{
-          fontSize: 20,
+          fontSize: 18,
           fontWeight: '700',
           color: colors.text,
           fontVariant: ['tabular-nums'],
