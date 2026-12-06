@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
+import { NUMBER_PAD_DONE } from '@/components/NumberPadDone';
 
 import { Button } from '@/components/Button';
 import { parseBarcode } from '@/lib/barcode';
@@ -62,6 +63,7 @@ export function BarcodeEntry({ onSubmit, disabled = false }: BarcodeEntryProps) 
             placeholder="8, 12 or 13 digits"
             placeholderTextColor={scannerColors.fieldPlaceholder}
             keyboardType="number-pad"
+            inputAccessoryViewID={NUMBER_PAD_DONE}
             returnKeyType="search"
             autoCorrect={false}
             autoCapitalize="none"

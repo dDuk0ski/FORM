@@ -1,5 +1,6 @@
 import { Text, TextInput, View } from 'react-native';
 
+import { NUMBER_PAD_DONE } from '@/components/NumberPadDone';
 import { useTheme } from '@/theme';
 
 type MeasurementFieldProps = {
@@ -38,6 +39,7 @@ export function MeasurementField({
           value={value}
           onChangeText={onChangeText}
           keyboardType="decimal-pad"
+          inputAccessoryViewID={NUMBER_PAD_DONE}
           inputMode="decimal"
           selectTextOnFocus
           placeholder="0.0"

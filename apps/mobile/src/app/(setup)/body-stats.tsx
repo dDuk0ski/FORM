@@ -8,7 +8,7 @@ import { router } from 'expo-router';
 import { useSaveSetupStep } from '@/hooks/useSetup';
 import type { ActivityLevel, Goal } from '@/types/setup';
 import { radii, spacing, typography, useTheme, withAlpha } from '@/theme';
-import { Button } from '@/components';
+import { Button, NUMBER_PAD_DONE } from '@/components';
 
 const TOTAL_STEPS = 3;
 const CURRENT_STEP = 2;
@@ -208,6 +208,7 @@ export default function SetupBodyStatsScreen() {
                                                         placeholder={input.placeholder}
                                                         placeholderTextColor={withAlpha(colors.textMuted, 0.5)}
                                                         keyboardType="number-pad"
+                                                        inputAccessoryViewID={NUMBER_PAD_DONE}
                                                         maxLength={input.maxLength}
                                                         selectTextOnFocus
                                                         accessibilityLabel={`${field.label} ${input.suffix}`}

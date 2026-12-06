@@ -2,9 +2,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { NumberPadDone } from '@/components/NumberPadDone';
 import { useOnboardingStatus } from '@/hooks/useOnboarding';
-
 import { useSession } from '@/hooks/useSession';
 import { radii, useTheme } from '@/theme';
 
@@ -86,9 +87,12 @@ export default function RootLayout() {
   const [queryClient] = useState(() => new QueryClient());
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <StatusBar style="auto" />
-      <RootNavigator />
-    </QueryClientProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <QueryClientProvider client={queryClient}>
+        <StatusBar style="auto" />
+        <RootNavigator />
+        <NumberPadDone />
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }

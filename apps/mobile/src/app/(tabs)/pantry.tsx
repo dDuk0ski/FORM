@@ -5,8 +5,10 @@ import { ActivityIndicator, FlatList, Pressable, ScrollView, Text, TextInput, Vi
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, OptionPills, type PillOption } from '@/components';
+import { PressableScale } from '@/components/motion';
 import { useFood } from '@/hooks/useFoodSearch';
 import { usePantry } from '@/hooks/usePantry';
+import { formatKcalGrouped } from '@/lib/nutrition';
 import { categoryIcon, expiresInLabel, formatAmount, freshness, freshnessLevel, servingKcal } from '@/lib/pantry';
 import { useTheme } from '@/theme';
 import type { PantryItem } from '@/types/pantry';
@@ -31,7 +33,16 @@ function PantryCard({ item }: { item: PantryItem }) {
   const { colors, spacing, radii, typography } = useTheme();
   const level = freshnessLevel(item.expiration_date);
   const food = useFood(item.food_id ?? undefined);
-  const kcal = food.data ? servingKcal(food.data) : null;
+  // Calories in what is on the shelf when the grams are known, else per serving. Nothing at
+  // all for a food without nutrient data, rather than a dash that looks like a broken value.
+  const per100 = food.data?.macros_per_100g.kcal ?? null;
+  const serving = food.data ? servingKcal(food.data) : null;
+  const kcalLabel =
+    per100 !== null && item.grams
+      ? `${formatKcalGrouped(Math.round((per100 * item.grams) / 100))} kcal`
+      : serving
+        ? `${serving.kcal} kcal / ${serving.per}`
+        : null;
   // expired fills the bar in dark red instead of showing it empty
   const fill = level === 'expired' ? 1 : freshness(item.expiration_date);
   const barColor =
@@ -44,11 +55,11 @@ function PantryCard({ item }: { item: PantryItem }) {
           : colors.progressGood;
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={`Edit ${item.name}, ${item.quantity} ${item.unit}`}
       onPress={() => router.push({ pathname: '/pantry-item', params: { id: item.id } })}
-      style={({ pressed }) => ({
+      style={{
         flex: 1,
         height: 170,
         padding: spacing.md,
@@ -60,8 +71,7 @@ function PantryCard({ item }: { item: PantryItem }) {
         shadowOpacity: 0.06,
         shadowRadius: 12,
         shadowOffset: { width: 0, height: 4 },
-        opacity: pressed ? 0.8 : 1,
-      })}
+      }}
     >
       {/* circle that stretches into a pill for longer labels */}
       <View
@@ -90,7 +100,9 @@ function PantryCard({ item }: { item: PantryItem }) {
 
       <View style={{ width: '90%', alignSelf: 'center', gap: spacing.xs }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <Text style={[typography.caption, { color: colors.textMuted }]}>{`Kcal: ${kcal?.kcal ?? '–'}`}</Text>
+          <Text numberOfLines={1} style={[typography.caption, { flexShrink: 1, color: colors.textMuted }]}>
+            {kcalLabel ?? ''}
+          </Text>
           {item.expiration_date ? (
             <Text
               style={[
@@ -111,7 +123,7 @@ function PantryCard({ item }: { item: PantryItem }) {
           <View style={{ width: `${fill * 100}%`, height: '100%', borderRadius: radii.pill, backgroundColor: barColor }} />
         </View>
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 

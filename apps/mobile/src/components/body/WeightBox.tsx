@@ -1,5 +1,6 @@
 import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { NUMBER_PAD_DONE } from '@/components/NumberPadDone';
 import { WEIGHT_STEPS } from '@/lib/weighIn';
 import { useTheme } from '@/theme';
 
@@ -38,6 +39,7 @@ export function WeightBox({
           value={value}
           onChangeText={onChangeText}
           keyboardType="decimal-pad"
+          inputAccessoryViewID={NUMBER_PAD_DONE}
           inputMode="decimal"
           selectTextOnFocus
           placeholder={placeholder}

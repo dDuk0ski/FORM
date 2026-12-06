@@ -4,7 +4,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { SymbolView } from 'expo-symbols';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
-import { Button, OptionPills, SegmentedPill, type PillOption } from '@/components';
+import { Button, OptionPills, SegmentedPill, type PillOption, NUMBER_PAD_DONE } from '@/components';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useFood, useFoodSearch } from '@/hooks/useFoodSearch';
 import {
@@ -441,6 +441,7 @@ function PantryItemForm({ item }: { item?: PantryItem }) {
               value={quantity}
               onChangeText={setQuantity}
               keyboardType="decimal-pad"
+              inputAccessoryViewID={NUMBER_PAD_DONE}
               maxLength={6}
               accessibilityLabel="Quantity"
               selectTextOnFocus
@@ -489,6 +490,7 @@ function PantryItemForm({ item }: { item?: PantryItem }) {
               value={calories}
               onChangeText={setCalories}
               keyboardType="number-pad"
+              inputAccessoryViewID={NUMBER_PAD_DONE}
               maxLength={4}
               placeholder={found ? String(found.kcal) : '0'}
               placeholderTextColor={colors.textMuted}

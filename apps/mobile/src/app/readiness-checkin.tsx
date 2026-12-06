@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Keyboard, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, SegmentedPill, type PillOption } from '@/components';
+import { Button, SegmentedPill, type PillOption, NUMBER_PAD_DONE } from '@/components';
 import { useSaveCheckin, useTodayCheckin } from '@/hooks/useReadiness';
 import { useTheme } from '@/theme';
 import type { ReadinessCheckin } from '@/types/readiness';
@@ -137,6 +137,7 @@ function CheckinForm({ initial }: { initial: Form }) {
                                     value={form.sleep}
                                     onChangeText={(text) => setForm((f) => ({ ...f, sleep: text }))}
                                     keyboardType="decimal-pad"
+                                    inputAccessoryViewID={NUMBER_PAD_DONE}
                                     selectTextOnFocus
                                     maxLength={4}
                                     accessibilityLabel="Hours of sleep last night"

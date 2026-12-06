@@ -10,7 +10,7 @@ import { useSaveSetupStep, useSetup } from '@/hooks/useSetup';
 import { startingCalories } from '@/lib/startingTargets';
 import type { MacroPreset as Preset } from '@/types/setup';
 import { radii, spacing, typography, useTheme, withAlpha } from '@/theme';
-import { Button } from '@/components';
+import { Button, NUMBER_PAD_DONE } from '@/components';
 
 // TODO(setup): replace placeholder preset % and MIN_CALORIES with agreed upon constants
 // Shown only for the moment before the earlier steps load; then the real estimate replaces it.
@@ -254,6 +254,7 @@ export default function SetupTargetsScreen() {
                                         }}
                                         onBlur={commitCalories}
                                         keyboardType="number-pad"
+                                        inputAccessoryViewID={NUMBER_PAD_DONE}
                                         maxLength={4}
                                         selectTextOnFocus
                                         accessibilityLabel="Daily calories"

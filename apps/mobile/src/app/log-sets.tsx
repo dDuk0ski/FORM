@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, SegmentedPill, type PillOption } from '@/components';
+import { Button, SegmentedPill, type PillOption, NUMBER_PAD_DONE } from '@/components';
 import { useNextSet } from '@/hooks/useNextSet';
 import { useFinishWorkout, useLogSet, useRemoveSet, useWorkout } from '@/hooks/useWorkouts';
 import {
@@ -201,6 +201,7 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                         value={form[key]}
                         onChangeText={(text) => setForm((f) => ({ ...f, [key]: text }))}
                         keyboardType={key === 'weight' ? 'decimal-pad' : 'number-pad'}
+                        inputAccessoryViewID={NUMBER_PAD_DONE}
                         maxLength={key === 'weight' ? 6 : 3}
                         selectTextOnFocus
                         accessibilityLabel={label}
