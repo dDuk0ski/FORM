@@ -11,10 +11,13 @@ import { InfoChip } from '@/components/cook/RecipeBits';
 import { RoundBackButton } from '@/components/food';
 import { usePantry } from '@/hooks/usePantry';
 import { useRecipe } from '@/hooks/useRecipes';
+import { useShoppingList, useUpdateShoppingList } from '@/hooks/useShoppingList';
 import { useToday } from '@/hooks/useToday';
 import { formatKcalGrouped } from '@/lib/nutrition';
 import { fitsYourDay, recipeVisual } from '@/lib/quickRecipe';
-import { matchRecipe, pantryStock, shortFoodName } from '@/lib/recipes';
+import { haptics } from '@/lib/haptics';
+import { matchRecipe, pantryStock, shortFoodName, type IngredientStatus } from '@/lib/recipes';
+import { isOnList } from '@/lib/shoppingList';
 import { useTheme, type ColorTokens } from '@/theme';
 import { DURATION, EASE_OUT, enterUp } from '@/lib/motion';
 
@@ -34,6 +37,9 @@ export default function RecipeScreen() {
   const { recipe, isPending, error } = useRecipe(id);
   const pantry = usePantry();
   const today = useToday();
+  const shopping = useShoppingList();
+  const { mutate: updateList } = useUpdateShoppingList();
+  const list = shopping.data ?? [];
   // The batch defaults to the recipe's own size once it loads.
   const [batchChoice, setBatch] = useState<number | null>(null);
   const [tab, setTab] = useState<Tab>('ingredients');
@@ -63,6 +69,23 @@ export default function RecipeScreen() {
   const missing = match.total - match.haveCount;
   const visual = recipeVisual(recipe);
   const remaining = today.data?.remaining;
+  const missingItems = match.ingredients.filter((status) => !status.enough);
+  const unlisted = missingItems.filter((status) => !isOnList(list, status.ingredient.food_id));
+  const allListed = unlisted.length === 0;
+  const listItem = (status: IngredientStatus) => ({
+    name: shortFoodName(status.ingredient.food_name),
+    food_id: status.ingredient.food_id,
+    grams: status.needed - status.have,
+    recipe_name: recipe.name,
+  });
+  const toggleListed = (status: IngredientStatus) => {
+    haptics.select();
+    updateList({ type: 'toggleFood', item: listItem(status) });
+  };
+  const addAllMissing = () => {
+    haptics.select();
+    updateList({ type: 'addMany', items: unlisted.map(listItem) });
+  };
   const startCooking = () =>
     router.push({ pathname: '/cooking/[id]', params: { id: recipe.id, made: String(made) } });
 
@@ -177,44 +200,72 @@ export default function RecipeScreen() {
                   compact
                 />
               </View>
-              {match.ingredients.map((status) => (
-                <View
-                  key={status.ingredient.id}
-                  accessible
-                  accessibilityLabel={`${shortFoodName(status.ingredient.food_name)}, ${Math.round(status.needed)} grams, ${status.enough ? 'in your pantry' : 'not in your pantry'}`}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: spacing.md,
-                    paddingVertical: spacing.md - 2,
-                    borderBottomWidth: 1,
-                    borderBottomColor: colors.cardBorder,
-                  }}
-                >
-                  <SymbolView
-                    name={status.enough ? 'checkmark.circle.fill' : 'plus.circle'}
-                    tintColor={status.enough ? colors.foodTabSage : colors.missingIngredient}
-                    size={22}
-                  />
+              {match.ingredients.map((status) => {
+                const name = shortFoodName(status.ingredient.food_name);
+                const listed = !status.enough && isOnList(list, status.ingredient.food_id);
+                return (
                   <View
+                    key={status.ingredient.id}
+                    accessible={status.enough}
+                    accessibilityLabel={`${name}, ${Math.round(status.needed)} grams, in your pantry`}
                     style={{
-                      flex: 1,
                       flexDirection: 'row',
                       alignItems: 'center',
-                      flexWrap: 'wrap',
-                      gap: spacing.sm,
+                      gap: spacing.md,
+                      paddingVertical: spacing.md - 2,
+                      borderBottomWidth: 1,
+                      borderBottomColor: colors.cardBorder,
                     }}
                   >
-                    <Text style={[typography.body, { color: colors.text, fontWeight: '600' }]}>
-                      {shortFoodName(status.ingredient.food_name)}
+                    {status.enough ? (
+                      <SymbolView name="checkmark.circle.fill" tintColor={colors.foodTabSage} size={22} />
+                    ) : (
+                      // missing: tap the plus to put it on the shopping list, it turns into a bag
+                      <Pressable
+                        onPress={() => toggleListed(status)}
+                        hitSlop={10}
+                        accessibilityRole="button"
+                        accessibilityLabel={
+                          listed
+                            ? `${name}, on your shopping list. Tap to remove`
+                            : `${name}, ${Math.round(status.needed)} grams, not in your pantry. Add to shopping list`
+                        }
+                      >
+                        <Animated.View
+                          key={listed ? 'bag' : 'plus'}
+                          entering={ZoomIn.duration(DURATION.base).easing(EASE_OUT)}
+                          style={{ width: 22, height: 22, alignItems: 'center', justifyContent: 'center' }}
+                        >
+                          <SymbolView
+                            name={listed ? 'bag.fill' : 'plus.circle'}
+                            tintColor={colors.missingIngredient}
+                            size={listed ? 19 : 22}
+                          />
+                        </Animated.View>
+                      </Pressable>
+                    )}
+                    <View
+                      style={{
+                        flex: 1,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: spacing.sm,
+                      }}
+                    >
+                      <Text style={[typography.body, { color: colors.text, fontWeight: '600' }]}>
+                        {name}
+                      </Text>
+                      {status.enough ? null : (
+                        <InfoChip small tone="missing" label={listed ? 'On your list' : 'Not in pantry'} />
+                      )}
+                    </View>
+                    <Text style={[typography.label, { color: colors.textSecondary }]}>
+                      {Math.round(status.needed)} g
                     </Text>
-                    {status.enough ? null : <InfoChip small tone="missing" label="Not in pantry" />}
                   </View>
-                  <Text style={[typography.label, { color: colors.textSecondary }]}>
-                    {Math.round(status.needed)} g
-                  </Text>
-                </View>
-              ))}
+                );
+              })}
               {recipe.staples.length > 0 ? (
                 <Text
                   style={[typography.label, { color: colors.textMuted, marginTop: spacing.md }]}
@@ -250,12 +301,20 @@ export default function RecipeScreen() {
               onPress={startCooking}
             />
           ) : (
-            <Button
-              title={`Missing ${missing} ${missing === 1 ? 'ingredient' : 'ingredients'}`}
-              variant="softOutline"
-              disabled
-              onPress={() => undefined}
-            />
+            // a dead end before; now it puts what's missing on the shopping list
+            allListed ? (
+              <Button
+                title="View shopping list"
+                variant="softOutline"
+                onPress={() => router.push('/shopping-list')}
+              />
+            ) : (
+              <Button
+                title={`Add ${unlisted.length} missing to shopping list`}
+                variant="softOutline"
+                onPress={addAllMissing}
+              />
+            )
           )}
         </View>
       </Animated.View>

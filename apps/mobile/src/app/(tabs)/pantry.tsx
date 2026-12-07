@@ -8,6 +8,7 @@ import { Button, OptionPills, type PillOption } from '@/components';
 import { PressableScale } from '@/components/motion';
 import { useFood } from '@/hooks/useFoodSearch';
 import { usePantry } from '@/hooks/usePantry';
+import { useShoppingList } from '@/hooks/useShoppingList';
 import { formatKcalGrouped } from '@/lib/nutrition';
 import { categoryIcon, expiresInLabel, formatAmount, freshness, freshnessLevel, servingKcal } from '@/lib/pantry';
 import { useTheme } from '@/theme';
@@ -134,6 +135,8 @@ export default function PantryScreen() {
   const [category, setCategory] = useState<Category>('all');
 
   const addItem = () => router.push('/pantry-item');
+  const shopping = useShoppingList();
+  const toBuy = (shopping.data ?? []).filter((item) => !item.checked).length;
 
   const search = query.trim().toLowerCase();
   const items = (data ?? []).filter(
@@ -179,6 +182,42 @@ export default function PantryScreen() {
             style={[typography.body, { flex: 1, color: colors.text, paddingVertical: spacing.md }]}
           />
         </View>
+        <Pressable
+          onPress={() => router.push('/shopping-list')}
+          accessibilityRole="button"
+          accessibilityLabel={toBuy ? `Shopping list, ${toBuy} to buy` : 'Shopping list'}
+          style={({ pressed }) => ({
+            width: 48,
+            height: 48,
+            borderRadius: radii.pill,
+            backgroundColor: colors.surface,
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: pressed ? 0.8 : 1,
+          })}
+        >
+          <SymbolView name="bag" tintColor={colors.text} size={20} />
+          {toBuy > 0 ? (
+            <View
+              style={{
+                position: 'absolute',
+                top: 2,
+                right: 2,
+                minWidth: 18,
+                height: 18,
+                paddingHorizontal: 4,
+                borderRadius: 9,
+                backgroundColor: colors.missingIngredient,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Text style={[typography.caption, { color: colors.onPrimary, fontWeight: '700', fontSize: 11, lineHeight: 14 }]}>
+                {toBuy > 9 ? '9+' : toBuy}
+              </Text>
+            </View>
+          ) : null}
+        </Pressable>
         <Pressable
           onPress={addItem}
           accessibilityRole="button"

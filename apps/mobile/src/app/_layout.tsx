@@ -56,6 +56,16 @@ function RootNavigator() {
             contentStyle: { backgroundColor: colors.surface },
           }}
         />
+        <Stack.Screen
+          name="shopping-list"
+          options={{
+            presentation: 'formSheet',
+            sheetAllowedDetents: [0.6, 1],
+            sheetGrabberVisible: true,
+            sheetCornerRadius: radii.sheet,
+            contentStyle: { backgroundColor: colors.surface },
+          }}
+        />
         <Stack.Screen name="pantry-scan" options={{ presentation: 'fullScreenModal' }} />
         <Stack.Screen name="profile" />
         <Stack.Screen name="choose-exercise" />

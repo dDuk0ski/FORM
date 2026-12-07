@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 
 import { auth } from '@/api/auth';
 import { clearCookingSession } from '@/hooks/useCookingSession';
+import { clearShoppingList } from '@/hooks/useShoppingList';
 import type { Credentials, VerifyEmailInput } from '@/types/auth';
 
 // auth hooks: one for reading the session, one per write
@@ -45,6 +46,7 @@ export function useSignOut() {
         mutationFn: async () => {
             await auth.signOut();
             await clearCookingSession();
+            await clearShoppingList();
         },
         // drop everything cached for this user so the next sign in starts clean
         onSuccess: () => {
@@ -61,7 +63,9 @@ export function useVerifyEmail() {
         mutationFn: async (input: VerifyEmailInput) => {
             const session = await auth.verifyEmail(input);
             await clearCookingSession();
+            await clearShoppingList();
             queryClient.removeQueries({ queryKey: ['cooking-session'] });
+            queryClient.removeQueries({ queryKey: ['shopping-list'] });
             return session;
         },
         // a verified email means a signed in user, so the cache gets the new session
