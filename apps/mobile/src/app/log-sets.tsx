@@ -1,17 +1,20 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
-import { useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, SegmentedPill, type PillOption, NUMBER_PAD_DONE } from '@/components';
-import { RestTimer, type Rest } from '@/components/RestTimer';
+import { RestTimer } from '@/components/RestTimer';
 import { WeightWheel } from '@/components/WeightWheel';
 import { haptics } from '@/lib/haptics';
+import { plateauNudge, progressStepLb } from '@/lib/progression';
+import { isRecord, recordSetIds } from '@/lib/records';
 import { restSeconds } from '@/lib/rest';
 import { useNextSet } from '@/hooks/useNextSet';
-import { useFinishWorkout, useLogSet, useRemoveSet, useWorkout } from '@/hooks/useWorkouts';
+import { setRest, useRest } from '@/hooks/useRestTimer';
+import { useFinishWorkout, useLogSet, useRemoveSet, useSetHistory, useWorkout } from '@/hooks/useWorkouts';
 import {
     displayName,
     formatLb,
@@ -36,7 +39,7 @@ const DEFAULT_REPS = 8;
 const SET_NUMBER = type.displayXL;
 const SET_LABEL = { ...type.title2, lineHeight: 38 } as const;
 
-// reps in reserve: how many more they could have done. optional
+// reps in reserve (rir), asked as how many more they could have done. optional
 // how hard the whole session felt, asked on finish. optional
 const RPE_OPTIONS: PillOption<string>[] = Array.from({ length: 11 }, (_, n) => ({ value: String(n), label: String(n) }));
 
@@ -135,25 +138,78 @@ function CircleButton({ icon, label, onPress, disabled, size = 36, bold = false 
     );
 }
 
+// a set that beat every earlier one of this lift: a success buzz, then a second tap
+function recordHaptic() {
+    haptics.success();
+    setTimeout(() => haptics.bump(), 180);
+}
+
+/** "Stuck at 185 lb. Try 3 × 10 at 165?" from /next-set's plateau flag; tap fills the wheels. */
+function PlateauCard({ text, note, onApply, onDismiss }: { text: string; note: string; onApply: () => void; onDismiss: () => void }) {
+    const { colors, spacing, radii, typography } = useTheme();
+    return (
+        <Animated.View
+            entering={enterUp()}
+            exiting={exitFade}
+            style={{ flexDirection: 'row', alignItems: 'center', borderRadius: radii.xlSoft, backgroundColor: colors.primarySoft }}
+        >
+            <Pressable
+                onPress={onApply}
+                accessibilityRole="button"
+                accessibilityLabel={text}
+                accessibilityHint="Fills in the lighter weight and reps"
+                style={({ pressed }) => ({
+                    flex: 1,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: spacing.md,
+                    paddingVertical: spacing.md,
+                    paddingLeft: spacing.lg,
+                    opacity: pressed ? 0.7 : 1,
+                })}
+            >
+                <SymbolView name="arrow.triangle.2.circlepath" tintColor={colors.link} size={20} />
+                <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={[typography.label, { color: colors.text, fontWeight: '700' }]}>{text}</Text>
+                    {note ? <Text style={[typography.caption, { color: colors.textSecondary }]}>{note}</Text> : null}
+                </View>
+            </Pressable>
+            <Pressable
+                onPress={onDismiss}
+                accessibilityRole="button"
+                accessibilityLabel="Dismiss suggestion"
+                hitSlop={8}
+                style={{ padding: spacing.md }}
+            >
+                <SymbolView name="xmark" tintColor={colors.textSecondary} size={12} weight="bold" />
+            </Pressable>
+        </Animated.View>
+    );
+}
+
 type LoggerProps = {
     exercise: LoggedExercise;
     index: number;
     total: number;
     onMove: (step: -1 | 1) => void;
-    /** The rest after the last set, shared by every exercise so switching keeps it running. */
-    rest: Rest | null;
-    onRest: (rest: Rest | null) => void;
 };
 
 // keyed by exercise in the screen below, so switching exercises starts a fresh form
-function ExerciseLogger({ exercise, index, total, onMove, rest, onRest }: LoggerProps) {
+function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
     const { colors, spacing, radii, typography } = useTheme();
     const mode = inputMode(exercise);
     const [form, setForm] = useState<Form>(() => initialForm(exercise, mode));
     const [showAdded, setShowAdded] = useState(() => mode === 'bodyweight' && Number(form.weight) > 0);
     const [submitted, setSubmitted] = useState(false);
+    const [plateauDismissed, setPlateauDismissed] = useState(false);
     const logSet = useLogSet();
     const removeSet = useRemoveSet();
+    // the rest lives at the app level so it keeps running outside the logger; only this workout's
+    const savedRest = useRest();
+    const rest = savedRest?.workoutId === exercise.workout_id ? savedRest : null;
+    // every set of this lift, for the PR badges
+    const history = useSetHistory([exercise.exercise_id]);
+    const records = useMemo(() => recordSetIds(history.data ?? []), [history.data]);
 
     const step = exercise.sets.length + 1;
     const target = Math.max(exercise.prescribed_sets ?? DEFAULT_SETS, step);
@@ -168,19 +224,21 @@ function ExerciseLogger({ exercise, index, total, onMove, rest, onRest }: Logger
         // number after the highest live set, since removed sets can leave gaps
         const setIndex = Math.max(0, ...exercise.sets.map((s) => s.set_index)) + 1;
         const rir = form.rir === null ? null : Number(form.rir);
+        const set = { set_index: setIndex, weight_kg: lbToKg(Number(form.weight) || 0), reps: Number(form.reps), rir };
+        // checked against the history from before this set, since saving refetches it
+        const record = isRecord({ ...set, workout_id: exercise.workout_id }, history.data ?? []);
         logSet.mutate(
-            {
-                workoutExerciseId: exercise.id,
-                set: { set_index: setIndex, weight_kg: lbToKg(Number(form.weight) || 0), reps: Number(form.reps), rir: form.rir === null ? null : Number(form.rir) },
-            },
+            { workoutExerciseId: exercise.id, set },
             // effort is per set, so it starts blank again
             {
                 onSuccess: () => {
-                    haptics.success();
+                    if (record) recordHaptic();
+                    else haptics.success();
                     setSubmitted(false);
-                    onRest({
+                    setRest({
                         startedAt: Date.now(),
                         seconds: restSeconds({ planned: exercise.rest_seconds, rir, bodyweight: mode === 'bodyweight' }),
+                        workoutId: exercise.workout_id,
                     });
                     setForm((f) => ({ ...f, rir: null }));
                 },
@@ -202,12 +260,14 @@ function ExerciseLogger({ exercise, index, total, onMove, rest, onRest }: Logger
             { text: 'Remove', style: 'destructive', onPress: () => removeSet.mutate(setId) },
         ]);
 
-    // model's change from last session, tap to use its weight
+    // the model's read on this lift: a plateau gets a lighter block to try, otherwise a step up
+    // from last time shows as an arrow by the weight. weights mean nothing for body weight moves
     const suggested = suggestion.data;
-    const deltaLb = suggested ? kgToLb(suggested.suggested.weight_kg) - kgToLb(suggested.last_session.top_set.weight_kg) : 0;
+    const nudge = mode === 'weighted' && !plateauDismissed ? plateauNudge(suggested, exercise) : null;
+    const stepLb = mode === 'weighted' && !nudge ? progressStepLb(suggested) : null;
     const subtitle = [`Track ${index + 1} of ${total}`, muscleLabel(exercise.muscles)].filter(Boolean).join(' · ');
 
-    const field = (key: NumberField, unit: string, label: string, prefix?: string) => (
+    const field = (key: NumberField, unit: string, label: string, prefix?: string, trailing?: ReactNode) => (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
             <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm }}>
                 {prefix ? <Text style={[SET_NUMBER, { color: colors.text }]}>{prefix}</Text> : null}
@@ -239,8 +299,39 @@ function ExerciseLogger({ exercise, index, total, onMove, rest, onRest }: Logger
                 </View>
                 <Text style={[SET_LABEL, { color: colors.text }]}>{unit}</Text>
             </View>
+            {trailing}
         </View>
     );
+
+    // "↑ 5 lb from last time": tap to put the suggested weight on the wheel
+    const progressArrow =
+        stepLb !== null && suggested ? (
+            <Pressable
+                onPress={() => {
+                    haptics.select();
+                    setForm((f) => ({ ...f, weight: formatLb(kgToLb(suggested.suggested.weight_kg)) }));
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={`Up ${formatLb(stepLb)} pounds from last time`}
+                accessibilityHint="Uses the suggested weight"
+                hitSlop={6}
+                style={({ pressed }) => ({
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: spacing.xs,
+                    paddingHorizontal: spacing.md,
+                    paddingVertical: spacing.xs,
+                    borderRadius: radii.pill,
+                    backgroundColor: colors.primarySoft,
+                    opacity: pressed ? 0.7 : 1,
+                })}
+            >
+                <SymbolView name="arrow.up" tintColor={colors.link} size={12} weight="bold" />
+                <Text style={[typography.caption, { color: colors.link, fontWeight: '600' }]}>
+                    {`${formatLb(stepLb)} lb from last time`}
+                </Text>
+            </Pressable>
+        ) : null;
 
     return (
         <>
@@ -277,7 +368,9 @@ function ExerciseLogger({ exercise, index, total, onMove, rest, onRest }: Logger
                 ) : (
                     <>
                     {/* logged sets, faded */}
-                    {exercise.sets.map((set, i) => (
+                    {exercise.sets.map((set, i) => {
+                        const pr = records.has(set.id);
+                        return (
                         <Animated.View
                             key={set.id}
                             entering={enterUp()}
@@ -288,16 +381,19 @@ function ExerciseLogger({ exercise, index, total, onMove, rest, onRest }: Logger
                           <View style={{ flexDirection: 'row', alignItems: 'center', opacity: 0.5 }}>
                             <View style={{ flex: 1 }}>
                                 <Text style={[typography.eyebrow, { color: colors.text }]}>
-                                    {set.rir === null ? `SET ${i + 1}` : `SET ${i + 1} · ${set.rir} RIR`}
+                                    {set.rir === null ? `SET ${i + 1}` : `SET ${i + 1} · ${set.rir >= 5 ? '5+' : set.rir} MORE IN THE TANK`}
                                 </Text>
-                                <Text style={[typography.title, { color: colors.text, fontWeight: '600' }]}>
-                                    {setText(set.weight_kg, set.reps, mode)}
-                                </Text>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                                    <Text style={[typography.title, { color: colors.text, fontWeight: '600' }]}>
+                                        {setText(set.weight_kg, set.reps, mode)}
+                                    </Text>
+                                    {pr ? <RecordBadge /> : null}
+                                </View>
                             </View>
                             <Pressable
                                 onPress={() => confirmRemove(set.id, i + 1)}
                                 accessibilityRole="button"
-                                accessibilityLabel={`Set ${i + 1} done. Remove`}
+                                accessibilityLabel={`Set ${i + 1} done${pr ? ', personal record' : ''}. Remove`}
                                 hitSlop={10}
                                 style={{
                                     width: 28,
@@ -312,10 +408,23 @@ function ExerciseLogger({ exercise, index, total, onMove, rest, onRest }: Logger
                             </Pressable>
                           </View>
                         </Animated.View>
-                    ))}
+                        );
+                    })}
 
                     {/* the set being entered */}
                     <View style={{ gap: spacing.sm, marginTop: exercise.sets.length > 0 ? spacing.xl : 0 }}>
+                        {nudge ? (
+                            <PlateauCard
+                                text={nudge.text}
+                                note={suggested?.note ?? ''}
+                                onApply={() => {
+                                    haptics.select();
+                                    setForm((f) => ({ ...f, weight: formatLb(nudge.weightLb), reps: String(nudge.reps) }));
+                                    setPlateauDismissed(true);
+                                }}
+                                onDismiss={() => setPlateauDismissed(true)}
+                            />
+                        ) : null}
                         <Text style={[typography.eyebrow, { color: colors.text }]}>{`SET ${step}`}</Text>
                         {mode === 'bodyweight' ? (
                             <>
@@ -364,7 +473,7 @@ function ExerciseLogger({ exercise, index, total, onMove, rest, onRest }: Logger
                             </>
                         ) : (
                             <>
-                                {field('weight', 'lb', 'Weight')}
+                                {field('weight', 'lb', 'Weight', undefined, progressArrow)}
                                 <WeightWheel
                                     value={Number(form.weight) || 0}
                                     onChange={(lb) => setForm((f) => ({ ...f, weight: formatLb(lb) }))}
@@ -382,17 +491,20 @@ function ExerciseLogger({ exercise, index, total, onMove, rest, onRest }: Logger
                         )}
 
                         <View style={{ gap: spacing.xs, marginTop: spacing.md }}>
-                            <Text style={[typography.label, { color: colors.text, fontWeight: '700' }]}>Reps in reserve</Text>
+                            <Text style={[typography.label, { color: colors.text, fontWeight: '700' }]}>
+                                How many more could you do?{' '}
+                                <Text style={{ color: colors.textSecondary, fontWeight: '500' }}>(optional)</Text>
+                            </Text>
                             <SegmentedPill
                                 options={RIR_OPTIONS}
                                 selected={form.rir}
                                 onSelect={(rir) => setForm((f) => ({ ...f, rir: f.rir === rir ? null : rir }))}
-                                accessibilityLabel="Reps in reserve, 0 means you couldn't do another"
+                                accessibilityLabel="How many more reps you could have done, 0 means none"
                                 height={40}
                             />
                             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                                <Text style={[typography.caption, { color: colors.textSecondary }]}>Couldn’t do another</Text>
-                                <Text style={[typography.caption, { color: colors.textSecondary }]}>Plenty left</Text>
+                                <Text style={[typography.caption, { color: colors.textSecondary }]}>None</Text>
+                                <Text style={[typography.caption, { color: colors.textSecondary }]}>5 or more</Text>
                             </View>
                         </View>
                         {error ? <Text style={[typography.label, { color: colors.danger }]}>{error}</Text> : null}
@@ -400,30 +512,6 @@ function ExerciseLogger({ exercise, index, total, onMove, rest, onRest }: Logger
                             <Text style={[typography.label, { color: colors.danger }]}>{logSet.error.message}</Text>
                         ) : null}
 
-                        {/* weight suggestions don't mean anything for body weight moves */}
-                        {mode === 'weighted' && suggested && deltaLb !== 0 ? (
-                            <Pressable
-                                onPress={() => setForm((f) => ({ ...f, weight: formatLb(kgToLb(suggested.suggested.weight_kg)) }))}
-                                accessibilityRole="button"
-                                accessibilityHint="Uses the suggested weight"
-                                style={{
-                                    alignSelf: 'flex-start',
-                                    flexDirection: 'row',
-                                    alignItems: 'center',
-                                    gap: spacing.xs,
-                                    marginTop: spacing.xs,
-                                    paddingHorizontal: spacing.md,
-                                    paddingVertical: spacing.xs,
-                                    borderRadius: radii.pill,
-                                    backgroundColor: colors.primarySoft,
-                                }}
-                            >
-                                <SymbolView name={deltaLb > 0 ? 'arrow.up' : 'arrow.down'} tintColor={colors.link} size={12} />
-                                <Text style={[typography.caption, { color: colors.link, fontWeight: '600' }]}>
-                                    {`${formatLb(Math.abs(deltaLb))} lb suggested`}
-                                </Text>
-                            </Pressable>
-                        ) : null}
                     </View>
                     </>
                 )}
@@ -431,7 +519,7 @@ function ExerciseLogger({ exercise, index, total, onMove, rest, onRest }: Logger
 
             {rest && mode !== 'done' ? (
                 <View style={{ width: '90%', alignSelf: 'center', paddingTop: spacing.md }}>
-                    <RestTimer rest={rest} onChange={onRest} nextLabel={`set ${step}`} />
+                    <RestTimer rest={rest} onChange={setRest} nextLabel={`set ${step}`} />
                 </View>
             ) : null}
 
@@ -489,7 +577,6 @@ export default function LogSetsScreen() {
     const { data: workout, isPending, error, refetch } = useWorkout(workoutId);
     const finish = useFinishWorkout();
     const [rpe, setRpe] = useState<string | null>(null);
-    const [rest, setRest] = useState<Rest | null>(null);
 
     const exercises = workout?.exercises ?? [];
     const index = Math.max(0, exercises.findIndex((e) => e.id === workoutExerciseId));
@@ -514,8 +601,6 @@ export default function LogSetsScreen() {
                         index={index}
                         total={exercises.length}
                         onMove={(step) => router.setParams({ workoutExerciseId: exercises[index + step]?.id })}
-                        rest={rest}
-                        onRest={setRest}
                     />
                     {/* shows up once every exercise has a set, until it's finished */}
                     {workout && isWorkoutDone(workout) && workout.duration_minutes === null ? (
@@ -546,8 +631,10 @@ export default function LogSetsScreen() {
                                         { id: workout.id, durationMinutes: workoutMinutes(workout), rpe: rpe === null ? null : Number(rpe) },
                                         {
                                             // the summary screen plays the success buzz
-                                            onSuccess: () =>
-                                                router.replace({ pathname: '/workout-summary', params: { workoutId: workout.id } }),
+                                            onSuccess: () => {
+                                                setRest(null);
+                                                router.replace({ pathname: '/workout-summary', params: { workoutId: workout.id } });
+                                            },
                                         },
                                     )
                                 }
@@ -570,5 +657,18 @@ export default function LogSetsScreen() {
                 </>
             )}
         </SafeAreaView>
+    );
+}
+
+// marks a set that beat every earlier set of the lift
+function RecordBadge() {
+    const { colors, spacing, radii, typography } = useTheme();
+    return (
+        <View
+            accessible={false}
+            style={{ paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radii.pill, backgroundColor: colors.primarySoft }}
+        >
+            <Text style={[typography.caption, { color: colors.link, fontWeight: '700' }]}>PR</Text>
+        </View>
     );
 }
