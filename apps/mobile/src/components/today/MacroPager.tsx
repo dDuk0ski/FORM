@@ -18,6 +18,7 @@ import { formatGrams } from '@/lib/nutrition';
 import { useTheme } from '@/theme';
 import type { Macros, MicronutrientFlag } from '@/types/api';
 import type { DailyNutrient } from '@/types/nutrients';
+import { DURATION, EASE_OUT } from '@/lib/motion';
 
 import { CalorieRing } from './CalorieRing';
 
@@ -110,7 +111,7 @@ export function MacroPager({ targets, consumed, remaining, nutrients, flags }: M
               />
               {cheer ? (
                 <Animated.View
-                  entering={ZoomIn.springify().damping(12)}
+                  entering={ZoomIn.duration(DURATION.base).easing(EASE_OUT)}
                   exiting={FadeOut.duration(250)}
                   accessibilityLiveRegion="polite"
                   style={{

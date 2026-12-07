@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, SearchInput, SegmentedPill, type PillOption } from '@/components';
@@ -15,6 +15,7 @@ import { historyRows, type HistoryRow } from '@/lib/recipeHistory';
 import { pantryPicks, rankRecipes, type RecipeCard, type RecipeFilter } from '@/lib/recipes';
 import { useTheme } from '@/theme';
 import type { FoodId } from '@/types/api';
+import { enterUp, layoutMotion } from '@/lib/motion';
 
 const FILTERS: PillOption<RecipeFilter>[] = [
   { value: 'cook_now', label: 'Cook now' },
@@ -177,8 +178,8 @@ export default function CookScreen() {
               {cards.map((card, index) => (
                 <Animated.View
                   key={card.recipe.id}
-                  entering={FadeInDown.delay(Math.min(index, 6) * 40).duration(260)}
-                  layout={LinearTransition.springify().damping(20)}
+                  entering={enterUp(Math.min(index, 6) * 30)}
+                  layout={layoutMotion}
                 >
                   <RecipeRow card={card} />
                 </Animated.View>

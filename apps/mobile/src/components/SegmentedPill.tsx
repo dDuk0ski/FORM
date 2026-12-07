@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { haptics } from '@/lib/haptics';
+import { QUICK, SMOOTH } from '@/lib/motion';
 import { useTheme } from '@/theme';
 
 import type { PillOption } from './OptionPills';
@@ -16,7 +17,6 @@ type SegmentedPillProps<T extends string> = {
 };
 
 const PAD = 4;
-const SPRING = { damping: 20, stiffness: 260, mass: 0.7 };
 
 // One gray pill split evenly; the selected option gets a white bubble that slides over to
 // whatever is picked instead of jumping.
@@ -36,8 +36,8 @@ export function SegmentedPill<T extends string>({
   const shown = useSharedValue(index >= 0 ? 1 : 0);
   useEffect(() => {
     if (segment <= 0) return;
-    if (index >= 0) x.set(withSpring(index * segment, SPRING));
-    shown.set(withSpring(index >= 0 ? 1 : 0, SPRING));
+    if (index >= 0) x.set(withTiming(index * segment, SMOOTH));
+    shown.set(withTiming(index >= 0 ? 1 : 0, QUICK));
   }, [index, segment, x, shown]);
   const bubble = useAnimatedStyle(() => ({
     opacity: shown.get(),

@@ -1,14 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Text, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSequence,
-  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 
 import { useCountUp } from '@/hooks/useCountUp';
+import { QUICK, SMOOTH } from '@/lib/motion';
 import { formatKcalGrouped } from '@/lib/nutrition';
 import { useTheme, type ColorTokens } from '@/theme';
 
@@ -52,10 +52,8 @@ export function CalorieRing({
   useEffect(() => {
     if (pulse === 0) return;
     scale.set(
-      withSequence(
-        withTiming(1.07, { duration: 160 }),
-        withSpring(1, { damping: 8, stiffness: 180 }),
-      ),
+      // a gentle swell and settle, no wobble
+      withSequence(withTiming(1.04, QUICK), withTiming(1, SMOOTH)),
     );
   }, [pulse, scale]);
   const pulseStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
@@ -108,31 +106,35 @@ function RingSegments({
   segments: number;
 }) {
   const { colors } = useTheme();
-  // Inner rings count up on their own so all three sweep together.
-  const value = useCountUp(ring.eaten);
-  const fraction = ring.target > 0 ? value / ring.target : 0;
-  const filled = Math.round(Math.min(1, fraction) * segments);
+  // Count up in whole segments, so each ring re-renders once per segment that lights up
+  // instead of every frame; all three still sweep together.
+  const fraction = ring.target > 0 ? ring.eaten / ring.target : 0;
+  const filled = Math.round(useCountUp(Math.round(Math.min(1, fraction) * segments)));
   const fill = fraction > 1 ? colors.progressOver : colors[ring.color];
-  return (
-    <>
-      {Array.from({ length: segments }, (_, i) => {
-        const angle = (i / segments) * 2 * Math.PI;
-        return (
-          <View
-            key={i}
-            style={{
-              position: 'absolute',
-              width: SEGMENT_W,
-              height: SEGMENT_H,
-              borderRadius: SEGMENT_W / 2,
-              backgroundColor: i < filled ? fill : colors.ringTrack,
-              left: size / 2 + radius * Math.sin(angle) - SEGMENT_W / 2,
-              top: size / 2 - radius * Math.cos(angle) - SEGMENT_H / 2,
-              transform: [{ rotate: `${(i / segments) * 360}deg` }],
-            }}
-          />
-        );
-      })}
-    </>
+  const track = colors.ringTrack;
+  return useMemo(
+    () => (
+      <>
+        {Array.from({ length: segments }, (_, i) => {
+          const angle = (i / segments) * 2 * Math.PI;
+          return (
+            <View
+              key={i}
+              style={{
+                position: 'absolute',
+                width: SEGMENT_W,
+                height: SEGMENT_H,
+                borderRadius: SEGMENT_W / 2,
+                backgroundColor: i < filled ? fill : track,
+                left: size / 2 + radius * Math.sin(angle) - SEGMENT_W / 2,
+                top: size / 2 - radius * Math.cos(angle) - SEGMENT_H / 2,
+                transform: [{ rotate: `${(i / segments) * 360}deg` }],
+              }}
+            />
+          );
+        })}
+      </>
+    ),
+    [filled, fill, track, segments, size, radius],
   );
 }

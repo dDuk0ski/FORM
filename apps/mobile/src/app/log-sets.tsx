@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import Animated, { FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, SegmentedPill, type PillOption, NUMBER_PAD_DONE } from '@/components';
@@ -23,6 +23,7 @@ import {
 } from '@/lib/training';
 import { useTheme, withAlpha } from '@/theme';
 import type { WorkoutDetail } from '@/types/workout';
+import { enterUp, exitFade, layoutMotion } from '@/lib/motion';
 
 type LoggedExercise = WorkoutDetail['exercises'][number];
 
@@ -270,9 +271,9 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                     {exercise.sets.map((set, i) => (
                         <Animated.View
                             key={set.id}
-                            entering={FadeInDown.springify().damping(18)}
-                            exiting={FadeOut.duration(150)}
-                            layout={LinearTransition}
+                            entering={enterUp()}
+                            exiting={exitFade}
+                            layout={layoutMotion}
                         >
                           {/* faded inside: the entering animation owns the outer view's opacity */}
                           <View style={{ flexDirection: 'row', alignItems: 'center', opacity: 0.5 }}>

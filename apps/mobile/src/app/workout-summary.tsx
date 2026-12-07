@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useMemo } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
-import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components';
@@ -12,6 +12,7 @@ import { haptics } from '@/lib/haptics';
 import { formatKcalGrouped } from '@/lib/nutrition';
 import { summarizeWorkout } from '@/lib/workoutSummary';
 import { useTheme } from '@/theme';
+import { DURATION, EASE_OUT, enterUp } from '@/lib/motion';
 
 // Shown right after Finish workout: what was done, and what went up since the last session.
 // The "the app noticed" moment; Done goes back to Train.
@@ -51,7 +52,7 @@ export default function WorkoutSummaryScreen() {
           paddingTop: spacing.xl,
         }}
       >
-        <Animated.View entering={ZoomIn.springify().damping(12)} style={{ alignSelf: 'center' }}>
+        <Animated.View entering={ZoomIn.duration(DURATION.slow).easing(EASE_OUT)} style={{ alignSelf: 'center' }}>
           <View
             style={{
               width: 88,
@@ -66,7 +67,7 @@ export default function WorkoutSummaryScreen() {
           </View>
         </Animated.View>
         <Animated.View
-          entering={FadeInDown.delay(120)}
+          entering={enterUp(80)}
           style={{ alignItems: 'center', gap: spacing.xs }}
         >
           <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
@@ -83,7 +84,7 @@ export default function WorkoutSummaryScreen() {
         ) : (
           <>
             <Animated.View
-              entering={FadeInDown.delay(220)}
+              entering={enterUp(140)}
               style={{ flexDirection: 'row', gap: spacing.md }}
             >
               <Stat label="Exercises" value={String(summary.exercises)} />
@@ -92,7 +93,7 @@ export default function WorkoutSummaryScreen() {
             </Animated.View>
 
             <Animated.View
-              entering={FadeInDown.delay(320)}
+              entering={enterUp(200)}
               style={{
                 gap: spacing.sm,
                 padding: spacing.lg,
@@ -117,7 +118,7 @@ export default function WorkoutSummaryScreen() {
                   {summary.gains.map((gain, index) => (
                     <Animated.View
                       key={gain.name}
-                      entering={FadeInDown.delay(420 + index * 80)}
+                      entering={enterUp(260 + index * 50)}
                       style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}
                     >
                       <SymbolView

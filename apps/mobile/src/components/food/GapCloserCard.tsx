@@ -2,7 +2,7 @@ import { useQueries } from '@tanstack/react-query';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { foodService } from '@/api/foods';
 import { Button, SegmentedPill } from '@/components';
@@ -26,9 +26,10 @@ import { formatGrams, formatKcalGrouped, mealLabel } from '@/lib/nutrition';
 import { useTheme } from '@/theme';
 import type { GapCloserShortfall, GapCloserSuggestion, Macros, MealSize } from '@/types/api';
 import type { MealType } from '@/types/food';
+import { enterFade, enterUp, exitFade, layoutMotion } from '@/lib/motion';
 
 const MAX_ITEMS = 3;
-const LAYOUT = LinearTransition.springify().damping(20);
+const LAYOUT = layoutMotion;
 
 type GapCloserCardProps = {
   remaining: Macros;
@@ -130,7 +131,7 @@ export function GapCloserCard({ remaining, refreshKey = 0 }: GapCloserCardProps)
       />
 
       {logged ? (
-        <Animated.View entering={FadeInDown.springify().damping(18)} exiting={FadeOut.duration(150)}>
+        <Animated.View entering={enterUp()} exiting={exitFade}>
           <UndoToast
             title={`Added to ${mealLabel(logged.meal)}`}
             detail={`${formatKcalGrouped(logged.kcal)} kcal · ${formatKcalGrouped(logged.kcalLeft)} kcal left today`}
@@ -173,14 +174,14 @@ export function GapCloserCard({ remaining, refreshKey = 0 }: GapCloserCardProps)
         // The picked option rises into the big card; the one it replaces drops to a row.
         <Animated.View
           key={best.rank}
-          entering={FadeInDown.springify().damping(16).stiffness(170)}
+          entering={enterUp()}
           layout={LAYOUT}
         >
           <Suggestion suggestion={best} disabled={busy} onEat={() => void eat(best)} />
         </Animated.View>
       ) : null}
       {others.map((other) => (
-        <Animated.View key={other.rank} entering={FadeIn.duration(260)} layout={LAYOUT}>
+        <Animated.View key={other.rank} entering={enterFade()} layout={LAYOUT}>
           <Alternative
             suggestion={other}
             disabled={busy}

@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, SegmentedPill, type PillOption } from '@/components';
@@ -15,6 +15,7 @@ import { formatKcalGrouped } from '@/lib/nutrition';
 import { fitsYourDay, recipeVisual } from '@/lib/quickRecipe';
 import { matchRecipe, pantryStock, shortFoodName } from '@/lib/recipes';
 import { useTheme, type ColorTokens } from '@/theme';
+import { DURATION, EASE_OUT, enterUp } from '@/lib/motion';
 
 type Tab = 'ingredients' | 'steps';
 
@@ -71,7 +72,7 @@ export default function RecipeScreen() {
         {/* the tapped recipe's circle grows into the header (a stand-in for a true shared
             element transition, which needs a native feature flag) */}
         <Animated.View
-          entering={ZoomIn.springify().damping(13).stiffness(150)}
+          entering={ZoomIn.duration(DURATION.slow).easing(EASE_OUT)}
           importantForAccessibility="no-hide-descendants"
           pointerEvents="none"
           style={{ position: 'absolute', top: 24, left: 0, right: 0, alignItems: 'center' }}
@@ -81,7 +82,7 @@ export default function RecipeScreen() {
       </View>
 
       <Animated.View
-        entering={FadeInDown.springify().damping(18).delay(60)}
+        entering={enterUp(60)}
         style={{
           flex: 1,
           backgroundColor: colors.surface,

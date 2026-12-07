@@ -3,14 +3,14 @@ import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from '
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
-  withSpring,
+  withTiming,
   type AnimatedProps,
 } from 'react-native-reanimated';
 
 import { haptics } from '@/lib/haptics';
+import { QUICK, SMOOTH } from '@/lib/motion';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-const SPRING = { damping: 18, stiffness: 320, mass: 0.6 };
 
 type PressableScaleProps = Omit<PressableProps, 'style' | 'children'> &
   Pick<AnimatedProps<PressableProps>, 'entering' | 'exiting' | 'layout'> & {
@@ -22,7 +22,7 @@ type PressableScaleProps = Omit<PressableProps, 'style' | 'children'> &
   haptic?: boolean;
 };
 
-/** A Pressable that sinks a little while held and springs back, instead of dimming. */
+/** A Pressable that sinks a little while held and eases back, instead of dimming. */
 export function PressableScale({
   children,
   style,
@@ -39,11 +39,11 @@ export function PressableScale({
     <AnimatedPressable
       {...rest}
       onPressIn={(event) => {
-        pressed.set(withSpring(scale, SPRING));
+        pressed.set(withTiming(scale, QUICK));
         onPressIn?.(event);
       }}
       onPressOut={(event) => {
-        pressed.set(withSpring(1, SPRING));
+        pressed.set(withTiming(1, SMOOTH));
         onPressOut?.(event);
       }}
       onPress={(event) => {

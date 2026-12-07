@@ -1,7 +1,7 @@
 import { Redirect, router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
-import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, ReadinessCard, TrainHeader } from '@/components';
@@ -11,6 +11,7 @@ import { useRemoveExercise, useTodayWorkout } from '@/hooks/useWorkouts';
 import { displayName, muscleLabel } from '@/lib/training';
 import { useTheme } from '@/theme';
 import type { WorkoutDetail } from '@/types/workout';
+import { enterFade, layoutMotion } from '@/lib/motion';
 
 type SetlistExercise = WorkoutDetail['exercises'][number];
 
@@ -176,14 +177,14 @@ export default function TrainScreen() {
                                     i === currentIndex ? (
                                         <Animated.View
                                             key={exercise.id}
-                                            entering={FadeIn.duration(250)}
-                                            layout={LinearTransition.springify().damping(18)}
+                                            entering={enterFade()}
+                                            layout={layoutMotion}
                                             style={{ marginHorizontal: '-3.4%', marginVertical: spacing.xs }}
                                         >
                                             <CurrentCard exercise={exercise} index={i} onLongPress={() => promptRemove(exercise)} />
                                         </Animated.View>
                                     ) : (
-                                        <Animated.View key={exercise.id} entering={FadeIn.duration(250)} layout={LinearTransition.springify().damping(18)}>
+                                        <Animated.View key={exercise.id} entering={enterFade()} layout={layoutMotion}>
                                             <SetlistRow
                                                 exercise={exercise}
                                                 index={i}

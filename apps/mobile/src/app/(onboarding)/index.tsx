@@ -1,11 +1,12 @@
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { Text, View } from 'react-native';
-import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
 import { Button } from '@/components';
 import { radii, spacing, typography, useTheme, type ColorTokens } from '@/theme';
+import { DURATION, EASE_OUT, enterUp } from '@/lib/motion';
 
 // The four things FORM ties together, in their tab colors: eat, stock, cook, train.
 const TILES: { icon: SFSymbol; tone: keyof ColorTokens; label: string }[] = [
@@ -43,7 +44,7 @@ export default function WelcomeScreen() {
                 {TILES.map((tile, index) => (
                     <Animated.View
                         key={tile.label}
-                        entering={ZoomIn.delay(120 + index * 110).springify().damping(14)}
+                        entering={ZoomIn.duration(DURATION.slow).easing(EASE_OUT).delay(120 + index * 80)}
                         style={{
                             width: TILE,
                             height: TILE,
@@ -60,7 +61,7 @@ export default function WelcomeScreen() {
                 ))}
             </View>
             <Animated.Text
-                entering={FadeInDown.delay(620).duration(400)}
+                entering={enterUp(480)}
                 style={[typography.body, { color: colors.textSecondary, textAlign: 'center', width: '80%' }]}
             >
                 Eat for how you train, from what you already have.

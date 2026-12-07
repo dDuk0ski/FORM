@@ -2,13 +2,14 @@ import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useRef } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { useBodyMetrics, useUnits } from '@/hooks/useBodyMetrics';
 import { useReadinessScore, useTodayCheckin } from '@/hooks/useReadiness';
 import { useSetWater, useWater, WATER_GOAL_ML, WATER_STEP_ML } from '@/hooks/useWater';
 import { todayLocal } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
+import { SMOOTH } from '@/lib/motion';
 import { formatWeight } from '@/lib/units';
 import { useTheme } from '@/theme';
 
@@ -224,12 +225,12 @@ export function WaterTile() {
   );
 }
 
-/** One 250 ml pill; the fill springs up from the bottom when it is reached. */
+/** One 250 ml pill; the fill rises from the bottom when it is reached. */
 function WaterPill({ full, onPress }: { full: boolean; onPress: () => void }) {
   const { colors } = useTheme();
   const level = useSharedValue(full ? 1 : 0);
   useEffect(() => {
-    level.set(withSpring(full ? 1 : 0, { damping: 14, stiffness: 220 }));
+    level.set(withTiming(full ? 1 : 0, SMOOTH));
   }, [full, level]);
   const fill = useAnimatedStyle(() => ({ transform: [{ scaleY: level.get() }] }));
   return (

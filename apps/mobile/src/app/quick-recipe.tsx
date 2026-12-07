@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, LinearTransition, ZoomIn } from 'react-native-reanimated';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { Button } from '@/components';
 import { InfoChip, RecipeCircle } from '@/components/cook/RecipeBits';
@@ -12,6 +12,7 @@ import { haptics } from '@/lib/haptics';
 import { formatKcalGrouped } from '@/lib/nutrition';
 import { recipeVisual } from '@/lib/quickRecipe';
 import { useTheme } from '@/theme';
+import { DURATION, EASE_OUT, enterFade, enterUp, layoutMotion } from '@/lib/motion';
 
 const BIG = 150;
 const SMALL = 96;
@@ -104,7 +105,7 @@ export default function QuickRecipeSheet() {
         {/* the picked recipe pops in, the old one is replaced rather than slid */}
         <Animated.View
           key={recipe.id}
-          entering={ZoomIn.springify().damping(14).stiffness(180)}
+          entering={ZoomIn.duration(DURATION.slow).easing(EASE_OUT)}
           accessible
           accessibilityRole="radio"
           accessibilityState={{ selected: true }}
@@ -114,7 +115,7 @@ export default function QuickRecipeSheet() {
         </Animated.View>
       </View>
 
-      <Animated.View key={`name-${recipe.id}`} entering={FadeInDown.duration(260)}>
+      <Animated.View key={`name-${recipe.id}`} entering={enterUp()}>
         <Pressable
           // Replace, not push: the recipe screen is a full page, not a sheet on top of this one.
           onPress={() => router.replace({ pathname: '/recipe/[id]', params: { id: recipe.id } })}
@@ -137,8 +138,8 @@ export default function QuickRecipeSheet() {
 
       <Animated.View
         key={`steps-${recipe.id}`}
-        entering={FadeIn.duration(300).delay(80)}
-        layout={LinearTransition.springify().damping(20)}
+        entering={enterFade(80)}
+        layout={layoutMotion}
         style={{
           gap: spacing.md,
           padding: spacing.lg,
@@ -223,7 +224,7 @@ function SideCircle({
 }) {
   return (
     <PressableScale
-      entering={FadeIn.duration(220)}
+      entering={enterFade()}
       scale={0.92}
       onPress={onPress}
       accessibilityRole="radio"

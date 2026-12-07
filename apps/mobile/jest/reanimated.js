@@ -62,8 +62,15 @@ module.exports = {
   useDerivedValue: (fn) => ({ value: fn() }),
   useAnimatedReaction: () => undefined,
   useAnimatedScrollHandler: () => () => undefined,
-  withTiming: identity,
-  withSpring: identity,
+  // animations finish at once in tests, so completion callbacks run straight away
+  withTiming: (value, _config, callback) => {
+    if (callback) callback(true);
+    return value;
+  },
+  withSpring: (value, _config, callback) => {
+    if (callback) callback(true);
+    return value;
+  },
   withDelay: (_delay, value) => value,
   withSequence: (...values) => values[values.length - 1],
   withRepeat: identity,

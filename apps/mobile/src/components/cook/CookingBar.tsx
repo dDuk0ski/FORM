@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { Pressable, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { softShadow } from '@/components/food/softShadow';
 import { useCookingSession, useSaveCookingSession } from '@/hooks/useCookingSession';
 import { useTheme } from '@/theme';
+import { enterFade, exitFade, layoutMotion } from '@/lib/motion';
 
 // The "recipe mini viewer" frame: "Pineapple Chicken · step 2 of 4", shown while a recipe is
 // mid-cook (floating over the bottom of Today, at the top of Cook). Tap it or the chevron to go
@@ -19,7 +20,7 @@ export function CookingBar({ floating = false, compact = false }: { floating?: b
 
   return (
     <Animated.View
-      layout={LinearTransition.springify().damping(20)}
+      layout={layoutMotion}
       style={{
         flexDirection: 'row',
         alignItems: 'center',
@@ -56,13 +57,12 @@ export function CookingBar({ floating = false, compact = false }: { floating?: b
             {session.recipe_name}
           </Text>
           {compact ? null : (
-            <Animated.Text
-              entering={FadeIn.duration(150)}
-              exiting={FadeOut.duration(100)}
-              style={[typography.caption, { color: colors.onCookingBar, opacity: 0.75 }]}
-            >
-              Cooking · step {session.step + 1} of {session.steps_total}
-            </Animated.Text>
+            // the fade sits on a wrapper: the text's own opacity would fight the entering animation
+            <Animated.View entering={enterFade()} exiting={exitFade}>
+              <Text style={[typography.caption, { color: colors.onCookingBar, opacity: 0.75 }]}>
+                Cooking · step {session.step + 1} of {session.steps_total}
+              </Text>
+            </Animated.View>
           )}
         </View>
         <View

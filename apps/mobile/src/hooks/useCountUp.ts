@@ -22,7 +22,9 @@ export function useCountUp(value: number, durationMs = 700): number {
       const t = Math.min(1, (Date.now() - start) / durationMs);
       const next = from.current + (value - from.current) * ease(t);
       current.current = next;
-      setShown(next);
+      // Only re-render when the whole number changes: readers round it anyway, and setting
+      // state on every frame re-rendered whole rings 60 times a second.
+      setShown((prev) => (Math.round(prev) === Math.round(next) && t < 1 ? prev : next));
       if (t < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
