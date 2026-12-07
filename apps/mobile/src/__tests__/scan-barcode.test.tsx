@@ -117,6 +117,16 @@ describe('Scan barcode modal', () => {
     await waitFor(() => expect(screen.queryByText('We couldn’t find that product')).toBeNull());
   });
 
+  it('offers Create a food for a code nobody knows, keeping the barcode', async () => {
+    await setup();
+    await typeCode(SAMPLE_UNKNOWN_BARCODE);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Create a food' }));
+    expect(router.replace).toHaveBeenCalledWith({
+      pathname: '/create-food',
+      params: { barcode: SAMPLE_UNKNOWN_BARCODE },
+    });
+  });
+
   it('shows an inline error for an invalid code and does not look it up', async () => {
     const lookup = jest.spyOn(barcodeService, 'lookupBarcode');
     await setup();
