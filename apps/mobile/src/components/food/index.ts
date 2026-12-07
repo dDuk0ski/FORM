@@ -2,6 +2,7 @@ export { DailyNutritionCard } from './DailyNutritionCard';
 export { DataSourceNotice } from './DataSourceNotice';
 export { FoodCard } from './FoodCard';
 export { FoodLogForm } from './FoodLogForm';
+export { ScanOutcome } from './ScanOutcome';
 export { FoodLogList } from './FoodLogList';
 export { MacroLine } from './MacroLine';
 export { MealPicker } from './MealPicker';

@@ -202,3 +202,14 @@ export function foodToPantryInput(
     expiration_date: defaultExpiry(category, today),
   };
 }
+
+/** The pantry form's limit for one item. */
+export const MAX_PANTRY_GRAMS = 9999;
+
+/** Grams typed for a pantry amount: a number above 0 and up to MAX_PANTRY_GRAMS, else null. */
+export function parsePantryGrams(text: string): number | null {
+  const clean = text.trim().replace(',', '.');
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(clean)) return null;
+  const value = Number(clean);
+  return value > 0 && value <= MAX_PANTRY_GRAMS ? round1(value) : null;
+}

@@ -6,6 +6,7 @@ import {
   guessCategory,
   isInPantry,
   matchShoppingItem,
+  parsePantryGrams,
   removeRow,
   restOfPackage,
   rowProblem,
@@ -189,5 +190,19 @@ describe('foodToPantryInput', () => {
       category: 'dairy',
       expiration_date: '2026-12-13',
     });
+  });
+});
+
+describe('parsePantryGrams', () => {
+  it('takes a positive amount up to the pantry limit', () => {
+    expect(parsePantryGrams('385')).toBe(385);
+    expect(parsePantryGrams(' 12,55 ')).toBe(12.6);
+    expect(parsePantryGrams('9999')).toBe(9999);
+  });
+
+  it('rejects empty, zero, too much and text', () => {
+    for (const text of ['', '0', '10000', 'abc', '-5', '1e3']) {
+      expect(parsePantryGrams(text)).toBeNull();
+    }
   });
 });
