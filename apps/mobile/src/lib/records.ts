@@ -1,6 +1,6 @@
 import type { HistorySet, WorkoutDetail } from '@/types/workout';
 
-import { displayName } from './training';
+import { displayName, formatLb, kgToLb } from './training';
 
 type SetLike = Pick<HistorySet, 'weight_kg' | 'reps' | 'rir'>;
 
@@ -53,4 +53,9 @@ export function sessionRecords(workout: WorkoutDetail, history: HistorySet[]): S
     if (best) records.push({ name: displayName(exercise.exercise_name), weight_kg: best.weight_kg, reps: best.reps });
   }
   return records;
+}
+
+/** "Barbell squat · new best 225 × 5", weight in lb. */
+export function recordLine({ name, weight_kg, reps }: SessionRecord): string {
+  return `${name} · new best ${formatLb(kgToLb(weight_kg))} × ${reps}`;
 }

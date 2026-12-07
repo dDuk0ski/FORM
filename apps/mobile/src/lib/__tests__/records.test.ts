@@ -1,4 +1,5 @@
-import { e1rm, isRecord, recordSetIds, sessionRecords } from '@/lib/records';
+import { e1rm, isRecord, recordLine, recordSetIds, sessionRecords } from '@/lib/records';
+import { lbToKg } from '@/lib/training';
 import type { HistorySet, WorkoutDetail } from '@/types/workout';
 
 let n = 0;
@@ -92,5 +93,11 @@ describe('sessionRecords', () => {
     expect(sessionRecords(workout, [old, first, best, bench])).toEqual([
       { name: 'Barbell squat', weight_kg: 105, reps: 5 },
     ]);
+  });
+});
+
+describe('recordLine', () => {
+  it('reads like the summary line, in lb', () => {
+    expect(recordLine({ name: 'Squat', weight_kg: lbToKg(225), reps: 5 })).toBe('Squat · new best 225 × 5');
   });
 });
