@@ -6,13 +6,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, SegmentedPill, type PillOption, NUMBER_PAD_DONE } from '@/components';
 import { useSaveCheckin, useTodayCheckin } from '@/hooks/useReadiness';
-import { useTheme } from '@/theme';
+import { typography as type, useTheme } from '@/theme';
 import type { ReadinessCheckin } from '@/types/readiness';
 
 const SLEEP_STEP = 0.5;
 const SLEEP_MAX = 14;
 const DEFAULT_SLEEP = '7';
-const SLEEP_TEXT = { fontSize: 44, lineHeight: 52, fontWeight: '700', fontVariant: ['tabular-nums'], textAlign: 'center', minWidth: 60 } as const;
+const SLEEP_TEXT = { ...type.display, textAlign: 'center', minWidth: 60 } as const;
 const SCALE: PillOption<string>[] = ['1', '2', '3', '4', '5'].map((n) => ({ value: n, label: n }));
 
 type Form = { sleep: string; soreness: string | null; stress: string | null };
@@ -118,7 +118,7 @@ function CheckinForm({ initial }: { initial: Form }) {
         <Pressable onPress={Keyboard.dismiss} accessible={false}>
             <View style={{ width: '90%', alignSelf: 'center', paddingTop: spacing.xl, paddingBottom: Math.max(insets.bottom, spacing.lg), gap: spacing.lg }}>
                 <View style={{ gap: spacing.xs }}>
-                    <Text accessibilityRole="header" style={[typography.heading, { color: colors.text, fontWeight: '700' }]}>
+                    <Text accessibilityRole="header" style={[typography.sectionTitle, { color: colors.text }]}>
                         How are you feeling?
                     </Text>
                     <Text style={[typography.caption, { color: colors.textSecondary }]}>

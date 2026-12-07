@@ -264,7 +264,7 @@ function PantryItemForm({ item }: { item?: PantryItem }) {
     >
       {/* header */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text accessibilityRole="header" style={[typography.heading, { color: colors.text, fontWeight: '700' }]}>
+        <Text accessibilityRole="header" style={[typography.sectionTitle, { color: colors.text }]}>
           {item ? 'Edit Item' : 'Add to Pantry'}
         </Text>
         <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Close" hitSlop={12}>

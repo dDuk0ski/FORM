@@ -77,14 +77,7 @@ export function CalorieRing({
           segments={Math.max(24, 60 - index * 14)}
         />
       ))}
-      <Text
-        style={{
-          fontSize: 18,
-          fontWeight: '700',
-          color: colors.text,
-          fontVariant: ['tabular-nums'],
-        }}
-      >
+      <Text style={[typography.metric, { color: colors.text }]}>
         {formatKcalGrouped(Math.round(shown))}
       </Text>
       <Text style={[typography.caption, { color: colors.textMuted }]}>

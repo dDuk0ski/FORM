@@ -98,7 +98,7 @@ export default function CookScreen() {
 
           {leftovers.length > 0 ? (
             <View style={{ gap: spacing.sm }}>
-              <Text style={[typography.heading, { color: colors.text, fontWeight: '700' }]}>
+              <Text style={[typography.sectionTitle, { color: colors.text }]}>
                 Leftovers
               </Text>
               {leftovers.map((item) => (
@@ -117,7 +117,7 @@ export default function CookScreen() {
 
           {picks.length > 0 ? (
             <View style={{ gap: spacing.sm }}>
-              <Text style={[typography.heading, { color: colors.text, fontWeight: '700' }]}>
+              <Text style={[typography.sectionTitle, { color: colors.text }]}>
                 What&apos;s cooking?
               </Text>
               <Text style={[typography.label, { color: colors.textMuted }]}>
@@ -164,7 +164,7 @@ export default function CookScreen() {
             </View>
           ) : (
             <View style={{ gap: spacing.md }}>
-              <Text style={[typography.heading, { color: colors.text, fontWeight: '700' }]}>
+              <Text style={[typography.sectionTitle, { color: colors.text }]}>
                 {cards.length === 1 ? '1 recipe' : `${cards.length} recipes`}
               </Text>
               {cards.length === 0 ? (
@@ -191,7 +191,7 @@ export default function CookScreen() {
             <View style={{ gap: spacing.sm }}>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Text
-                  style={[typography.heading, { flex: 1, color: colors.text, fontWeight: '700' }]}
+                  style={[typography.sectionTitle, { flex: 1, color: colors.text }]}
                 >
                   Cooked before
                 </Text>
@@ -239,7 +239,7 @@ function RecipeRow({ card }: { card: RecipeCard }) {
       })}
     >
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md }}>
-        <Text style={[typography.heading, { flex: 1, color: colors.text, fontWeight: '700' }]}>
+        <Text style={[typography.sectionTitle, { flex: 1, color: colors.text }]}>
           {recipe.name}
         </Text>
         <HaveBadge have={match.haveCount} total={match.total} />

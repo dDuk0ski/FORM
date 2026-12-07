@@ -169,13 +169,7 @@ function Stat({ label, value }: { label: string; value: string }) {
       }}
     >
       <Text style={[typography.caption, { color: colors.textMuted }]}>{label}</Text>
-      <Text
-        style={{
-          fontSize: 22,
-          fontWeight: '700',
-          color: colors.text,
-          fontVariant: ['tabular-nums'],
-        }}
+      <Text style={[typography.metric, { color: colors.text }]}
       >
         {value}
       </Text>

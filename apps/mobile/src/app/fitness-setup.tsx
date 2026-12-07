@@ -802,7 +802,7 @@ export default function FitnessSetupScreen() {
                     >
                         <SymbolView name="chevron.left" tintColor={colors.text} size={22} />
                     </Pressable>
-                    <Text accessibilityRole="header" style={[typography.lead, { color: colors.text, fontWeight: '700', textAlign: 'center' }]}>
+                    <Text accessibilityRole="header" style={[typography.navTitle, { color: colors.text, textAlign: 'center' }]}>
                         Set Up Training
                     </Text>
                 </View>
@@ -824,7 +824,7 @@ export default function FitnessSetupScreen() {
 
                 {/* page title + step count */}
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: spacing.sm }}>
-                    <Text style={[typography.heading, { color: colors.text, fontWeight: '700' }]}>
+                    <Text style={[typography.sectionTitle, { color: colors.text }]}>
                         {copy.title}
                         {copy.optional ? (
                             <Text style={[typography.label, { color: colors.textMuted, fontWeight: '500' }]}> (Optional)</Text>

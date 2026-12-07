@@ -258,7 +258,7 @@ export default function WeighInModal() {
       <BodyDataSourceNotice />
       {form}
       <View style={{ gap: spacing.md }}>
-        <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
+        <Text accessibilityRole="header" style={[typography.sectionTitle, { color: colors.text }]}>
           Recent weigh-ins
         </Text>
         {history}

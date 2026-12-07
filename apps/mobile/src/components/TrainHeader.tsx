@@ -25,7 +25,7 @@ export function TrainHeader({ workout }: { workout: WorkoutDetail | null }) {
     return (
         <View style={{ width: '90%', alignSelf: 'center', marginTop: spacing.md, marginBottom: spacing.md, gap: spacing.sm }}>
             <View>
-                <Text style={[typography.label, { fontSize: 15, lineHeight: 20, color: colors.textMuted, fontWeight: '600' }]}>
+                <Text style={[typography.subhead, { color: colors.textMuted }]}>
                     {formatDayHeading()}
                 </Text>
                 <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>

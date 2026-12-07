@@ -68,7 +68,7 @@ export function ProgressTile() {
         <Text style={[typography.label, { color: colors.chartLine }]}>Progress</Text>
       </View>
       {weight ? (
-        <Text style={{ fontSize: 22, fontWeight: '700', color: colors.text }}>{weight}</Text>
+        <Text style={[typography.metric, { color: colors.text }]}>{weight}</Text>
       ) : (
         <Text style={[typography.label, { color: colors.textMuted }]}>
           Weigh in to start your trend.
@@ -121,7 +121,7 @@ export function ReadinessTile() {
           </Text>
         </View>
         {score > 0 ? (
-          <Text style={{ fontSize: 22, fontWeight: '700', color: colors.text }}>{score}</Text>
+          <Text style={[typography.metric, { color: colors.text }]}>{score}</Text>
         ) : null}
         <SymbolView name="chevron.right" size={12} tintColor={colors.textMuted} />
       </View>
@@ -214,7 +214,7 @@ export function WaterTile() {
           <SymbolView name="plus" size={12} weight="bold" tintColor={colors.water} />
         </Pressable>
       </View>
-      <Text style={{ fontSize: 22, fontWeight: '700', color: colors.text, marginTop: 'auto' }}>
+      <Text style={[typography.metric, { color: colors.text, marginTop: 'auto' }]}>
         {(ml / 1000).toFixed(1)}
         <Text style={[typography.label, { color: colors.textMuted }]}>
           {' '}

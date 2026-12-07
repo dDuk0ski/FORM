@@ -63,7 +63,7 @@ function CurrentCard({ exercise, index, onLongPress }: ItemProps) {
             }}
         >
             <Text style={[typography.label, { color: colors.onSetlistCurrent, fontWeight: '700' }]}>{number(index)}</Text>
-            <Text style={[typography.heading, { fontSize: 24, lineHeight: 30, fontWeight: '800', color: colors.onSetlistCurrent }]}>
+            <Text style={[typography.title2, { color: colors.onSetlistCurrent }]}>
                 {name}
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
@@ -113,7 +113,7 @@ function SetlistRow({ exercise, index, divider, onLongPress }: ItemProps & { div
             })}
         >
             <Text style={[typography.label, { color: colors.textMuted, fontWeight: '700' }]}>{number(index)}</Text>
-            <Text style={[typography.heading, { fontSize: 18, lineHeight: 24, flex: 1, color: colors.text, fontWeight: '700' }]}>{name}</Text>
+            <Text style={[typography.lead, { flex: 1, color: colors.text, fontWeight: '600' }]}>{name}</Text>
             {done ? <SymbolView name="checkmark.circle.fill" tintColor={colors.link} size={20} /> : null}
         </Pressable>
     );
@@ -149,8 +149,8 @@ export default function TrainScreen() {
                 <ScrollView contentContainerStyle={{ paddingTop: spacing.xl, paddingBottom: spacing.xl }}>
                     <Text
                         style={[
-                            typography.heading,
-                            { width: '90%', alignSelf: 'center', color: colors.text, fontWeight: '700' },
+                            typography.sectionTitle,
+                            { width: '90%', alignSelf: 'center', color: colors.text },
                         ]}
                     >
                         Today’s setlist

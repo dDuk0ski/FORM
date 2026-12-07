@@ -40,7 +40,7 @@ function ProfileCard({ title, children }: { title: string; children: ReactNode }
   const { colors, typography } = useTheme();
   return (
     <Card variant="soft" style={softShadow(colors)}>
-      <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
+      <Text accessibilityRole="header" style={[typography.sectionTitle, { color: colors.text }]}>
         {title}
       </Text>
       {children}

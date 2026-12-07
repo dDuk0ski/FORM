@@ -70,7 +70,7 @@ export function FoodSheetScreen({
             <View style={{ flex: 1, alignItems: 'center', gap: spacing.xs / 2 }}>
               <Text
                 accessibilityRole="header"
-                style={[typography.heading, { color: colors.text, textAlign: 'center' }]}
+                style={[typography.navTitle, { color: colors.text, textAlign: 'center' }]}
               >
                 {title}
               </Text>

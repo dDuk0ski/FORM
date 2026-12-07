@@ -173,7 +173,7 @@ export default function CookingScreen() {
           <Text
             accessibilityRole="header"
             accessibilityLiveRegion="polite"
-            style={{ fontSize: 32, lineHeight: 40, fontWeight: '800', color: colors.text }}
+            style={[typography.number, { color: colors.text }]}
           >
             {current.text}
           </Text>

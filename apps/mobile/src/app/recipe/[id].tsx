@@ -231,7 +231,7 @@ export default function RecipeScreen() {
                 backgroundColor: colors.headerRecipes,
               }}
             >
-              <Text style={[typography.heading, { color: colors.text, fontWeight: '700' }]}>
+              <Text style={[typography.sectionTitle, { color: colors.text }]}>
                 {recipe.name}
               </Text>
               {recipe.steps.map((step, index) => (

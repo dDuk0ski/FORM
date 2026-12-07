@@ -35,7 +35,7 @@ export default function QuickRecipeSheet() {
   if (picks.length === 0) {
     return (
       <View style={{ padding: spacing.xl, gap: spacing.md }}>
-        <Text style={[typography.heading, { color: colors.text, fontWeight: '700' }]}>
+        <Text style={[typography.sectionTitle, { color: colors.text }]}>
           Quick Recipe
         </Text>
         <Text style={[typography.body, { color: colors.textMuted }]}>
@@ -76,7 +76,7 @@ export default function QuickRecipeSheet() {
     >
       <Text
         accessibilityRole="header"
-        style={[typography.heading, { color: colors.text, fontWeight: '700' }]}
+        style={[typography.sectionTitle, { color: colors.text }]}
       >
         Quick Recipe
       </Text>
@@ -124,7 +124,7 @@ export default function QuickRecipeSheet() {
           style={{ alignItems: 'center', gap: spacing.sm }}
         >
           <Text
-            style={[typography.title, { color: colors.text, fontSize: 24, textAlign: 'center' }]}
+            style={[typography.title2, { color: colors.text, textAlign: 'center' }]}
           >
             {recipe.name}
           </Text>
@@ -148,7 +148,7 @@ export default function QuickRecipeSheet() {
         }}
       >
         <View>
-          <Text style={[typography.heading, { color: colors.text, fontWeight: '700' }]}>
+          <Text style={[typography.sectionTitle, { color: colors.text }]}>
             Recipe
           </Text>
           <Text style={[typography.label, { color: colors.textSecondary }]}>

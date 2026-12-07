@@ -165,7 +165,7 @@ export default function ProgressModal() {
         >
           <Text
             testID="current-weight"
-            style={[typography.number, { color: colors.text, fontSize: 44, lineHeight: 52 }]}
+            style={[typography.display, { color: colors.text }]}
           >
             {value}
           </Text>
@@ -206,7 +206,7 @@ export default function ProgressModal() {
     activity = (
       <View style={{ gap: spacing.md }}>
         <View style={{ gap: spacing.xs / 2 }}>
-          <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
+          <Text accessibilityRole="header" style={[typography.sectionTitle, { color: colors.text }]}>
             {count > 0 ? `${count}-day streak` : 'No streak yet'}
           </Text>
           <Text style={[typography.label, { color: colors.textMuted }]}>Last 4 weeks</Text>

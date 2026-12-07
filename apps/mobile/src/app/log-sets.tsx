@@ -21,7 +21,7 @@ import {
     workoutMinutes,
     type InputMode,
 } from '@/lib/training';
-import { useTheme, withAlpha } from '@/theme';
+import { typography as type, useTheme, withAlpha } from '@/theme';
 import type { WorkoutDetail } from '@/types/workout';
 import { enterUp, exitFade, layoutMotion } from '@/lib/motion';
 
@@ -32,8 +32,8 @@ const DEFAULT_LB = 45;
 const DEFAULT_REPS = 8;
 const LB_STEP = 5;
 // current set: the numbers you edit, and the ×, lb and reps around them
-const SET_NUMBER = { fontSize: 60, lineHeight: 60, fontWeight: '800' } as const;
-const SET_LABEL = { fontSize: 24, lineHeight: 38, fontWeight: '700' } as const;
+const SET_NUMBER = type.displayXL;
+const SET_LABEL = { ...type.title2, lineHeight: 38 } as const;
 
 // reps in reserve: how many more they could have done. optional
 // how hard the whole session felt, asked on finish. optional
@@ -244,7 +244,7 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                     <Text
                         accessibilityRole="header"
                         numberOfLines={2}
-                        style={[typography.lead, { color: colors.text, fontWeight: '700', textAlign: 'center' }]}
+                        style={[typography.navTitle, { color: colors.text, textAlign: 'center' }]}
                     >
                         {displayName(exercise.exercise_name)}
                     </Text>

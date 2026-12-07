@@ -102,7 +102,7 @@ export default function RecommendWorkoutScreen() {
             {/* just a way back and the title: the Train header is one screen behind */}
             <View style={{ width: '90%', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', marginTop: spacing.md, marginBottom: spacing.lg }}>
                 <RoundBackButton onPress={() => router.back()} />
-                <Text accessibilityRole="header" style={[typography.heading, { flex: 1, textAlign: 'center', color: colors.text, fontWeight: '700' }]}>
+                <Text accessibilityRole="header" style={[typography.navTitle, { flex: 1, textAlign: 'center', color: colors.text }]}>
                     Recommended workouts
                 </Text>
                 <View style={{ width: 44 }} />

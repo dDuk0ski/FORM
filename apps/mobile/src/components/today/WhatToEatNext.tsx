@@ -23,7 +23,7 @@ export function WhatToEatNext({ picks, remaining }: { picks: QuickRecipe[]; rema
     <View style={{ gap: spacing.lg }}>
       <View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-          <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
+          <Text accessibilityRole="header" style={[typography.sectionTitle, { color: colors.text }]}>
             What to eat next
           </Text>
           <SymbolView name="sparkle" size={15} tintColor={colors.onBriefChipNutrient} />

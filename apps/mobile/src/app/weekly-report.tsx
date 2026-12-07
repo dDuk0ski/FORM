@@ -26,7 +26,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
         backgroundColor: colors.surface,
       }}
     >
-      <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
+      <Text accessibilityRole="header" style={[typography.sectionTitle, { color: colors.text }]}>
         {title}
       </Text>
       {children}

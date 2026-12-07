@@ -285,6 +285,22 @@ export const typography = {
   number: { fontSize: 32, lineHeight: 38, fontWeight: '700', fontVariant: ['tabular-nums'] },
   lead: { fontSize: 17, lineHeight: 24, fontWeight: '500' },
   eyebrow: { fontSize: 12, lineHeight: 16, fontWeight: '600', letterSpacing: 0.6 },
+  // Roles: use these rather than resizing or re-weighting the tokens above, so the same kind of
+  // text looks the same on every screen. Weights are only 400, 600 and 700.
+  /** Centered title of a pushed screen or sheet (beside a back button). */
+  navTitle: { fontSize: 20, lineHeight: 26, fontWeight: '600' },
+  /** A section inside a screen: "Today's setlist", "Logged today", a card's title. */
+  sectionTitle: { fontSize: 20, lineHeight: 26, fontWeight: '700' },
+  /** A small label above a group: "Cook something", "Or eat from your pantry". */
+  subhead: { fontSize: 14, lineHeight: 18, fontWeight: '600' },
+  /** A featured item's name, like the current exercise card. */
+  title2: { fontSize: 24, lineHeight: 30, fontWeight: '700' },
+  /** A value on a tile: weight, readiness score, water. */
+  metric: { fontSize: 22, lineHeight: 28, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  /** The one big number on a screen: grams on the scale, hours of sleep. */
+  display: { fontSize: 44, lineHeight: 52, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  /** The set logger's weight and reps. */
+  displayXL: { fontSize: 60, lineHeight: 64, fontWeight: '700', fontVariant: ['tabular-nums'] },
 } satisfies Record<string, TextStyle>;
 
 export type Theme = {

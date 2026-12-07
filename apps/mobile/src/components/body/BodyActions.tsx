@@ -24,7 +24,7 @@ export function BodyActions() {
   const { colors, spacing, typography } = useTheme();
   return (
     <Card variant="soft">
-      <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
+      <Text accessibilityRole="header" style={[typography.sectionTitle, { color: colors.text }]}>
         Body
       </Text>
       <View style={{ gap: spacing.sm }}>

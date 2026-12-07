@@ -23,7 +23,7 @@ export function FoodLogList({ entries, onRemove, removingId = null }: FoodLogLis
   const { colors, spacing, typography } = useTheme();
   return (
     <View style={{ gap: spacing.md }}>
-      <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
+      <Text accessibilityRole="header" style={[typography.sectionTitle, { color: colors.text }]}>
         Logged today
       </Text>
       {entries.length === 0 ? (

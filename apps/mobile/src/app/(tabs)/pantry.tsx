@@ -145,15 +145,16 @@ export default function PantryScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.headerPantry }}>
-      <Text
-        accessibilityRole="header"
-        style={[typography.heading, { color: colors.text, fontWeight: '600', textAlign: 'center', marginTop: spacing.sm }]}
-      >
-        Pantry
-      </Text>
+      {/* same header as the other tabs: big title on the left, a line under it */}
+      <View style={{ width: '90%', alignSelf: 'center', marginTop: spacing.md, gap: spacing.xs }}>
+        <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
+          Pantry
+        </Text>
+        <Text style={[typography.body, { color: colors.textSecondary }]}>What you have at home.</Text>
+      </View>
 
       {/* search + add */}
-      <View style={{ width: '90%', alignSelf: 'center', flexDirection: 'row', gap: 10, marginTop: spacing.xl }}>
+      <View style={{ width: '90%', alignSelf: 'center', flexDirection: 'row', gap: 10, marginTop: spacing.lg }}>
         <View
           style={{
             flex: 1,
