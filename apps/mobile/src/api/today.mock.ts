@@ -27,9 +27,18 @@ export async function mockToday(): Promise<TodayResponse> {
   const targets: Macros = chosen
     ? { kcal: chosen.calories, protein_g: chosen.proteinG, carb_g: chosen.carbsG, fat_g: chosen.fatG }
     : todayFixture.targets;
-  // targets picked in setup are a starting estimate (Mifflin-St Jeor), not sample values
+  // targets picked in setup are a starting estimate (Mifflin-St Jeor), not sample values, so the
+  // sample's training-day adjustment and breakdown don't apply to them
   const { stub, ...rest } = todayFixture;
-  const base = chosen ? { ...rest, target_source: 'formula' as const } : { ...rest, stub };
+  const base = chosen
+    ? {
+        ...rest,
+        target_source: 'formula' as const,
+        day_type: 'none' as const,
+        adjustment: null,
+        explanation: null,
+      }
+    : { ...rest, stub };
   return {
     ...base,
     targets,
