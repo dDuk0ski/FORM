@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, ReadinessCard, TrainHeader } from '@/components';
 import { PressableScale } from '@/components/motion';
+import { MyRoutines } from '@/components/routines/MyRoutines';
 import { useTrainingPreferences } from '@/hooks/useTrainingPreferences';
 import { useRemoveExercise, useTodayWorkout } from '@/hooks/useWorkouts';
 import { displayName, muscleLabel } from '@/lib/training';
@@ -246,6 +247,8 @@ export default function TrainScreen() {
                             </View>
                         </>
                     )}
+
+                    <MyRoutines />
                 </ScrollView>
             </View>
         </SafeAreaView>

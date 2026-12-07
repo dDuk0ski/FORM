@@ -98,6 +98,15 @@ export const mockWorkouts: WorkoutService = {
     },
 };
 
+// mock of start_routine's prescription copy: the mock routines service sets the targets on the
+// rows it adds. not part of WorkoutService
+export function setMockPrescription(
+    workoutExerciseId: string,
+    prescription: Pick<WorkoutExercise, 'prescribed_sets' | 'prescribed_reps_min' | 'prescribed_reps_max' | 'rest_seconds'>,
+) {
+    exercises = exercises.map((e) => (e.id === workoutExerciseId ? { ...e, ...prescription } : e));
+}
+
 // sample leg day for today for mock mode
 const legDay: Workout = { id: id('w'), name: 'Leg day', date: todayLocal(), duration_minutes: null };
 workouts.push(legDay);
