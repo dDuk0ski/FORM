@@ -30,7 +30,6 @@ type LoggedExercise = WorkoutDetail['exercises'][number];
 const DEFAULT_SETS = 3;
 const DEFAULT_LB = 45;
 const DEFAULT_REPS = 8;
-const LB_STEP = 5;
 // current set: the numbers you edit, and the ×, lb and reps around them
 const SET_NUMBER = type.displayXL;
 const SET_LABEL = { ...type.title2, lineHeight: 38 } as const;
@@ -152,11 +151,6 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
     const suggestion = useNextSet(exercise.exercise_id, step);
     const error = submitted ? validateSet(form, mode) : null;
 
-    const bump = (field: NumberField, delta: number) =>
-        setForm((f) => {
-            const next = Math.max(0, (Number(f[field]) || 0) + delta);
-            return { ...f, [field]: field === 'weight' ? formatLb(next) : String(Math.round(next)) };
-        });
 
     const save = () => {
         setSubmitted(true);
@@ -198,7 +192,7 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
     const deltaLb = suggested ? kgToLb(suggested.suggested.weight_kg) - kgToLb(suggested.last_session.top_set.weight_kg) : 0;
     const subtitle = [`Track ${index + 1} of ${total}`, muscleLabel(exercise.muscles)].filter(Boolean).join(' · ');
 
-    const field = (key: NumberField, unit: string, step: number, label: string, prefix?: string) => (
+    const field = (key: NumberField, unit: string, label: string, prefix?: string) => (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
             <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm }}>
                 {prefix ? <Text style={[SET_NUMBER, { color: colors.text }]}>{prefix}</Text> : null}
@@ -221,6 +215,8 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                             right: -4,
                             fontSize: SET_NUMBER.fontSize,
                             fontWeight: SET_NUMBER.fontWeight,
+                            // same digits as the hidden copy that sizes it, or a 1 leaves a gap
+                            fontVariant: SET_NUMBER.fontVariant,
                             color: colors.text,
                             padding: 0,
                         }}
@@ -228,8 +224,6 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                 </View>
                 <Text style={[SET_LABEL, { color: colors.text }]}>{unit}</Text>
             </View>
-            <CircleButton icon="minus" label={`Less ${label.toLowerCase()}`} onPress={() => bump(key, -step)} size={48} bold />
-            <CircleButton icon="plus" label={`More ${label.toLowerCase()}`} onPress={() => bump(key, step)} size={48} bold />
         </View>
     );
 
@@ -310,8 +304,16 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                         <Text style={[typography.eyebrow, { color: colors.text }]}>{`SET ${step}`}</Text>
                         {mode === 'bodyweight' ? (
                             <>
-                                {field('reps', 'reps', 1, 'Reps')}
-                                {showAdded ? field('weight', 'lb', LB_STEP, 'Added weight', '+') : null}
+                                {field('reps', 'reps', 'Reps')}
+                                <WeightWheel
+                                    value={Number(form.reps) || 0}
+                                    onChange={(reps) => setForm((f) => ({ ...f, reps: String(reps) }))}
+                                    step={1}
+                                    max={50}
+                                    unit="reps"
+                                    accessibilityLabel="Reps"
+                                />
+                                {showAdded ? field('weight', 'lb', 'Added weight', '+') : null}
                                 {showAdded ? (
                                     <WeightWheel
                                         value={Number(form.weight) || 0}
@@ -347,12 +349,20 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                             </>
                         ) : (
                             <>
-                                {field('weight', 'lb', LB_STEP, 'Weight')}
+                                {field('weight', 'lb', 'Weight')}
                                 <WeightWheel
                                     value={Number(form.weight) || 0}
                                     onChange={(lb) => setForm((f) => ({ ...f, weight: formatLb(lb) }))}
                                 />
-                                {field('reps', 'reps', 1, 'Reps', '×')}
+                                {field('reps', 'reps', 'Reps', '×')}
+                                <WeightWheel
+                                    value={Number(form.reps) || 0}
+                                    onChange={(reps) => setForm((f) => ({ ...f, reps: String(reps) }))}
+                                    step={1}
+                                    max={50}
+                                    unit="reps"
+                                    accessibilityLabel="Reps"
+                                />
                             </>
                         )}
 
@@ -404,40 +414,30 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                 )}
             </ScrollView>
 
-            {/* new set + prev/next exercise */}
+            {/* log the set, prev/next exercise beside it */}
             <View
                 style={{
                     width: '90%',
                     alignSelf: 'center',
                     flexDirection: 'row',
-                    justifyContent: 'space-between',
                     alignItems: 'center',
+                    gap: spacing.sm,
                     paddingTop: spacing.md,
-                    paddingBottom: spacing.xl,
+                    paddingBottom: spacing.md,
                 }}
             >
-                {mode === 'done' ? (
-                    <View />
-                ) : (
-                    <>
-                    {/* label hangs below the button so the arrows center on the button itself */}
-                    <View style={{ alignItems: 'center' }}>
-                        <CircleButton icon="plus" label="Save set and start a new one" onPress={save} disabled={logSet.isPending} size={52} />
-                        <Text
-                            style={[
-                                typography.caption,
-                                { position: 'absolute', top: 52 + spacing.xs, width: 80, textAlign: 'center', color: colors.text, fontWeight: '700' },
-                            ]}
-                        >
-                            New set
-                        </Text>
-                    </View>
-                    </>
-                )}
-                <View style={{ gap: spacing.sm }}>
-                    <CircleButton icon="chevron.up" label="Previous exercise" onPress={() => onMove(-1)} disabled={index === 0} size={40} />
-                    <CircleButton icon="chevron.down" label="Next exercise" onPress={() => onMove(1)} disabled={index === total - 1} size={40} />
+                <View style={{ flex: 1 }}>
+                    {mode === 'done' ? null : (
+                        <Button
+                            title={logSet.isPending ? 'Saving…' : `Log set ${step}`}
+                            variant="soft"
+                            onPress={save}
+                            disabled={logSet.isPending}
+                        />
+                    )}
                 </View>
+                <CircleButton icon="chevron.up" label="Previous exercise" onPress={() => onMove(-1)} disabled={index === 0} size={44} />
+                <CircleButton icon="chevron.down" label="Next exercise" onPress={() => onMove(1)} disabled={index === total - 1} size={44} />
             </View>
 
             {mode === 'done' ? null : (
@@ -452,14 +452,9 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                         >
                             <View style={{ width: `${progress * 100}%`, height: '100%', borderRadius: radii.pill, backgroundColor: colors.stepper }} />
                         </View>
-                        <View style={{ justifyContent: 'center' }}>
-                            <Text style={[typography.label, { color: colors.text, fontWeight: '700' }]}>
-                                {`Step ${step} of ${target} sets`}
-                            </Text>
-                            <Text style={[typography.label, { position: 'absolute', alignSelf: 'center', color: colors.textMuted }]}>
-                                {`${Math.round(progress * 100)}%`}
-                            </Text>
-                        </View>
+                        <Text style={[typography.label, { color: colors.textSecondary }]}>
+                            {`Set ${step} of ${target}`}
+                        </Text>
                     </View>
                 </>
             )}
