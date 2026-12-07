@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { exercises } from '@/api/exercises';
 import { workouts } from '@/api/workouts';
 import { todayLocal } from '@/lib/dates';
-import { pickRecommended, workoutNameFor } from '@/lib/training';
+import { STAPLE_EXERCISES, pickRecommended, rankForRecommendation, workoutNameFor } from '@/lib/training';
 import type { ExerciseId } from '@/types/api';
 import type { Exercise } from '@/types/exercise';
 import type { TrainingPreferences } from '@/types/trainingPreferences';
@@ -30,7 +30,9 @@ export function useWorkout(id: string | undefined) {
 // today's workout with its exercises and sets. data is null/undefined when there isn't one
 export function useTodayWorkout() {
     const recent = useRecentWorkouts();
-    const todayId = recent.data?.find((w) => w.date === todayLocal())?.id;
+    // starting a routine after finishing a workout makes a second one today: show the open one
+    const todays = recent.data?.filter((w) => w.date === todayLocal()) ?? [];
+    const todayId = (todays.find((w) => w.duration_minutes === null) ?? todays[0])?.id;
     const today = useWorkout(todayId);
     return {
         workout: today.data ?? null,
@@ -52,11 +54,22 @@ function useWorkoutMutation<T, R>(fn: (vars: T) => Promise<R>) {
     });
 }
 
+// every set of these exercises across all workouts, for personal records. under the workouts
+// key so logging or removing a set refetches it
+export function useSetHistory(exerciseIds: ExerciseId[]) {
+    const ids = [...new Set(exerciseIds)].sort();
+    return useQuery({
+        queryKey: [...WORKOUTS_KEY, 'history', ids],
+        queryFn: () => workouts.setHistory(ids),
+        enabled: ids.length > 0,
+    });
+}
+
 export const useStartWorkout = () => useWorkoutMutation((name: string) => workouts.start(name));
 
 export const useFinishWorkout = () =>
-    useWorkoutMutation(({ id, durationMinutes }: { id: string; durationMinutes: number }) =>
-        workouts.finish(id, durationMinutes),
+    useWorkoutMutation(({ id, durationMinutes, rpe }: { id: string; durationMinutes: number; rpe: number | null }) =>
+        workouts.finish(id, durationMinutes, rpe),
     );
 
 export const useDiscardWorkout = () => useWorkoutMutation((id: string) => workouts.discard(id));
@@ -80,16 +93,21 @@ export function useRecommendations(existingIds: string[], prefs: TrainingPrefere
         queryKey: [...WORKOUTS_KEY, 'recommendations', [...existingIds].sort(), prefs],
         enabled,
         queryFn: async () => {
-            const [legs, push, pull, cardio] = await Promise.all(
-                (['legs', 'push', 'pull', 'cardio'] as const).map((group) => exercises.browse({ query: '', group }, 0)),
-            );
-            const byGroup = { legs: legs.items, push: push.items, pull: pull.items };
+            const groupNames = ['legs', 'push', 'pull', 'cardio'] as const;
+            const [staples, ...pages] = await Promise.all([
+                exercises.byNames(groupNames.flatMap((group) => STAPLE_EXERCISES[group])),
+                ...groupNames.map((group) => exercises.browse({ query: '', group }, 0)),
+            ]);
+            const [legs, push, pull, cardio] = groupNames.map((group, i) =>
+                rankForRecommendation(group, staples, pages[i]!.items),
+            ) as [Exercise[], Exercise[], Exercise[], Exercise[]];
+            const byGroup = { legs, push, pull };
             const inToday = (group: keyof typeof byGroup) => byGroup[group].filter((e) => existingIds.includes(e.id)).length;
             const groups = (['legs', 'push', 'pull'] as const).slice().sort((a, b) => inToday(a) - inToday(b));
             const lifts = groups.flatMap((group) => pickRecommended(byGroup[group], prefs, existingIds, 1)).slice(0, 2);
             return {
                 lifts,
-                cardio: pickRecommended(cardio.items, prefs, existingIds, 2, { checkEquipment: false }),
+                cardio: pickRecommended(cardio, prefs, existingIds, 2, { checkEquipment: false }),
             };
         },
     });

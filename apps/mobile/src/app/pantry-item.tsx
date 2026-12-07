@@ -4,7 +4,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { SymbolView } from 'expo-symbols';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
-import { Button, OptionPills, SegmentedPill, type PillOption } from '@/components';
+import { Button, OptionPills, SegmentedPill, type PillOption, NUMBER_PAD_DONE } from '@/components';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useFood, useFoodSearch } from '@/hooks/useFoodSearch';
 import {
@@ -178,11 +178,27 @@ function PantryItemForm({ item }: { item?: PantryItem }) {
   if (scanned.data && appliedScan !== scanned.data.id) {
     setAppliedScan(scanned.data.id);
     pickFood(scanned.data);
+    // a barcode food knows its package size: start the amount at one full package
+    if (scanned.data.package_g) {
+      setQuantity(String(Math.round(scanned.data.package_g)));
+      setUnit('g');
+    }
   }
 
   const openScanner = () => {
     Keyboard.dismiss();
     router.push({ pathname: '/pantry-scan', params: item ? { id: item.id } : {} });
+  };
+
+  // a food that isn't in the database: make it, then come back here with it linked
+  const createFood = () => {
+    Keyboard.dismiss();
+    router.push({
+      pathname: '/create-food',
+      params: item
+        ? { name: name.trim(), then: 'pantry', pantryId: item.id }
+        : { name: name.trim(), then: 'pantry' },
+    });
   };
 
   const stepQuantity = (sign: -1 | 1) => {
@@ -264,7 +280,7 @@ function PantryItemForm({ item }: { item?: PantryItem }) {
     >
       {/* header */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text accessibilityRole="header" style={[typography.heading, { color: colors.text, fontWeight: '700' }]}>
+        <Text accessibilityRole="header" style={[typography.sectionTitle, { color: colors.text }]}>
           {item ? 'Edit Item' : 'Add to Pantry'}
         </Text>
         <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Close" hitSlop={12}>
@@ -368,6 +384,23 @@ function PantryItemForm({ item }: { item?: PantryItem }) {
           </View>
         ) : null}
 
+        {foodId === null && name.trim().length > 0 ? (
+          <Pressable
+            onPress={createFood}
+            accessibilityRole="button"
+            accessibilityLabel="Create a food with its nutrition"
+            hitSlop={8}
+            style={{ alignSelf: 'flex-start' }}
+          >
+            <Text style={[typography.caption, { color: colors.textMuted }]}>
+              {'Not listed? '}
+              <Text style={{ color: colors.text, fontWeight: '600', textDecorationLine: 'underline' }}>
+                Create a food
+              </Text>
+            </Text>
+          </Pressable>
+        ) : null}
+
         {found ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
             <View
@@ -441,6 +474,7 @@ function PantryItemForm({ item }: { item?: PantryItem }) {
               value={quantity}
               onChangeText={setQuantity}
               keyboardType="decimal-pad"
+              inputAccessoryViewID={NUMBER_PAD_DONE}
               maxLength={6}
               accessibilityLabel="Quantity"
               selectTextOnFocus
@@ -489,6 +523,7 @@ function PantryItemForm({ item }: { item?: PantryItem }) {
               value={calories}
               onChangeText={setCalories}
               keyboardType="number-pad"
+              inputAccessoryViewID={NUMBER_PAD_DONE}
               maxLength={4}
               placeholder={found ? String(found.kcal) : '0'}
               placeholderTextColor={colors.textMuted}

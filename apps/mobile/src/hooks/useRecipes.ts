@@ -53,3 +53,12 @@ export function useEatLeftovers() {
     onSuccess: () => refreshAfterEating(queryClient),
   });
 }
+
+/** undo_cooked_recipe: the "Undo" on the recipe screen right after Eat this. */
+export function useUndoCook() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (recipeLogId: string) => recipeService.undoCook(recipeLogId),
+    onSuccess: () => refreshAfterEating(queryClient),
+  });
+}

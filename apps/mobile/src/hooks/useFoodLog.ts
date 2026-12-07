@@ -6,6 +6,8 @@ import { sumMacros } from '@/lib/nutrition';
 import type { IsoDate } from '@/types/api';
 import type { FoodLogEntry, NewFoodLog } from '@/types/food';
 
+import { useRunningLow } from './useRunningLow';
+
 export const foodLogKey = (date: IsoDate) => ['food-log', date] as const;
 const FOOD_LOG_ROOT = ['food-log'] as const;
 // Same key useToday uses. Invalidated after every write so the ML "remaining" numbers
@@ -14,7 +16,8 @@ const ML_TODAY_ROOT = ['ml', 'today'] as const;
 // Logging a food takes it out of the pantry (the food_logs trigger), and a delete puts it back.
 const PANTRY_ROOT = ['pantry'] as const;
 
-function refreshDerivedQueries(queryClient: QueryClient) {
+/** After any write to the log: the log, ML /today and the pantry (the trigger) change. */
+export function refreshDerivedQueries(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: FOOD_LOG_ROOT });
   void queryClient.invalidateQueries({ queryKey: ML_TODAY_ROOT });
   void queryClient.invalidateQueries({ queryKey: PANTRY_ROOT });
@@ -48,15 +51,19 @@ export function useDailyNutrition(date: IsoDate) {
  */
 export function useLogFood() {
   const queryClient = useQueryClient();
+  const runningLow = useRunningLow();
   return useMutation({
+    // the pantry as it was, to tell afterwards whether this log ran a food low
+    onMutate: () => ({ pantryBefore: runningLow.snapshot() }),
     mutationFn: (log: NewFoodLog) => foodService.addLogEntry(log),
-    onSuccess: (saved) => {
+    onSuccess: (saved, _log, context) => {
       queryClient.setQueryData<FoodLogEntry[]>(foodLogKey(saved.date), (current) =>
         current === undefined
           ? undefined
           : [...current.filter((entry) => entry.id !== saved.id), saved],
       );
       refreshDerivedQueries(queryClient);
+      void runningLow.check(context?.pantryBefore);
     },
   });
 }

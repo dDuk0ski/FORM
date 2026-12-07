@@ -317,7 +317,7 @@ export function BarcodeScanner({
           <Text
             accessibilityRole="header"
             style={[
-              typography.heading,
+              typography.navTitle,
               { flex: 1, color: scannerColors.onCamera, textAlign: 'center' },
             ]}
           >

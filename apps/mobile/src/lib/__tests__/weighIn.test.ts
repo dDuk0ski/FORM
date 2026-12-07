@@ -87,3 +87,10 @@ describe('formatChange', () => {
     expect(formatChange(current, previous)).toBe(expected);
   });
 });
+
+describe('startWeight with a setup weight', () => {
+  it('hints the weight from setup instead of a generic number', () => {
+    expect(startWeight([], '2026-12-06', 'imperial', 80)).toEqual({ value: 176.4, source: 'placeholder' });
+    expect(startWeight([], '2026-12-06', 'metric', 80)).toEqual({ value: 80, source: 'placeholder' });
+  });
+});

@@ -31,8 +31,16 @@ export type StartWeight = {
   source: 'today' | 'latest' | 'placeholder';
 };
 
-/** The value the weight box starts from. `entries` is newest first. */
-export function startWeight(entries: BodyMetric[], today: IsoDate, units: Units): StartWeight {
+/**
+ * The value the weight box starts from. `entries` is newest first. With no weigh-ins yet, the
+ * hint is the weight entered during setup (`setupWeightKg`) rather than a generic number.
+ */
+export function startWeight(
+  entries: BodyMetric[],
+  today: IsoDate,
+  units: Units,
+  setupWeightKg: number | null = null,
+): StartWeight {
   const todays = entries.find((entry) => entry.date === today);
   if (todays) {
     return { value: weightInUnits(todays.weightKg, units), source: 'today' };
@@ -41,7 +49,8 @@ export function startWeight(entries: BodyMetric[], today: IsoDate, units: Units)
   if (latest) {
     return { value: weightInUnits(latest.weightKg, units), source: 'latest' };
   }
-  return { value: PLACEHOLDER_WEIGHT[units], source: 'placeholder' };
+  const value = setupWeightKg ? weightInUnits(setupWeightKg, units) : PLACEHOLDER_WEIGHT[units];
+  return { value, source: 'placeholder' };
 }
 
 /** The most recent weigh-in before `today`, or null. `entries` is newest first. */

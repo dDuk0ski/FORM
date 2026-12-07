@@ -15,6 +15,9 @@ export interface WorkoutExercise {
     exercise_id: ExerciseId;
     exercise_name: string;
     muscles: string[];
+    // from the catalog, decides which logger the exercise gets
+    category: string | null;
+    equipment: string[];
     position: number | null;
     prescribed_sets: number | null;
     prescribed_reps_min: number | null;
@@ -39,16 +42,24 @@ export type WorkoutDetail = Workout & {
     exercises: (WorkoutExercise & { sets: WorkoutSet[] })[];
 };
 
+// a past set of one exercise, with the workout it was in. for personal records
+export type HistorySet = Pick<WorkoutSet, 'id' | 'weight_kg' | 'reps' | 'rir' | 'logged_at'> & {
+    exercise_id: ExerciseId;
+    workout_id: string;
+};
+
 export type NewSet = Pick<WorkoutSet, 'set_index' | 'weight_kg' | 'reps' | 'rir'>;
 
 export type WorkoutService = {
     listRecent(limit?: number): Promise<Workout[]>;
     get(id: string): Promise<WorkoutDetail | null>;
     start(name: string): Promise<Workout>;
-    finish(id: string, durationMinutes: number): Promise<void>;
+    finish(id: string, durationMinutes: number, rpe: number | null): Promise<void>;
     discard(id: string): Promise<void>;
     addExercise(workoutId: string, exerciseId: ExerciseId): Promise<WorkoutExercise>;
     removeExercise(workoutExerciseId: string): Promise<void>;
     logSet(workoutExerciseId: string, set: NewSet): Promise<WorkoutSet>;
     removeSet(setId: string): Promise<void>;
+    /** Every non-deleted set of these exercises, across all of the user's workouts, oldest first. */
+    setHistory(exerciseIds: ExerciseId[]): Promise<HistorySet[]>;
 };

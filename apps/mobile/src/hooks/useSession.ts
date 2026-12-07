@@ -2,6 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
 import { auth } from '@/api/auth';
+import { clearCookingSession } from '@/hooks/useCookingSession';
+import { clearRunningLow } from '@/hooks/useRunningLow';
+import { clearRestTimer } from '@/hooks/useRestTimer';
+import { clearShoppingList } from '@/hooks/useShoppingList';
 import type { Credentials, VerifyEmailInput } from '@/types/auth';
 
 // auth hooks: one for reading the session, one per write
@@ -41,7 +45,13 @@ export function useSignIn() {
 export function useSignOut() {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: () => auth.signOut(),
+        mutationFn: async () => {
+            await auth.signOut();
+            await clearCookingSession();
+            await clearShoppingList();
+            await clearRunningLow();
+            await clearRestTimer();
+        },
         // drop everything cached for this user so the next sign in starts clean
         onSuccess: () => {
             queryClient.clear();
@@ -53,7 +63,17 @@ export function useSignOut() {
 export function useVerifyEmail() {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: (input: VerifyEmailInput) => auth.verifyEmail(input),
+        // verifying is how a new account starts, so it starts without leftover device state
+        mutationFn: async (input: VerifyEmailInput) => {
+            const session = await auth.verifyEmail(input);
+            await clearCookingSession();
+            await clearShoppingList();
+            await clearRunningLow();
+            await clearRestTimer();
+            queryClient.removeQueries({ queryKey: ['cooking-session'] });
+            queryClient.removeQueries({ queryKey: ['shopping-list'] });
+            return session;
+        },
         // a verified email means a signed in user, so the cache gets the new session
         onSuccess: (session) => queryClient.setQueryData(SESSION_KEY, session),
     });

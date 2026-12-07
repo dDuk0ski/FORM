@@ -15,10 +15,19 @@ class Query:
         self.nested = None
         self.columns = None
         self.negate = False
+        self.write = None
 
     @property
     def not_(self):
         self.negate = True
+        return self
+
+    def insert(self, rows):
+        self.write = ("insert", rows if isinstance(rows, list) else [rows])
+        return self
+
+    def upsert(self, rows, on_conflict=None):
+        self.write = ("upsert", rows if isinstance(rows, list) else [rows])
         return self
 
     def select(self, columns: str):
@@ -34,6 +43,19 @@ class Query:
         negate, self.negate = self.negate, False
         self.filters.append((lambda row: not test(row)) if negate else test)
         return self
+
+    def or_(self, expression):
+        # PostgREST "a.is.null,b.eq.x": a row passes when any part matches.
+        def part(text):
+            column, op, value = text.split(".", 2)
+            if op == "is" and value == "null":
+                return lambda row: row.get(column) is None
+            if op == "eq":
+                return lambda row: str(row.get(column)) == value
+            raise NotImplementedError(text)
+
+        parts = [part(p) for p in expression.split(",")]
+        return self._add(lambda row: any(test(row) for test in parts))
 
     def eq(self, column, value):
         return self._add(lambda row: row.get(column) == value)
@@ -70,6 +92,12 @@ class Query:
         self.db.calls.append(self.table_name)
         if self.table_name in self.db.fail_tables:
             raise RuntimeError(f"{self.table_name} is down")
+        if self.write:
+            _, rows = self.write
+            table = self.db.tables.setdefault(self.table_name, [])
+            saved = [{"id": f"{self.table_name}-{len(table) + i + 1}"} | dict(row) for i, row in enumerate(rows)]
+            table.extend(saved)
+            return SimpleNamespace(data=saved)
         rows = [dict(row) for row in self.db.tables.get(self.table_name, [])]
         rows = [row for row in rows if all(test(row) for test in self.filters)]
         if self.order_by:

@@ -1,12 +1,24 @@
+import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { Text, View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
 import { Button } from '@/components';
-import { radii, spacing, typography, useTheme } from '@/theme';
+import { radii, spacing, typography, useTheme, type ColorTokens } from '@/theme';
+import { DURATION, EASE_OUT, enterUp } from '@/lib/motion';
 
-// Welcome: first screen of onboarding.
-// TODO(onboarding): replace the placeholder circle with the final design.
+// The four things FORM ties together, in their tab colors: eat, stock, cook, train.
+const TILES: { icon: SFSymbol; tone: keyof ColorTokens; label: string }[] = [
+    { icon: 'fork.knife', tone: 'headerHome', label: 'Eat' },
+    { icon: 'basket', tone: 'headerPantry', label: 'Stock' },
+    { icon: 'frying.pan', tone: 'headerRecipes', label: 'Cook' },
+    { icon: 'dumbbell', tone: 'headerTrain', label: 'Train' },
+];
+const TILE = 92;
+
+// Welcome: first screen of onboarding. The mark is a 2x2 of the app's four areas that pops in
+// one tile at a time.
 export default function WelcomeScreen() {
     const { colors } = useTheme();
     const insets = useSafeAreaInsets();
@@ -23,17 +35,37 @@ export default function WelcomeScreen() {
             </Text>
             </View>
 
-            {/* temp logo: a circle centered in the space above the tab */}
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.xl }}>
             <View
-                accessible={false}
-                style={{
-                width: 160,
-                height: 160,
-                borderRadius: radii.pill,
-                backgroundColor: colors.border,
-                }}
-            />
+                accessible
+                accessibilityLabel="Eat, stock, cook, train"
+                style={{ width: TILE * 2 + spacing.md, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}
+            >
+                {TILES.map((tile, index) => (
+                    <Animated.View
+                        key={tile.label}
+                        entering={ZoomIn.duration(DURATION.slow).easing(EASE_OUT).delay(120 + index * 80)}
+                        style={{
+                            width: TILE,
+                            height: TILE,
+                            borderRadius: radii.xlSoft,
+                            backgroundColor: colors[tile.tone],
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: 4,
+                        }}
+                    >
+                        <SymbolView name={tile.icon} size={30} tintColor={colors.text} />
+                        <Text style={[typography.caption, { color: colors.text, fontWeight: '700' }]}>{tile.label}</Text>
+                    </Animated.View>
+                ))}
+            </View>
+            <Animated.Text
+                entering={enterUp(480)}
+                style={[typography.body, { color: colors.textSecondary, textAlign: 'center', width: '80%' }]}
+            >
+                Eat for how you train, from what you already have.
+            </Animated.Text>
             </View>
         </SafeAreaView>
 

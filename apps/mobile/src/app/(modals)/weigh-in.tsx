@@ -15,9 +15,11 @@ import {
 } from '@/components/body';
 import { FoodSheetScreen } from '@/components/food';
 import { useBodyMetrics, useSaveWeighIn, useUnits } from '@/hooks/useBodyMetrics';
+import { useSetup } from '@/hooks/useSetup';
 import { todayLocal } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
 import {
+  lbToKg,
   parseDecimal,
   readWaistInput,
   readWeightInput,
@@ -45,6 +47,7 @@ export default function WeighInModal() {
   const { colors, spacing, typography } = useTheme();
   const units = useUnits();
   const metrics = useBodyMetrics();
+  const setup = useSetup();
   const save = useSaveWeighIn();
 
   // null = not edited yet, so the box shows the start value (see startWeight).
@@ -64,7 +67,10 @@ export default function WeighInModal() {
 
   // Today's saved weight, else the latest weigh-in, else a placeholder that is only grey
   // hint text: the box stays empty, so it is never saved until the person types or steps.
-  const start = unitSystem ? startWeight(entries, today, unitSystem) : null;
+  const setupLb = setup.data?.bodyStats?.weight;
+  const start = unitSystem
+    ? startWeight(entries, today, unitSystem, setupLb ? lbToKg(setupLb) : null)
+    : null;
   const weightText =
     weightDraft ?? (start && start.source !== 'placeholder' ? start.value.toFixed(1) : '');
   const waistText =
@@ -252,7 +258,7 @@ export default function WeighInModal() {
       <BodyDataSourceNotice />
       {form}
       <View style={{ gap: spacing.md }}>
-        <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
+        <Text accessibilityRole="header" style={[typography.sectionTitle, { color: colors.text }]}>
           Recent weigh-ins
         </Text>
         {history}

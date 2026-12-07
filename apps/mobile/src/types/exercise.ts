@@ -23,4 +23,6 @@ export type ExercisePage = { items: Exercise[]; total: number };
 export type ExerciseService = {
     browse(filter: ExerciseFilter, offset: number): Promise<ExercisePage>;
     get(id: ExerciseId): Promise<Exercise | null>;
+    /** Exercises with exactly these catalog names (any order; unknown names are skipped). */
+    byNames(names: string[]): Promise<Exercise[]>;
 };

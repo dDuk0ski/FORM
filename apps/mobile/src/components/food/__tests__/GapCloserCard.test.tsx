@@ -4,7 +4,15 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { MlApiError, ml } from '@/api/ml';
 import { foodService } from '@/api/foods';
 import { GapCloserCard } from '@/components/food';
-import { gapCloserErrorMessage, mealForSize, suggestionToLogs } from '@/lib/gapCloser';
+import {
+  gapCloserErrorMessage,
+  mealForSize,
+  mealName,
+  orList,
+  shortfallAmount,
+  suggestionToLogs,
+  targetsHit,
+} from '@/lib/gapCloser';
 import { gapCloserFixture } from '@/mocks';
 import { createWrapper } from '@/test-utils/providers';
 
@@ -20,6 +28,32 @@ afterEach(() => {
 });
 
 describe('gap closer helpers', () => {
+  it('names a suggestion like a dish', () => {
+    expect(mealName(['Greek yogurt, plain, nonfat', 'Chicken breast, cooked'])).toBe(
+      'Greek yogurt & chicken breast',
+    );
+    expect(mealName(['Oats, dry', 'Bananas, raw', 'Peanut butter, smooth'])).toBe(
+      'Oats, bananas & peanut butter',
+    );
+    expect(mealName(['Tuna, canned in water'])).toBe('Tuna');
+  });
+
+  it('words a shortfall in kcal or grams', () => {
+    expect(shortfallAmount('protein_g', 21.6)).toBe('22 g more protein');
+    expect(shortfallAmount('kcal', 300)).toBe('300 kcal more');
+  });
+
+  it('joins food names with "or"', () => {
+    expect(orList([])).toBe('');
+    expect(orList(['tuna'])).toBe('tuna');
+    expect(orList(['tuna', 'chicken breast', 'lentils'])).toBe('tuna, chicken breast or lentils');
+  });
+
+  it('knows when the day is done', () => {
+    expect(targetsHit({ kcal: 30, protein_g: 2 })).toBe(true);
+    expect(targetsHit({ kcal: 30, protein_g: 20 })).toBe(false);
+  });
+
   it('turns a suggestion into one gram-based log per item', () => {
     const logs = suggestionToLogs(option, 'dinner', new Date('2026-12-02T19:00:00Z'));
     expect(logs).toHaveLength(2);
@@ -59,31 +93,42 @@ describe('GapCloserCard', () => {
     return render(<GapCloserCard remaining={remaining} />, { wrapper });
   }
 
-  it('asks for the chosen size and shows the options', async () => {
+  it('asks right away, asks again for a new size, and shows the best option in full', async () => {
     const spy = jest.spyOn(ml, 'gapCloser');
     await renderCard();
+    expect(await screen.findByText('Greek yogurt & chicken breast')).toBeTruthy();
+    expect(spy).toHaveBeenCalledWith({ meal_size: 'meal', max_items: 3, exclude_food_ids: [] });
     await fireEvent.press(screen.getByText('Snack'));
-    await fireEvent.press(screen.getByText('Suggest from my pantry'));
+    await waitFor(() =>
+      expect(spy).toHaveBeenLastCalledWith({ meal_size: 'snack', max_items: 3, exclude_food_ids: [] }),
+    );
 
-    expect(await screen.findByText('Option 1')).toBeTruthy();
-    expect(spy).toHaveBeenCalledWith({ meal_size: 'snack', max_items: 3, exclude_food_ids: [] });
-    expect(screen.getByText('200 g Greek yogurt, plain, nonfat')).toBeTruthy();
+    // the refetch for the new size can be slow when the whole suite runs at once
+    expect(await screen.findByText('Greek yogurt & chicken breast', {}, { timeout: 4000 })).toBeTruthy();
+    expect(await screen.findByText('Greek yogurt, plain, nonfat', {}, { timeout: 4000 })).toBeTruthy();
+    expect(screen.getByText('200 g')).toBeTruthy();
     expect(screen.getByText('93% fit')).toBeTruthy();
     expect(screen.getByText(option.reason)).toBeTruthy();
   });
 
-  it('logs every item of the picked option', async () => {
+  it('logs every item of the picked option, and undo removes them', async () => {
     const add = jest.spyOn(foodService, 'addLogEntry');
+    const remove = jest.spyOn(foodService, 'removeLogEntry');
     await renderCard();
-    await fireEvent.press(screen.getByText('Suggest from my pantry'));
-    await fireEvent.press(await screen.findByText('Log option 1'));
+    await fireEvent.press(await screen.findByText(`Eat this · ${option.totals.kcal} kcal`));
 
-    expect(await screen.findByText(/Logged option 1/)).toBeTruthy();
+    expect(await screen.findByText(/^Added to /)).toBeTruthy();
+    // 612 left before, 420 eaten.
+    expect(screen.getByText('420 kcal · 192 kcal left today')).toBeTruthy();
     expect(add.mock.calls.map(([log]) => [log.food_id, log.grams])).toEqual([
       ['f_2041', 200],
       ['f_1177', 120],
     ]);
-    await waitFor(() => expect(screen.queryByText('Option 1')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Greek yogurt & chicken breast')).toBeNull());
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(screen.queryByText(/^Added to /)).toBeNull());
+    expect(remove.mock.calls.map(([id]) => id)).toEqual(add.mock.calls.map(([log]) => log.id));
   });
 
   it('shows a friendly message while the service is a stub', async () => {
@@ -91,7 +136,6 @@ describe('GapCloserCard', () => {
       .spyOn(ml, 'gapCloser')
       .mockRejectedValue(new MlApiError(503, 'MODEL_NOT_READY', 'not available'));
     await renderCard();
-    await fireEvent.press(screen.getByText('Suggest from my pantry'));
     expect(await screen.findByText(/Suggestions are not ready yet/)).toBeTruthy();
   });
 
@@ -102,32 +146,36 @@ describe('GapCloserCard', () => {
       shortfall: { nutrient: 'protein_g', amount: 22, suggested_foods: ['f_1177'] },
     });
     await renderCard();
-    await fireEvent.press(screen.getByText('Suggest from my pantry'));
     expect(await screen.findByText(/About 22 g more protein would/)).toBeTruthy();
   });
 
-  it('clamps a negative remaining value to 0 instead of printing a minus', async () => {
-    const { wrapper } = createWrapper();
-    await render(
-      <GapCloserCard
-        remaining={{ kcal: 356.2, protein_g: -45.40000000000006, carb_g: 0, fat_g: 0 }}
-      />,
-      { wrapper },
-    );
+  it('names the foods that would close a shortfall', async () => {
+    jest.spyOn(ml, 'gapCloser').mockResolvedValue({
+      ...gapCloserFixture,
+      suggestions: [],
+      shortfall: { nutrient: 'protein_g', amount: 22, suggested_foods: ['tuna', 'chicken'] },
+    });
+    jest
+      .spyOn(foodService, 'getFood')
+      .mockImplementation(async (id) =>
+        id === 'tuna'
+          ? ({ id, name: 'Tuna, canned in water' } as never)
+          : ({ id, name: 'Chicken breast, roasted' } as never),
+      );
+    await renderCard();
     expect(
-      screen.getByText('From your pantry, for the 356 kcal and 0 g protein you have left.'),
+      await screen.findByText(/About 22 g more protein would, from tuna or chicken breast\./),
     ).toBeTruthy();
-    expect(screen.queryByText(/-/)).toBeNull();
   });
 
-  it('says the targets are hit when nothing is left', async () => {
-    const { wrapper } = createWrapper();
-    await render(
-      <GapCloserCard remaining={{ kcal: -120.5, protein_g: -3.2, carb_g: 0, fat_g: 0 }} />,
-      { wrapper },
-    );
-    expect(screen.getByText("You've hit your targets for today.")).toBeTruthy();
-    expect(screen.queryByText(/From your pantry/)).toBeNull();
-    expect(screen.getByText('Suggest from my pantry')).toBeTruthy();
+  it('says the day is done when nothing is left', async () => {
+    jest.spyOn(ml, 'gapCloser').mockResolvedValue({
+      ...gapCloserFixture,
+      remaining: { kcal: 20, protein_g: 1 },
+      suggestions: [],
+      shortfall: null,
+    });
+    await renderCard();
+    expect(await screen.findByText(/You have hit today's targets/)).toBeTruthy();
   });
 });

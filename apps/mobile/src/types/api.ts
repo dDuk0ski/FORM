@@ -49,6 +49,34 @@ export interface TodayResponse extends StubFlag {
   micronutrient_flags: MicronutrientFlag[];
   /** 0 to 1. */
   log_quality: number;
+  /** `none` when no adjustment applies (no routines and no workouts in 14 days). */
+  day_type: DayType;
+  /** Already included in `targets`; null when `day_type` is `none`. */
+  adjustment: DayAdjustment | null;
+  /** The calorie target broken down for the "why this number" view. */
+  explanation: TargetExplanation | null;
+}
+
+export type DayType = 'training' | 'rest' | 'none';
+
+export interface DayAdjustment {
+  /** Positive on training days, negative (or 0) on rest days. */
+  kcal: number;
+  /** All of the adjustment is carbohydrate: kcal / 4. */
+  carb_g: number;
+  reason: string;
+}
+
+export interface TargetExplanation {
+  /** tdee_estimate + goal_delta_kcal. */
+  base_kcal: number;
+  tdee_estimate: number;
+  goal_delta_kcal: number;
+  /** targets.kcal = base_kcal + day_adjustment_kcal. */
+  day_adjustment_kcal: number;
+  /** Change in smoothed weight; null with fewer than two weigh-ins. */
+  trend_weight_change_kg_14d: number | null;
+  days_logged_14d: number | null;
 }
 
 export interface MicronutrientFlag {

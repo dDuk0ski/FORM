@@ -55,8 +55,73 @@ export function pickRecommended(
         .filter((e) => !existingIds.includes(e.id))
         .filter((e) => !prefs || !e.primary_muscles.some((m) => prefs.excluded_muscles.includes(m)))
         .filter((e) => !prefs || !checkEquipment || e.equipment.every((eq) => prefs.equipment.includes(eq)))
-        .sort((a, b) => Number(b.is_compound) - Number(a.is_compound))
         .slice(0, count);
+}
+
+// The lifts most people mean by a good session, best first, by exact catalog name. Recommendations
+// take the first ones the user's equipment allows; the browse list is only a fallback, because it
+// comes back alphabetically ("archer push up", "astride jumps") and is mostly niche variations.
+export const STAPLE_EXERCISES: Record<ExerciseGroup, string[]> = {
+    legs: [
+        'barbell full squat',
+        'barbell romanian deadlift',
+        'sled 45° leg press',
+        'dumbbell goblet squat',
+        'barbell deadlift',
+        'dumbbell lunge',
+        'barbell front squat',
+        'dumbbell romanian deadlift',
+        'lever seated leg curl',
+        'lever leg extension',
+        'kettlebell goblet squat',
+        'walking lunge',
+    ],
+    push: [
+        'barbell bench press',
+        'dumbbell bench press',
+        'barbell seated overhead press',
+        'dumbbell standing overhead press',
+        'barbell incline bench press',
+        'dumbbell incline bench press',
+        'dumbbell seated shoulder press',
+        'chest dip',
+        'push-up',
+        'cable pushdown',
+        'dumbbell lateral raise',
+    ],
+    pull: [
+        'barbell bent over row',
+        'pull-up',
+        'cable pulldown',
+        'cable seated row',
+        'dumbbell bent over row',
+        'chin-up',
+        'lever seated row',
+        'barbell pendlay row',
+        'inverted row',
+        'dumbbell biceps curl',
+        'dumbbell hammer curl',
+        'barbell curl',
+    ],
+    cardio: ['run', 'jump rope', 'burpee', 'mountain climber'],
+};
+
+// Catalog duplicates and oddities that make poor suggestions: "(male)", "(side pov)", "v. 2".
+export function isPlainExercise(name: string): boolean {
+    return !/[()]|\bv\.\s?\d|\bpov\b/i.test(name);
+}
+
+// Staples in their listed order first, then the rest (plain names, compound first).
+export function rankForRecommendation(group: ExerciseGroup, staples: Exercise[], others: Exercise[]): Exercise[] {
+    const order = STAPLE_EXERCISES[group];
+    const ranked = staples
+        .filter((e) => order.includes(e.name))
+        .sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+    const seen = new Set(ranked.map((e) => e.id));
+    const rest = others
+        .filter((e) => !seen.has(e.id) && isPlainExercise(e.name))
+        .sort((a, b) => Number(b.is_compound) - Number(a.is_compound));
+    return [...ranked, ...rest];
 }
 
 // card subtext
@@ -137,4 +202,13 @@ export function readinessLevel(score: number): 'Low' | 'OK' | 'Good' {
     if (score < 50) return 'Low';
     if (score < 75) return 'OK';
     return 'Good';
+}
+
+// which logger an exercise gets
+export type InputMode = 'weighted' | 'bodyweight' | 'done';
+
+export function inputMode(exercise: { category: string | null; equipment: string[] }): InputMode {
+    if (exercise.category === 'cardio' || exercise.category === 'stretching') return 'done';
+    if (exercise.equipment.length > 0 && exercise.equipment.every((e) => e === 'body_weight')) return 'bodyweight';
+    return 'weighted';
 }

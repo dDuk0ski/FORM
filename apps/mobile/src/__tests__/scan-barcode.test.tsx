@@ -85,7 +85,7 @@ describe('Scan barcode modal', () => {
     await waitFor(() =>
       expect(router.replace).toHaveBeenCalledWith({
         pathname: '/food-detail',
-        params: { id: 'f_0455', source: 'barcode' },
+        params: { id: 'f_0455', source: 'barcode', packageG: '900' },
       }),
     );
     expect(screen.getByText('Found Banana, raw. Opening…')).toBeOnTheScreen();
@@ -115,6 +115,16 @@ describe('Scan barcode modal', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Scan again' }));
     await waitFor(() => expect(screen.queryByText('We couldn’t find that product')).toBeNull());
+  });
+
+  it('offers Create a food for a code nobody knows, keeping the barcode', async () => {
+    await setup();
+    await typeCode(SAMPLE_UNKNOWN_BARCODE);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Create a food' }));
+    expect(router.replace).toHaveBeenCalledWith({
+      pathname: '/create-food',
+      params: { barcode: SAMPLE_UNKNOWN_BARCODE },
+    });
   });
 
   it('shows an inline error for an invalid code and does not look it up', async () => {
@@ -177,7 +187,7 @@ describe('Meal from Log food', () => {
     await waitFor(() =>
       expect(router.replace).toHaveBeenCalledWith({
         pathname: '/food-detail',
-        params: { id: 'f_0455', source: 'barcode', meal: 'dinner' },
+        params: { id: 'f_0455', source: 'barcode', packageG: '900', meal: 'dinner' },
       }),
     );
   });

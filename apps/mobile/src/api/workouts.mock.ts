@@ -10,6 +10,8 @@ let nextId = 1;
 
 const id = (prefix: string) => `${prefix}-${nextId++}`;
 
+const sessionRpe = new Map<string, number | null>();
+
 export const mockWorkouts: WorkoutService = {
     async listRecent(limit = 20) {
         return [...workouts].reverse().slice(0, limit);
@@ -35,8 +37,9 @@ export const mockWorkouts: WorkoutService = {
         return workout;
     },
 
-    async finish(workoutId, durationMinutes) {
+    async finish(workoutId, durationMinutes, rpe) {
         workouts = workouts.map((w) => (w.id === workoutId ? { ...w, duration_minutes: durationMinutes } : w));
+        sessionRpe.set(workoutId, rpe);
     },
 
     async discard(workoutId) {
@@ -54,6 +57,8 @@ export const mockWorkouts: WorkoutService = {
             exercise_id: exerciseId,
             exercise_name: exercise?.name ?? 'Exercise',
             muscles: exercise ? [...exercise.primary_muscles, ...exercise.secondary_muscles] : [],
+            category: exercise?.category ?? null,
+            equipment: exercise?.equipment ?? [],
             position: exercises.filter((e) => e.workout_id === workoutId).length + 1,
             prescribed_sets: null,
             prescribed_reps_min: null,
@@ -80,7 +85,27 @@ export const mockWorkouts: WorkoutService = {
     async removeSet(setId) {
         sets = sets.filter((s) => s.id !== setId);
     },
+
+    async setHistory(exerciseIds) {
+        return sets
+            .flatMap((set) => {
+                const exercise = exercises.find((e) => e.id === set.workout_exercise_id);
+                if (!exercise || !exerciseIds.includes(exercise.exercise_id)) return [];
+                const { id: setId, weight_kg, reps, rir, logged_at } = set;
+                return [{ id: setId, weight_kg, reps, rir, logged_at, exercise_id: exercise.exercise_id, workout_id: exercise.workout_id }];
+            })
+            .sort((a, b) => a.logged_at.localeCompare(b.logged_at));
+    },
 };
+
+// mock of start_routine's prescription copy: the mock routines service sets the targets on the
+// rows it adds. not part of WorkoutService
+export function setMockPrescription(
+    workoutExerciseId: string,
+    prescription: Pick<WorkoutExercise, 'prescribed_sets' | 'prescribed_reps_min' | 'prescribed_reps_max' | 'rest_seconds'>,
+) {
+    exercises = exercises.map((e) => (e.id === workoutExerciseId ? { ...e, ...prescription } : e));
+}
 
 // sample leg day for today for mock mode
 const legDay: Workout = { id: id('w'), name: 'Leg day', date: todayLocal(), duration_minutes: null };

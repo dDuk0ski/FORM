@@ -13,5 +13,15 @@ export const todayFixture: TodayResponse = {
   protein_split: { meals_logged: 3, largest_meal_g: 52, advice: 'Aim for 40 g at dinner.' },
   micronutrient_flags: [{ nutrient: 'magnesium', pct_of_rda_7d: 55, confidence: 0.8 }],
   log_quality: 0.82,
+  day_type: 'training',
+  adjustment: { kcal: 250, carb_g: 62, reason: 'Training day: +250 kcal from carbs.' },
+  explanation: {
+    base_kcal: 2430,
+    tdee_estimate: 2710,
+    goal_delta_kcal: -280,
+    day_adjustment_kcal: 250,
+    trend_weight_change_kg_14d: -0.4,
+    days_logged_14d: 12,
+  },
   stub: true,
 };

@@ -29,11 +29,15 @@ export default function ScanBarcodeModal() {
     lookup.mutate(code, {
       onSuccess: (food) => {
         if (food) {
+          // packageG only when known: food detail falls back to it if the food reloads
+          const base = {
+            id: food.id,
+            source: 'barcode',
+            ...(food.package_g ? { packageG: String(food.package_g) } : {}),
+          };
           router.replace({
             pathname: '/food-detail',
-            params: meal
-              ? { id: food.id, source: 'barcode', meal }
-              : { id: food.id, source: 'barcode' },
+            params: meal ? { ...base, meal } : base,
           });
         }
       },
@@ -78,8 +82,19 @@ export default function ScanBarcodeModal() {
     status = (
       <View accessibilityLiveRegion="polite" style={{ gap: spacing.sm }}>
         <Text style={headingStyle}>We couldn’t find that product</Text>
-        <Text style={textStyle}>No match for {lastCode}.</Text>
-        <Button title="Scan again" variant="soft" onPress={() => lookup.reset()} />
+        <Text style={textStyle}>No match for {lastCode}. Add it yourself from its label.</Text>
+        <Button
+          title="Create a food"
+          variant="soft"
+          onPress={() =>
+            lastCode &&
+            router.replace({
+              pathname: '/create-food',
+              params: meal ? { barcode: lastCode, meal } : { barcode: lastCode },
+            })
+          }
+        />
+        <Button title="Scan again" variant="softOutline" onPress={() => lookup.reset()} />
         <Button title="Search by name" variant="softOutline" onPress={searchByName} />
       </View>
     );

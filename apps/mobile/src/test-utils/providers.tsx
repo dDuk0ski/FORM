@@ -15,7 +15,8 @@ export function createWrapper() {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false, gcTime: Infinity },
-      mutations: { retry: false },
+      // gcTime Infinity: no 5-minute cleanup timer left running to keep Jest from exiting.
+      mutations: { retry: false, gcTime: Infinity },
     },
   });
   function Wrapper({ children }: { children: ReactNode }) {

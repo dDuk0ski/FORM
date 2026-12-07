@@ -2,20 +2,22 @@ import type { ReactNode } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { RoundBackButton } from '@/components/food';
 import { useTheme } from '@/theme';
 
 type ProfileLayoutProps = {
   title: string;
   subtitle?: string;
+  /** Shows a round back button beside the title. */
+  onBack?: () => void;
   children?: ReactNode;
 };
 
 /**
  * The Profile tab's layout, in the style of the food and Progress sheets: a tinted top
- * (headerProfile) with the title, and the content on a large rounded white sheet. A tab has
- * no back button, so this is its own small layout instead of FoodSheetScreen.
+ * (headerProfile) with the title, and the content on a large rounded white sheet.
  */
-export function ProfileLayout({ title, subtitle, children }: ProfileLayoutProps) {
+export function ProfileLayout({ title, subtitle, onBack, children }: ProfileLayoutProps) {
   const { colors, spacing, radii, typography } = useTheme();
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.headerProfile }}>
@@ -39,6 +41,11 @@ export function ProfileLayout({ title, subtitle, children }: ProfileLayoutProps)
             gap: spacing.xs,
           }}
         >
+          {onBack ? (
+            <View style={{ marginBottom: spacing.sm }}>
+              <RoundBackButton onPress={onBack} />
+            </View>
+          ) : null}
           <Text accessibilityRole="header" style={[typography.title, { color: colors.text }]}>
             {title}
           </Text>

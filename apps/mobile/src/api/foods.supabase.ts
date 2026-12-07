@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { nowUtcIso } from '@/lib/dates';
+import { userFoodToFood, type NewUserFood } from '@/lib/foodEntry';
 import { MIN_QUERY_LENGTH, normalizeQuery } from '@/lib/foodSearch';
 import { round1 } from '@/lib/nutrition';
 import type { FoodId, IsoDate } from '@/types/api';
@@ -133,6 +134,8 @@ function toFood(food: FoodRow, macros: MacroRow | null): Food {
   };
 }
 
+const SAVE_FOOD_FAILED = 'That food could not be saved.';
+
 const UNEXPECTED_ROW = 'Your food log has an entry the app cannot show.';
 
 function toEntry(row: EntryRow): FoodLogEntry {
@@ -171,6 +174,9 @@ function toEntry(row: EntryRow): FoodLogEntry {
  * applied on the server.
  */
 function fail(error: DbError, fallback: string): never {
+  if (error.code === '23505' && fallback === SAVE_FOOD_FAILED) {
+    throw new FoodServiceError('duplicate_barcode', 'You already made a food with this barcode.');
+  }
   if (error.code === '23503') {
     throw new FoodServiceError('unknown_food', 'That food could not be found.');
   }
@@ -259,6 +265,59 @@ export function createSupabaseFoodService(client: FoodsClient): FoodService {
         throw new FoodServiceError('request_failed', 'That food could not be saved.');
       }
       return toEntry(saved.data as unknown as EntryRow);
+    },
+
+    async addLogEntries(logs: NewFoodLog[]): Promise<FoodLogEntry[]> {
+      if (logs.length === 0) return [];
+      // One insert statement, so the rows are saved together or not at all. The food_logs
+      // trigger takes each from the pantry, like a single log.
+      const { error } = await client.from('food_logs').upsert(
+        logs.map((log) => ({
+          id: log.id,
+          food_id: log.food_id,
+          grams: log.grams,
+          meal: log.meal,
+          source: log.source,
+          serving_label: log.serving_label,
+          serving_quantity: log.serving_quantity,
+          logged_at: log.logged_at,
+        })),
+        { onConflict: 'id', ignoreDuplicates: true },
+      );
+      if (error) {
+        fail(error, 'That meal could not be logged.');
+      }
+      const ids = logs.map((log) => log.id);
+      const saved = await client.from('food_log_entries').select(ENTRY_COLUMNS).in('id', ids);
+      if (saved.error) {
+        fail(saved.error, 'That meal was logged but could not be loaded.');
+      }
+      const byId = new Map(
+        ((saved.data ?? []) as unknown as EntryRow[]).map((row) => [row.id, toEntry(row)]),
+      );
+      return ids.flatMap((id) => {
+        const entry = byId.get(id);
+        return entry ? [entry] : [];
+      });
+    },
+
+    async createFood(food: NewUserFood): Promise<Food> {
+      // save_user_food writes the food and all twelve nutrients in one transaction; created_by
+      // comes from the session. Null amounts are saved as unknown (is_known = false).
+      const { error } = await client.rpc('save_user_food', {
+        p_id: food.id,
+        p_name: food.name,
+        p_brand: food.brand,
+        p_barcode: food.barcode,
+        p_serving_g: food.serving_g,
+        p_serving_label: food.serving_label,
+        p_data_tier: food.data_tier,
+        p_nutrients: food.nutrients_per_100g,
+      });
+      if (error) {
+        fail(error, SAVE_FOOD_FAILED);
+      }
+      return userFoodToFood(food);
     },
 
     async removeLogEntry(entryId: string): Promise<void> {

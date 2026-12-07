@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 
+import { haptics } from '@/lib/haptics';
 import { useTheme } from '@/theme';
 
 export type PillOption<T extends string> = { value: T; label: string };
@@ -33,7 +34,10 @@ export function OptionPills<T extends string>({
             accessibilityRole="radio"
             accessibilityLabel={option.label}
             accessibilityState={{ checked: isSelected }}
-            onPress={() => onSelect(option.value)}
+            onPress={() => {
+              haptics.select();
+              onSelect(option.value);
+            }}
             style={({ pressed }) => ({
               paddingVertical: spacing.sm,
               paddingHorizontal: spacing.lg,

@@ -4,14 +4,13 @@ import { Text, View } from 'react-native';
 import { BodyMetricsError } from '@/api/bodyMetrics';
 import { ProfileError } from '@/api/profile';
 import { Card, ErrorState, LoadingState } from '@/components';
-import { LogWeighInButton, ViewProgressButton, formatEntryDate } from '@/components/body';
 import { softShadow } from '@/components/food';
-import { useBodyMetrics, useUnits } from '@/hooks/useBodyMetrics';
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
-import { todayLocal } from '@/lib/dates';
+import { useToday } from '@/hooks/useToday';
+import { useAppearance, type AppearanceChoice } from '@/lib/appearance';
 import { errorMessage } from '@/lib/errors';
-import { latestWeighIn, pointsInRange, rangeFor } from '@/lib/progress';
-import { formatWeight, formatWeightChange } from '@/lib/units';
+import { haptics } from '@/lib/haptics';
+import { formatKcalGrouped } from '@/lib/nutrition';
 import { useTheme } from '@/theme';
 import type { Units } from '@/types/bodyMetrics';
 import type { Goal } from '@/types/setup';
@@ -41,7 +40,7 @@ function ProfileCard({ title, children }: { title: string; children: ReactNode }
   const { colors, typography } = useTheme();
   return (
     <Card variant="soft" style={softShadow(colors)}>
-      <Text accessibilityRole="header" style={[typography.heading, { color: colors.text }]}>
+      <Text accessibilityRole="header" style={[typography.sectionTitle, { color: colors.text }]}>
         {title}
       </Text>
       {children}
@@ -50,88 +49,6 @@ function ProfileCard({ title, children }: { title: string; children: ReactNode }
 }
 
 /** The latest weigh-in in the person's units with its date, and Log weigh-in. */
-export function WeightCard() {
-  const { colors, spacing, typography } = useTheme();
-  const metrics = useBodyMetrics();
-  const units = useUnits();
-
-  let body;
-  if (metrics.isPending || units.isPending) {
-    body = <LoadingState label="Loading weigh-ins…" />;
-  } else if (units.isError || !units.data) {
-    body = (
-      <ErrorState
-        message={safeMessage(units.error, 'Your units could not be loaded.')}
-        onRetry={() => void units.refetch()}
-      />
-    );
-  } else if (metrics.isError) {
-    body = (
-      <ErrorState
-        message={safeMessage(metrics.error, 'Your weigh-ins could not be loaded.')}
-        onRetry={() => void metrics.refetch()}
-      />
-    );
-  } else {
-    const latest = latestWeighIn(metrics.data);
-    body = latest ? (
-      <View style={{ gap: spacing.xs / 2 }}>
-        <Text testID="latest-weight" style={[typography.number, { color: colors.text }]}>
-          {formatWeight(latest.weightKg, units.data)}
-        </Text>
-        <Text style={[typography.label, { color: colors.textMuted }]}>
-          {formatEntryDate(latest.date)}
-        </Text>
-      </View>
-    ) : (
-      <Text style={[typography.body, { color: colors.textMuted }]}>No weigh-ins yet</Text>
-    );
-  }
-
-  return (
-    <ProfileCard title="Weight">
-      {body}
-      <LogWeighInButton />
-    </ProfileCard>
-  );
-}
-
-/** One line about this month's weight change, and View progress. */
-export function ProgressCard() {
-  const { colors, typography } = useTheme();
-  const metrics = useBodyMetrics();
-  const units = useUnits();
-
-  let line: string | null = null;
-  if (metrics.isSuccess && units.isSuccess) {
-    const points = pointsInRange(metrics.data, rangeFor('month', todayLocal()));
-    if (metrics.data.length === 0) {
-      line = 'Log weigh-ins to see your trend.';
-    } else if (points.length < 2) {
-      line = 'Log another weigh-in this month to see a change.';
-    } else {
-      const change = formatWeightChange(
-        points[points.length - 1]!.weightKg,
-        points[0]!.weightKg,
-        units.data,
-      );
-      line = `${change} this month`;
-    }
-  }
-
-  return (
-    <ProfileCard title="Progress">
-      {line ? (
-        <Text testID="progress-line" style={[typography.body, { color: colors.text }]}>
-          {line}
-        </Text>
-      ) : null}
-      <ViewProgressButton />
-    </ProfileCard>
-  );
-}
-
-/** "Saved" after a successful save, and the error (as an alert) after a failed one. */
 function SaveStatus({
   saved,
   error,
@@ -244,6 +161,90 @@ export function UnitsCard() {
           />
         </>
       )}
+    </ProfileCard>
+  );
+}
+
+const APPEARANCE_CHOICES: readonly Choice<AppearanceChoice>[] = [
+  { value: 'system', label: 'System' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
+
+/** Light or dark mode, or follow the phone's setting. */
+export function AppearanceCard() {
+  const [choice, setChoice] = useAppearance();
+  return (
+    <ProfileCard title="Appearance">
+      <ChoicePills
+        label="Appearance"
+        options={APPEARANCE_CHOICES}
+        selected={choice}
+        onSelect={(next) => {
+          if (next !== choice) {
+            haptics.select();
+            setChoice(next);
+          }
+        }}
+      />
+    </ProfileCard>
+  );
+}
+
+/**
+ * Today's daily targets and where they came from: a starting estimate from the profile
+ * (Mifflin-St Jeor), or the adaptive model once there are enough logged days.
+ */
+export function TargetsCard() {
+  const { colors, spacing, typography } = useTheme();
+  const today = useToday();
+
+  if (today.isPending) {
+    return (
+      <ProfileCard title="Daily targets">
+        <LoadingState label="Loading your targets…" />
+      </ProfileCard>
+    );
+  }
+  if (today.isError || !today.data) {
+    return (
+      <ProfileCard title="Daily targets">
+        <ErrorState
+          title="Couldn't load your targets"
+          message="Try again in a moment."
+          onRetry={() => void today.refetch()}
+        />
+      </ProfileCard>
+    );
+  }
+
+  const { targets, target_source, tdee_estimate } = today.data;
+  const rows: { label: string; value: string; color: keyof typeof colors }[] = [
+    { label: 'Calories', value: `${formatKcalGrouped(Math.round(targets.kcal))} kcal`, color: 'progressGood' },
+    { label: 'Protein', value: `${Math.round(targets.protein_g)} g`, color: 'macroProtein' },
+    { label: 'Carbs', value: `${Math.round(targets.carb_g)} g`, color: 'macroCarbs' },
+    { label: 'Fat', value: `${Math.round(targets.fat_g)} g`, color: 'macroFat' },
+  ];
+  const adaptive = target_source === 'adaptive';
+
+  return (
+    <ProfileCard title="Daily targets">
+      <View style={{ gap: spacing.sm }}>
+        {rows.map((row) => (
+          <View key={row.label} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors[row.color] }} />
+            <Text style={[typography.body, { flex: 1, color: colors.text }]}>{row.label}</Text>
+            <Text style={[typography.body, { color: colors.text, fontWeight: '600', fontVariant: ['tabular-nums'] }]}>
+              {row.value}
+            </Text>
+          </View>
+        ))}
+      </View>
+      <Text style={[typography.label, { color: colors.textMuted }]}>
+        {adaptive
+          ? `Adapting to your log. Your estimated burn is ${formatKcalGrouped(Math.round(tdee_estimate))} kcal a day.`
+          : 'Starting estimate from your profile. It adapts after 2-3 weeks of logging.'}
+      </Text>
     </ProfileCard>
   );
 }

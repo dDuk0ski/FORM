@@ -6,6 +6,8 @@ const light = {
   background: '#F7F7F5',
   surface: '#FFFFFF',
   surfaceMuted: '#EFEFEC',
+  water: '#4F7FE8',
+  waterTrack: '#DCE5F8',
   border: '#E2E2DE',
   text: '#16181D',
   textMuted: '#6B6F76',
@@ -98,6 +100,32 @@ const light = {
   streakActiveBorder: '#D88A4E',
   streakInactive: '#E8E8E8',
   streakInactiveBorder: '#C8C8C8',
+  // Today (from the "alt home" frame).
+  quickLogMeal: '#D9A673',
+  quickLogWeighIn: '#7F79C9',
+  quickLogWorkout: '#B58AD6',
+  onQuickLog: '#FFFFFF',
+  briefChipExpiry: '#D7EDD8',
+  onBriefChipExpiry: '#1F5130',
+  briefChipNutrient: '#EADCF3',
+  onBriefChipNutrient: '#4C2F7A',
+  ringTrack: '#E7ECE7',
+  // What to eat next (Quick Recipe sheet, recipe screen, recipe history).
+  quickRecipeRing: '#4E7A55',
+  onRecipeTile: '#111827',
+  recipeHero: '#9B8FD1',
+  macroValueProtein: '#2F5BD3',
+  macroValueCarbs: '#B7651F',
+  macroValueFat: '#7C3AED',
+  proteinChip: '#DCE6FB',
+  onProteinChip: '#2F5BD3',
+  notInPantry: '#FDE7D3',
+  onNotInPantry: '#B45309',
+  missingIngredient: '#E07A2F',
+  cookingBar: '#B9D7B3',
+  onCookingBar: '#111827',
+  toast: '#7D7D7D',
+  onToast: '#FFFFFF',
 };
 
 export type ColorTokens = typeof light;
@@ -106,6 +134,8 @@ const dark: ColorTokens = {
   background: '#0E0F12',
   surface: '#17191E',
   surfaceMuted: '#22252B',
+  water: '#7EA3F2',
+  waterTrack: '#2A3550',
   border: '#2C3038',
   text: '#F2F3F5',
   textMuted: '#9BA1AA',
@@ -187,6 +217,30 @@ const dark: ColorTokens = {
   streakActiveBorder: '#C98552',
   streakInactive: '#22252B',
   streakInactiveBorder: '#3A3F48',
+  quickLogMeal: '#B8875A',
+  quickLogWeighIn: '#6A64B0',
+  quickLogWorkout: '#9670B8',
+  onQuickLog: '#FFFFFF',
+  briefChipExpiry: '#25402C',
+  onBriefChipExpiry: '#BFE6C6',
+  briefChipNutrient: '#3A2C47',
+  onBriefChipNutrient: '#DCC8F0',
+  ringTrack: '#2A302B',
+  quickRecipeRing: '#7FB08A',
+  onRecipeTile: '#111827',
+  recipeHero: '#B7ADE6',
+  macroValueProtein: '#8BA2E6',
+  macroValueCarbs: '#E5B57D',
+  macroValueFat: '#B597EE',
+  proteinChip: '#26324D',
+  onProteinChip: '#A9BCF2',
+  notInPantry: '#3D2A18',
+  onNotInPantry: '#F2B77A',
+  missingIngredient: '#E99A5A',
+  cookingBar: '#2C4A31',
+  onCookingBar: '#F2F3F5',
+  toast: '#3A3D44',
+  onToast: '#F2F3F5',
 };
 
 export const colors = { light, dark };
@@ -231,6 +285,22 @@ export const typography = {
   number: { fontSize: 32, lineHeight: 38, fontWeight: '700', fontVariant: ['tabular-nums'] },
   lead: { fontSize: 17, lineHeight: 24, fontWeight: '500' },
   eyebrow: { fontSize: 12, lineHeight: 16, fontWeight: '600', letterSpacing: 0.6 },
+  // Roles: use these rather than resizing or re-weighting the tokens above, so the same kind of
+  // text looks the same on every screen. Weights are only 400, 600 and 700.
+  /** Centered title of a pushed screen or sheet (beside a back button). */
+  navTitle: { fontSize: 20, lineHeight: 26, fontWeight: '600' },
+  /** A section inside a screen: "Today's setlist", "Logged today", a card's title. */
+  sectionTitle: { fontSize: 20, lineHeight: 26, fontWeight: '700' },
+  /** A small label above a group: "Cook something", "Or eat from your pantry". */
+  subhead: { fontSize: 14, lineHeight: 18, fontWeight: '600' },
+  /** A featured item's name, like the current exercise card. */
+  title2: { fontSize: 24, lineHeight: 30, fontWeight: '700' },
+  /** A value on a tile: weight, readiness score, water. */
+  metric: { fontSize: 22, lineHeight: 28, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  /** The one big number on a screen: grams on the scale, hours of sleep. */
+  display: { fontSize: 44, lineHeight: 52, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  /** The set logger's weight and reps. */
+  displayXL: { fontSize: 60, lineHeight: 64, fontWeight: '700', fontVariant: ['tabular-nums'] },
 } satisfies Record<string, TextStyle>;
 
 export type Theme = {

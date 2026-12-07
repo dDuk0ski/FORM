@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ComponentRef } from 'react';
 import { Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -6,15 +6,15 @@ import { SymbolView } from 'expo-symbols';
 import { router } from 'expo-router';
 
 import { useCompleteOnboarding } from '@/hooks/useOnboarding';
-import { useSaveSetupStep } from '@/hooks/useSetup';
+import { useSaveSetupStep, useSetup } from '@/hooks/useSetup';
+import { startingCalories } from '@/lib/startingTargets';
 import type { MacroPreset as Preset } from '@/types/setup';
 import { radii, spacing, typography, useTheme, withAlpha } from '@/theme';
-import { Button } from '@/components';
+import { Button, NUMBER_PAD_DONE } from '@/components';
 
-// TODO(setup): replace mock calorie values with the real calorie estimate from the backend
 // TODO(setup): replace placeholder preset % and MIN_CALORIES with agreed upon constants
-const MOCK_CALORIES = 2000;
-const MOCK_SUGGESTED = 2000;
+// Shown only for the moment before the earlier steps load; then the real estimate replaces it.
+const FALLBACK_CALORIES = 2000;
 
 const TOTAL_STEPS = 3;
 const CURRENT_STEP = 3;
@@ -64,11 +64,23 @@ export default function SetupTargetsScreen() {
     const macroColors: Record<Macro, string> = { protein: colors.macroProtein, carbs: colors.macroCarbs, fat: colors.macroFat };
     const [preset, setPreset] = useState<Preset | null>('balanced');
     const [calorieDraft, setCalorieDraft] = useState<string | null>(null);
-    const [calories, setCalories] = useState(MOCK_CALORIES);
+    const [calories, setCalories] = useState(FALLBACK_CALORIES);
     const [calorieError, setCalorieError] = useState<string | null>(null);
     const calorieRef = useRef<ComponentRef<typeof TextInput> | null>(null);
     const saveStep = useSaveSetupStep();
-    const [grams, setGrams] = useState<Record<Macro, number>>(() => gramsFromSplit(MOCK_CALORIES, SPLITS.balanced));
+    const [grams, setGrams] = useState<Record<Macro, number>>(() => gramsFromSplit(FALLBACK_CALORIES, SPLITS.balanced));
+    // The estimate from the sex, age, height, weight, activity and goal entered in the earlier
+    // steps (the same formula the backend starts from). It fills the form once, then the user
+    // is free to change it.
+    const setup = useSetup();
+    const suggested = startingCalories(setup.data?.profile, setup.data?.bodyStats);
+    const seeded = useRef(false);
+    useEffect(() => {
+        if (seeded.current || suggested === null) return;
+        seeded.current = true;
+        setCalories(suggested);
+        setGrams(gramsFromSplit(suggested, SPLITS[preset ?? 'balanced']));
+    }, [suggested, preset]);
 
     const macroKcal = (macro: Macro) => grams[macro] * KCAL_PER_GRAM[macro];
     const macroTotal = MACROS.reduce((sum, macro) => sum + macroKcal(macro.key), 0);
@@ -242,6 +254,7 @@ export default function SetupTargetsScreen() {
                                         }}
                                         onBlur={commitCalories}
                                         keyboardType="number-pad"
+                                        inputAccessoryViewID={NUMBER_PAD_DONE}
                                         maxLength={4}
                                         selectTextOnFocus
                                         accessibilityLabel="Daily calories"
@@ -268,7 +281,7 @@ export default function SetupTargetsScreen() {
                                     </Text>
                                 </View>
                                 <Text style={[typography.caption, { color: withAlpha(colors.textMuted, 0.7) }]}>
-                                    {`Suggested ${MOCK_SUGGESTED}`}
+                                    {`Suggested ${suggested ?? FALLBACK_CALORIES}`}
                                 </Text>
                             </View>
                             <Pressable

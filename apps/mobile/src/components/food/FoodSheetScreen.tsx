@@ -56,7 +56,14 @@ export function FoodSheetScreen({
           backgroundColor: colors.surface,
         }}
       />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        // Long forms (Create a food) keep the focused field above the keyboard, and a drag puts
+        // the number pad away, which has no return key of its own.
+        automaticallyAdjustKeyboardInsets
+        keyboardDismissMode="interactive"
+        contentContainerStyle={{ flexGrow: 1 }}
+      >
         <View
           style={{
             paddingTop: spacing.lg,
@@ -70,7 +77,7 @@ export function FoodSheetScreen({
             <View style={{ flex: 1, alignItems: 'center', gap: spacing.xs / 2 }}>
               <Text
                 accessibilityRole="header"
-                style={[typography.heading, { color: colors.text, textAlign: 'center' }]}
+                style={[typography.navTitle, { color: colors.text, textAlign: 'center' }]}
               >
                 {title}
               </Text>

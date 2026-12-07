@@ -24,6 +24,7 @@ import type {
 
 import { env } from './env';
 import { supabase } from './supabase';
+import { mockToday } from './today.mock';
 
 // Typed wrappers for the ML service routes.
 // POST /recompute is deliberately absent: it needs the service key and is called by the
@@ -51,12 +52,14 @@ type RequestOptions<T> = {
   query?: object;
   body?: unknown;
   fixture: T;
+  /** In mock mode, build the response instead of returning the fixture as is. */
+  mock?: () => Promise<T>;
 };
 
-async function request<T>({ method, path, query, body, fixture }: RequestOptions<T>): Promise<T> {
+async function request<T>({ method, path, query, body, fixture, mock }: RequestOptions<T>): Promise<T> {
   if (env.useMocks) {
     await new Promise((resolve) => setTimeout(resolve, MOCK_DELAY_MS));
-    return fixture;
+    return mock ? mock() : fixture;
   }
 
   const { data } = await supabase.auth.getSession();
@@ -95,7 +98,13 @@ function toQueryString(query: object = {}): string {
 
 export const ml = {
   getToday: (query: TodayQuery = {}) =>
-    request<TodayResponse>({ method: 'GET', path: '/today', query, fixture: todayFixture }),
+    request<TodayResponse>({
+      method: 'GET',
+      path: '/today',
+      query,
+      fixture: todayFixture,
+      mock: mockToday,
+    }),
 
   gapCloser: (body: GapCloserRequest) =>
     request<GapCloserResponse>({

@@ -63,6 +63,11 @@ export type RecipeService = {
   cookRecipe(request: CookRecipeRequest): Promise<string>;
   /** eat_leftovers: logs servings from a leftovers pantry item and takes them off it. */
   eatLeftovers(request: EatLeftoversRequest): Promise<void>;
+  /**
+   * undo_cooked_recipe: right after cooking (15 minutes, leftovers untouched), puts back what the
+   * cook took from the pantry and soft-deletes the cook and its food logs.
+   */
+  undoCook(recipeLogId: string): Promise<void>;
   /** The user's cooking history, newest first, soft-deleted rows left out. */
   listRecipeLogs(limit?: number): Promise<RecipeLog[]>;
 };

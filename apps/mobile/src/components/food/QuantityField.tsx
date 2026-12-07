@@ -1,5 +1,6 @@
 import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { NUMBER_PAD_DONE } from '@/components/NumberPadDone';
 import { useTheme } from '@/theme';
 
 type QuantityFieldProps = {
@@ -65,6 +66,7 @@ export function QuantityField({
           value={value}
           onChangeText={onChangeText}
           keyboardType="decimal-pad"
+          inputAccessoryViewID={NUMBER_PAD_DONE}
           selectTextOnFocus
           style={[
             typography.heading,

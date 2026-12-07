@@ -1,13 +1,13 @@
 import { nowUtcIso, todayLocal } from '@/lib/dates';
 import type { ExerciseId } from '@/types/api';
-import type { NewSet, Workout, WorkoutDetail, WorkoutExercise, WorkoutService, WorkoutSet } from '@/types/workout';
+import type { HistorySet, NewSet, Workout, WorkoutDetail, WorkoutExercise, WorkoutService, WorkoutSet } from '@/types/workout';
 
 import { supabase } from './supabase';
 
 const WORKOUT_COLUMNS = 'id, name, date, duration_minutes';
 const EXERCISE_COLUMNS =
     'id, workout_id, exercise_id, position, prescribed_sets, prescribed_reps_min, prescribed_reps_max, ' +
-    'prescribed_rir, prescribed_weight_kg, rest_seconds, exercises(name, primary_muscles, secondary_muscles)';
+    'prescribed_rir, prescribed_weight_kg, rest_seconds, exercises(name, category, equipment, primary_muscles, secondary_muscles)';
 const SET_COLUMNS = 'id, workout_exercise_id, set_index, weight_kg, reps, rir, logged_at, deleted_at';
 
 const OFFLINE = 'Check your connection and try again';
@@ -19,10 +19,16 @@ function num(value: Numeric): number | null {
     return value === null ? null : Number(value);
 }
 
-type ExerciseRow = Omit<WorkoutExercise, 'exercise_name' | 'muscles' | 'prescribed_rir' | 'prescribed_weight_kg'> & {
+type ExerciseRow = Omit<WorkoutExercise, 'exercise_name' | 'muscles' | 'category' | 'equipment' | 'prescribed_rir' | 'prescribed_weight_kg'> & {
     prescribed_rir: Numeric;
     prescribed_weight_kg: Numeric;
-    exercises: { name: string | null; primary_muscles: string[]; secondary_muscles: string[] } | null;
+    exercises: {
+        name: string | null;
+        category: string | null;
+        equipment: string[] | null;
+        primary_muscles: string[];
+        secondary_muscles: string[];
+    } | null;
 };
 
 type SetRow = Omit<WorkoutSet, 'weight_kg' | 'rir'> & {
@@ -36,6 +42,8 @@ function toExercise({ exercises, ...row }: ExerciseRow): WorkoutExercise {
         ...row,
         exercise_name: exercises?.name ?? 'Exercise',
         muscles: [...(exercises?.primary_muscles ?? []), ...(exercises?.secondary_muscles ?? [])],
+        category: exercises?.category ?? null,
+        equipment: exercises?.equipment ?? [],
         prescribed_rir: num(row.prescribed_rir),
         prescribed_weight_kg: num(row.prescribed_weight_kg),
     };
@@ -90,7 +98,8 @@ export const supabaseWorkouts: WorkoutService = {
         return data as Workout;
     },
 
-    async finish(id, durationMinutes) {
+    // TODO(Train): save rpe (0 to 10)
+    async finish(id, durationMinutes, _rpe) {
         const { error } = await supabase.from('workouts').update({ duration_minutes: durationMinutes }).eq('id', id);
         if (error) throw new Error(`Couldn’t finish the workout. ${OFFLINE}`);
     },
@@ -135,5 +144,25 @@ export const supabaseWorkouts: WorkoutService = {
     async removeSet(setId) {
         const { error } = await supabase.from('workout_sets').update({ deleted_at: nowUtcIso() }).eq('id', setId);
         if (error) throw new Error(`Couldn’t remove the set. ${OFFLINE}`);
+    },
+
+    // RLS limits the rows to the signed-in user's workouts
+    async setHistory(exerciseIds) {
+        if (exerciseIds.length === 0) return [];
+        const { data, error } = await supabase
+            .from('workout_sets')
+            .select('id, weight_kg, reps, rir, logged_at, workout_exercises!inner(exercise_id, workout_id)')
+            .in('workout_exercises.exercise_id', exerciseIds)
+            .is('deleted_at', null)
+            .order('logged_at', { ascending: true });
+        if (error) throw new Error(`Couldn’t load your past sets. ${OFFLINE}`);
+        type Row = Pick<SetRow, 'id' | 'weight_kg' | 'reps' | 'rir' | 'logged_at'> & {
+            workout_exercises: { exercise_id: ExerciseId; workout_id: string } | null;
+        };
+        return (data as unknown as Row[]).flatMap(({ workout_exercises, ...row }): HistorySet[] =>
+            workout_exercises
+                ? [{ ...row, weight_kg: num(row.weight_kg) ?? 0, rir: num(row.rir), ...workout_exercises }]
+                : [],
+        );
     },
 };

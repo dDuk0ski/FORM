@@ -1,5 +1,6 @@
 
 import math
+import re
 
 import httpx
 
@@ -38,19 +39,78 @@ def numeric_value(value):
     return None
 
 
-def get_cached_food(barcode):
+# Grams per unit for the package sizes we accept. Millilitres count as grams (~1 g/ml),
+# the same rule the pantry uses.
+PACKAGE_UNITS = {
+    "g": 1, "gr": 1, "kg": 1000,
+    "ml": 1, "cl": 10, "dl": 100, "l": 1000,
+}
+
+QUANTITY_PATTERN = re.compile(
+    r"^\s*(?:(\d+)\s*[x×*]\s*)?(\d+(?:[.,]\d+)?)\s*([a-z]+)\.?\s*$",
+    re.IGNORECASE,
+)
+
+
+def parse_quantity(text):
+    """Grams in a quantity like "400 g", "1,5 kg", "500ml" or "4 x 125 g", else None."""
+    if not isinstance(text, str):
+        return None
+
+    match = QUANTITY_PATTERN.match(text)
+    if not match:
+        return None
+
+    count, amount, unit = match.groups()
+    per_gram = PACKAGE_UNITS.get(unit.lower())
+    if per_gram is None:
+        return None
+
+    grams = float(amount.replace(",", ".")) * per_gram * (int(count) if count else 1)
+    return round(grams, 1) if grams > 0 else None
+
+
+def package_grams(product):
+    """The whole package in grams: product_quantity when it is grams or ml, else parsed quantity."""
+    unit = str(product.get("product_quantity_unit") or "g").strip().lower()
+    amount = numeric_value(product.get("product_quantity"))
+    if amount and unit in PACKAGE_UNITS:
+        return round(amount * PACKAGE_UNITS[unit], 1)
+
+    return parse_quantity(product.get("quantity"))
+
+
+def get_cached_food(barcode, user_id=None):
+    """
+    The food for a barcode: the user's own food with that code first (one they typed in or
+    scanned from a label), then the catalog. Other users' foods are never returned; this runs
+    with the service key, so row-level security does not filter them out here.
+    """
+    owner_filter = "created_by.is.null"
+    if user_id:
+        owner_filter += f",created_by.eq.{user_id}"
+
     response = (
         service_supabase.table("foods")
         .select("*")
         .eq("barcode", barcode)
-        .limit(1)
+        .or_(owner_filter)
+        .limit(2)
         .execute()
     )
 
-    if not response.data:
+    rows = response.data or []
+    if not rows:
         return None
 
-    return response.data[0]
+    own = [row for row in rows if row.get("created_by")]
+    return own[0] if own else rows[0]
+
+
+def current_user_id(auth):
+    user = auth.get("user") if isinstance(auth, dict) else None
+    user_id = getattr(user, "id", None)
+    return str(user_id) if user_id else None
 
 
 def get_food_macros(food_id):
@@ -69,6 +129,8 @@ def get_food_macros(food_id):
 
 
 def build_food_response(food, cached):
+    # Rows cached before package_g existed have no such key; the contract always has it.
+    food = {**food, "package_g": food.get("package_g")}
     return {
         "food": food,
         "macros": get_food_macros(food["id"]),
@@ -98,9 +160,11 @@ async def lookup_barcode(
             detail="Barcode must contain 8 to 14 digits.",
         )
 
+    user_id = current_user_id(auth)
+
     # 1. Check Supabase cache
     try:
-        existing_food = get_cached_food(barcode)
+        existing_food = get_cached_food(barcode, user_id)
     except Exception:
         raise HTTPException(
             status_code=500,
@@ -153,6 +217,8 @@ async def lookup_barcode(
         f"{serving_g:g} g" if serving_g is not None else None
     )
 
+    package_g = package_grams(product)
+
     source_id = product.get("code") or barcode
     nutriments = product.get("nutriments") or {}
 
@@ -165,6 +231,7 @@ async def lookup_barcode(
         "barcode": barcode,
         "serving_g": serving_g,
         "serving_label": serving_label,
+        "package_g": package_g,
         "data_tier": "community",
     }
 
@@ -189,7 +256,7 @@ async def lookup_barcode(
     except Exception:
         # Another request may have cached this barcode at the same time.
         try:
-            existing_food = get_cached_food(barcode)
+            existing_food = get_cached_food(barcode, user_id)
         except Exception:
             existing_food = None
 

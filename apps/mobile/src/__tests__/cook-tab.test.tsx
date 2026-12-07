@@ -21,17 +21,21 @@ it('shows what the mock pantry can make and opens a recipe', async () => {
   await renderRouter('src/app', { initialUrl: '/cook' });
 
   expect(await screen.findByRole('header', { name: 'Cook' })).toBeOnTheScreen();
-  // The mock pantry holds enough for these two in full.
+  // The mock pantry holds enough for these two in full, so they lead under Ready now.
+  expect(await screen.findByRole('header', { name: 'Ready now' })).toBeOnTheScreen();
   expect(await screen.findByText('Pineapple Chicken')).toBeOnTheScreen();
   expect(screen.getByText('One Pan Potatoes & Chicken')).toBeOnTheScreen();
-  expect(screen.queryByText('Turkey Meatloaf')).toBeNull();
-
-  await fireEvent.press(screen.getByRole('radio', { name: 'All recipes' }));
+  expect(screen.getAllByText(/^All \d+ ingredients$/).length).toBeGreaterThanOrEqual(2);
+  // Search reaches every recipe, whichever section it sits in.
+  await fireEvent.changeText(screen.getByLabelText('Search recipes'), 'meatloaf');
   expect(await screen.findByText('Turkey Meatloaf')).toBeOnTheScreen();
+  expect(screen.queryByText('Pineapple Chicken')).toBeNull();
+  await fireEvent.changeText(screen.getByLabelText('Search recipes'), '');
 
   await fireEvent.press(screen.getByRole('button', { name: /^Pineapple Chicken,/ }));
   expect(await screen.findByRole('header', { name: 'Pineapple Chicken' })).toBeOnTheScreen();
-  expect(screen.getByText('You have everything for this.')).toBeOnTheScreen();
+  expect(screen.getByText(/^(\d+) of \1 in pantry$/)).toBeOnTheScreen();
+  expect(screen.getByText(/^Start cooking · \d+ servings?$/)).toBeOnTheScreen();
   expect(screen.getByText('Chicken breast')).toBeOnTheScreen();
 });
 

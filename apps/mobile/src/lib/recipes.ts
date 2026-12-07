@@ -76,62 +76,6 @@ export function useSoonItem(
   return soonest;
 }
 
-export interface PantryPick {
-  food_id: FoodId;
-  label: string;
-}
-
-/** Pantry foods that at least one recipe uses, labelled with the pantry name. */
-export function pantryPicks(items: PantryItem[], recipes: Recipe[]): PantryPick[] {
-  const used = new Set(recipes.flatMap((recipe) => recipe.ingredients.map((i) => i.food_id)));
-  const picks = new Map<FoodId, PantryPick>();
-  for (const item of items) {
-    if (item.food_id && used.has(item.food_id) && !picks.has(item.food_id)) {
-      picks.set(item.food_id, { food_id: item.food_id, label: item.name });
-    }
-  }
-  return [...picks.values()];
-}
-
-export type RecipeFilter = 'cook_now' | 'all';
-
-export interface RecipeCard {
-  recipe: Recipe;
-  match: RecipeMatch;
-  useSoon: PantryItem | null;
-}
-
-/**
- * Recipes for the Cook tab. Picked foods must all be in the recipe. Ranked: makeable first,
- * then ones using something about to expire, then by share of ingredients on hand.
- */
-export function rankRecipes(
-  recipes: Recipe[],
-  items: PantryItem[],
-  options: { filter: RecipeFilter; picked: FoodId[]; query: string; today: IsoDate },
-): RecipeCard[] {
-  const stock = pantryStock(items);
-  const query = options.query.trim().toLowerCase();
-  return recipes
-    .filter((recipe) => !query || recipe.name.toLowerCase().includes(query))
-    .filter((recipe) =>
-      options.picked.every((food) => recipe.ingredients.some((i) => i.food_id === food)),
-    )
-    .map((recipe) => ({
-      recipe,
-      match: matchRecipe(recipe, stock),
-      useSoon: useSoonItem(recipe, items, options.today),
-    }))
-    .filter((card) => options.filter === 'all' || card.match.makeable)
-    .sort(
-      (a, b) =>
-        Number(b.match.makeable) - Number(a.match.makeable) ||
-        Number(b.useSoon !== null) - Number(a.useSoon !== null) ||
-        b.match.haveCount / b.match.total - a.match.haveCount / a.match.total ||
-        a.recipe.name.localeCompare(b.recipe.name),
-    );
-}
-
 // Display names for the seeded USDA ingredients whose full names read badly in a list.
 const DISPLAY_NAMES: Record<string, string> = {
   'Beans, kidney, red, mature seeds, canned, drained solids': 'Kidney beans, canned',

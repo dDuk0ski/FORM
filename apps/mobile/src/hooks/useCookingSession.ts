@@ -25,6 +25,11 @@ async function read(): Promise<CookingSession | null> {
   }
 }
 
+/** Forget the session on this device: a new account must not inherit someone's cook. */
+export async function clearCookingSession(): Promise<void> {
+  await AsyncStorage.removeItem(STORAGE_KEY);
+}
+
 /** The saved session, or null. Kept on the device only: it is UI state, not a log. */
 export function useCookingSession() {
   return useQuery({ queryKey: QUERY_KEY, queryFn: read });
