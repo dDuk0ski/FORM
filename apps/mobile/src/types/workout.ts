@@ -54,4 +54,6 @@ export type WorkoutService = {
     removeExercise(workoutExerciseId: string): Promise<void>;
     logSet(workoutExerciseId: string, set: NewSet): Promise<WorkoutSet>;
     removeSet(setId: string): Promise<void>;
+    /** The sets from the last other finished workout that had this exercise, in order. */
+    previousSets(exerciseId: ExerciseId, currentWorkoutId: string): Promise<WorkoutSet[]>;
 };

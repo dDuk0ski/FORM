@@ -71,6 +71,7 @@ function RootNavigator() {
         <Stack.Screen name="choose-exercise" />
         <Stack.Screen name="recommend-workout" />
         <Stack.Screen name="log-sets" />
+        <Stack.Screen name="workout-log" />
         <Stack.Screen name="fitness-setup" options={{ gestureEnabled: false }} />
         <Stack.Screen name="recipe/[id]" />
         <Stack.Screen

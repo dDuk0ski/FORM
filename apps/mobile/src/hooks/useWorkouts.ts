@@ -117,3 +117,12 @@ export const useLogSet = () =>
     );
 
 export const useRemoveSet = () => useWorkoutMutation((id: string) => workouts.removeSet(id));
+
+/** Last session's sets for one exercise, for the logger's Previous column. */
+export function usePreviousSets(exerciseId: ExerciseId, workoutId: string) {
+    return useQuery({
+        queryKey: ['previous-sets', exerciseId, workoutId],
+        queryFn: () => workouts.previousSets(exerciseId, workoutId),
+        staleTime: 5 * 60_000,
+    });
+}
