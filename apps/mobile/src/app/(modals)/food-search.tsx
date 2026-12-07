@@ -29,6 +29,9 @@ export default function FoodSearchModal() {
       params: meal ? { id: food.id, meal } : { id: food.id },
     });
 
+  const createFood = (name: string) =>
+    router.push({ pathname: '/create-food', params: meal ? { name, meal } : { name } });
+
   return (
     <FoodSheetScreen
       title="Add food"
@@ -45,7 +48,7 @@ export default function FoodSearchModal() {
           router.push(meal ? { pathname: '/scan-barcode', params: { meal } } : '/scan-barcode')
         }
       />
-      <SearchResults query={debouncedQuery} onSelect={openFood} />
+      <SearchResults query={debouncedQuery} onSelect={openFood} onCreateFood={createFood} />
     </FoodSheetScreen>
   );
 }

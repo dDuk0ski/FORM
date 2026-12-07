@@ -1,4 +1,5 @@
 import type { FoodId, IsoDate } from '@/types/api';
+import type { NewUserFood } from '@/lib/foodEntry';
 import type { Food, FoodLogEntry, NewFoodLog } from '@/types/food';
 
 /** Failure from the food service, with a message that is safe to show to the user. */
@@ -25,6 +26,17 @@ export interface FoodService {
   listLogEntries(date: IsoDate): Promise<FoodLogEntry[]>;
   /** Idempotent by `log.id`: saving the same id twice leaves one entry. */
   addLogEntry(log: NewFoodLog): Promise<FoodLogEntry>;
+  /**
+   * Several entries in one write (logging a saved meal): all are saved or none. Idempotent by
+   * each log's id. Resolves to the saved entries in the order given.
+   */
+  addLogEntries(logs: NewFoodLog[]): Promise<FoodLogEntry[]>;
+  /**
+   * Save a food the user made (manual entry or a label scan), visible only to them. Idempotent
+   * by `food.id`. Rejects with code 'duplicate_barcode' when they already made a food with
+   * that barcode. Resolves to the food as search and food detail show it.
+   */
+  createFood(food: NewUserFood): Promise<Food>;
   /** Soft delete: the row stays, with `deleted_at` set. An unknown id is ignored. */
   removeLogEntry(entryId: string): Promise<void>;
   /**

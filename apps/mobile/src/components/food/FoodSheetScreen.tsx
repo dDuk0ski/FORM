@@ -56,7 +56,12 @@ export function FoodSheetScreen({
           backgroundColor: colors.surface,
         }}
       />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        // Long forms (Create a food) keep the focused field above the keyboard.
+        automaticallyAdjustKeyboardInsets
+        contentContainerStyle={{ flexGrow: 1 }}
+      >
         <View
           style={{
             paddingTop: spacing.lg,

@@ -3,6 +3,7 @@ import { foodsFixture } from '@/mocks/foods';
 import type { Food } from '@/types/food';
 
 import type { BarcodeService } from './barcode.types';
+import { findMockUserFoodByBarcode } from './foods.mock';
 
 // SAMPLE DATA for development only. These barcodes are FAKE: they all start with the GS1
 // prefix 2, which GS1 reserves for in-store / restricted use and never assigns to a branded
@@ -53,6 +54,8 @@ export const mockBarcodeService: BarcodeService = {
     }
     const foodId = foodIdByGtin.get(toGtin14(code));
     const food = foodsFixture.find((item) => item.id === foodId);
-    return food ? { ...food, package_g: SAMPLE_PACKAGE_G[food.id] ?? null } : null;
+    if (food) return { ...food, package_g: SAMPLE_PACKAGE_G[food.id] ?? null };
+    // A food the person typed in for this barcode is found like a catalog one.
+    return await findMockUserFoodByBarcode(code);
   },
 };

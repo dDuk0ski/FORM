@@ -80,19 +80,37 @@ def package_grams(product):
     return parse_quantity(product.get("quantity"))
 
 
-def get_cached_food(barcode):
+def get_cached_food(barcode, user_id=None):
+    """
+    The food for a barcode: the user's own food with that code first (one they typed in or
+    scanned from a label), then the catalog. Other users' foods are never returned; this runs
+    with the service key, so row-level security does not filter them out here.
+    """
+    owner_filter = "created_by.is.null"
+    if user_id:
+        owner_filter += f",created_by.eq.{user_id}"
+
     response = (
         service_supabase.table("foods")
         .select("*")
         .eq("barcode", barcode)
-        .limit(1)
+        .or_(owner_filter)
+        .limit(2)
         .execute()
     )
 
-    if not response.data:
+    rows = response.data or []
+    if not rows:
         return None
 
-    return response.data[0]
+    own = [row for row in rows if row.get("created_by")]
+    return own[0] if own else rows[0]
+
+
+def current_user_id(auth):
+    user = auth.get("user") if isinstance(auth, dict) else None
+    user_id = getattr(user, "id", None)
+    return str(user_id) if user_id else None
 
 
 def get_food_macros(food_id):
@@ -142,9 +160,11 @@ async def lookup_barcode(
             detail="Barcode must contain 8 to 14 digits.",
         )
 
+    user_id = current_user_id(auth)
+
     # 1. Check Supabase cache
     try:
-        existing_food = get_cached_food(barcode)
+        existing_food = get_cached_food(barcode, user_id)
     except Exception:
         raise HTTPException(
             status_code=500,
@@ -236,7 +256,7 @@ async def lookup_barcode(
     except Exception:
         # Another request may have cached this barcode at the same time.
         try:
-            existing_food = get_cached_food(barcode)
+            existing_food = get_cached_food(barcode, user_id)
         except Exception:
             existing_food = None
 

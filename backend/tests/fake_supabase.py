@@ -44,6 +44,19 @@ class Query:
         self.filters.append((lambda row: not test(row)) if negate else test)
         return self
 
+    def or_(self, expression):
+        # PostgREST "a.is.null,b.eq.x": a row passes when any part matches.
+        def part(text):
+            column, op, value = text.split(".", 2)
+            if op == "is" and value == "null":
+                return lambda row: row.get(column) is None
+            if op == "eq":
+                return lambda row: str(row.get(column)) == value
+            raise NotImplementedError(text)
+
+        parts = [part(p) for p in expression.split(",")]
+        return self._add(lambda row: any(test(row) for test in parts))
+
     def eq(self, column, value):
         return self._add(lambda row: row.get(column) == value)
 

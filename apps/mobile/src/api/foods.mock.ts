@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { localDateOf, nowUtcIso } from '@/lib/dates';
+import { toEan13 } from '@/lib/barcode';
+import { userFoodToFood, type NewUserFood } from '@/lib/foodEntry';
 import { filterFoods } from '@/lib/foodSearch';
 import { hydrateLogEntry } from '@/lib/nutrition';
 import { planTake } from '@/lib/pantryDeduction';
@@ -32,6 +34,38 @@ import { pantry } from './pantry';
 const MOCK_DELAY_MS = 300;
 // v2: rows are now StoredFoodLog. Entries saved under v1 are not read or deleted.
 export const FOOD_LOG_STORAGE_KEY = 'form.mock.food_log.v2';
+/** Foods the person made (manual entry, label scan), on this device only. */
+export const USER_FOODS_STORAGE_KEY = 'form.mock.user_foods.v1';
+
+// The last list read from storage, so the synchronous findFood can see the person's foods.
+// Every read of the log refreshes it first.
+let userFoodsSnapshot: NewUserFood[] = [];
+
+async function readUserFoods(): Promise<NewUserFood[]> {
+  const raw = await AsyncStorage.getItem(USER_FOODS_STORAGE_KEY);
+  let parsed: unknown = [];
+  try {
+    parsed = raw === null ? [] : JSON.parse(raw);
+  } catch {
+    parsed = [];
+  }
+  userFoodsSnapshot = Array.isArray(parsed)
+    ? parsed.filter(
+        (row): row is NewUserFood =>
+          typeof row === 'object' && row !== null && typeof row.id === 'string',
+      )
+    : [];
+  return userFoodsSnapshot;
+}
+
+/** The person's own food with this barcode, for the mock barcode lookup. */
+export async function findMockUserFoodByBarcode(code: string): Promise<Food | null> {
+  const target = toEan13(code);
+  const match = (await readUserFoods()).find(
+    (food) => food.barcode !== null && toEan13(food.barcode) === target,
+  );
+  return match ? userFoodToFood(match) : null;
+}
 
 // What each mock log took from the (in-memory) mock pantry, so a delete can give it back.
 // Rows a log used up are kept whole, so a delete brings them back with their expiry date.
@@ -145,7 +179,8 @@ async function writeAll(rows: StoredFoodLog[]): Promise<void> {
 }
 
 function findFood(id: FoodId): Food | undefined {
-  return foodsFixture.find((food) => food.id === id);
+  const own = userFoodsSnapshot.find((food) => food.id === id);
+  return own ? userFoodToFood(own) : foodsFixture.find((food) => food.id === id);
 }
 
 /** Join one row to its food. A row whose food is gone cannot be shown, so it is an error. */
@@ -168,16 +203,20 @@ function serialized<T>(task: () => Promise<T>): Promise<T> {
 export const mockFoodService: FoodService = {
   async searchFoods(query: string): Promise<Food[]> {
     await delay();
-    return filterFoods(foodsFixture, query);
+    // The person's own foods first, like search_foods.
+    const own = (await readUserFoods()).map(userFoodToFood);
+    return [...filterFoods(own, query), ...filterFoods(foodsFixture, query)];
   },
 
   async getFood(id: FoodId): Promise<Food | null> {
     await delay();
+    await readUserFoods();
     return findFood(id) ?? null;
   },
 
   async listLogEntries(date: IsoDate): Promise<FoodLogEntry[]> {
     await delay();
+    await readUserFoods();
     const rows = await readAll();
     return rows
       .filter((row) => row.deleted_at === null && localDateOf(row.logged_at) === date)
@@ -187,6 +226,7 @@ export const mockFoodService: FoodService = {
 
   async addLogEntry(log: NewFoodLog): Promise<FoodLogEntry> {
     await delay();
+    await readUserFoods();
     if (!findFood(log.food_id)) {
       throw new FoodServiceError('unknown_food', 'That food could not be found.');
     }
@@ -197,6 +237,39 @@ export const mockFoodService: FoodService = {
       await writeAll([...without, row]);
       await takeFromPantry(log);
       return toEntry(row);
+    });
+  },
+
+  async addLogEntries(logs: NewFoodLog[]): Promise<FoodLogEntry[]> {
+    await readUserFoods();
+    // All or none: check every food before writing any row.
+    if (logs.some((log) => !findFood(log.food_id))) {
+      throw new FoodServiceError('unknown_food', 'That food could not be found.');
+    }
+    const saved: FoodLogEntry[] = [];
+    for (const log of logs) {
+      saved.push(await mockFoodService.addLogEntry(log));
+    }
+    return saved;
+  },
+
+  async createFood(food: NewUserFood): Promise<Food> {
+    await delay();
+    return serialized(async () => {
+      const foods = await readUserFoods();
+      if (
+        food.barcode !== null &&
+        foods.some((other) => other.id !== food.id && other.barcode === food.barcode)
+      ) {
+        throw new FoodServiceError(
+          'duplicate_barcode',
+          'You already made a food with this barcode.',
+        );
+      }
+      const next = [...foods.filter((other) => other.id !== food.id), food];
+      await AsyncStorage.setItem(USER_FOODS_STORAGE_KEY, JSON.stringify(next));
+      userFoodsSnapshot = next;
+      return userFoodToFood(food);
     });
   },
 

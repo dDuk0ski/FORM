@@ -57,8 +57,21 @@ export default function PantryScanScreen() {
     status = (
       <View accessibilityLiveRegion="polite" style={{ gap: spacing.sm }}>
         <Text style={heading}>We couldn’t find that product</Text>
-        <Text style={text}>No match for {lastCode}.</Text>
-        <Button title="Scan again" variant="soft" onPress={() => lookup.reset()} />
+        <Text style={text}>No match for {lastCode}. Add it yourself from its label.</Text>
+        <Button
+          title="Create a food"
+          variant="soft"
+          onPress={() =>
+            lastCode &&
+            router.replace({
+              pathname: '/create-food',
+              params: id
+                ? { barcode: lastCode, then: 'pantry', pantryId: id }
+                : { barcode: lastCode, then: 'pantry' },
+            })
+          }
+        />
+        <Button title="Scan again" variant="softOutline" onPress={() => lookup.reset()} />
         <Button title="Type the name instead" variant="softOutline" onPress={() => router.back()} />
       </View>
     );
