@@ -9,7 +9,7 @@ import { Button, SegmentedPill, type PillOption, NUMBER_PAD_DONE } from '@/compo
 import { RestTimer } from '@/components/RestTimer';
 import { WeightWheel } from '@/components/WeightWheel';
 import { haptics } from '@/lib/haptics';
-import { plateauNudge, progressStepLb } from '@/lib/progression';
+import { plateauNudge, progressStepLb, toPlateLb } from '@/lib/progression';
 import { isRecord, recordSetIds } from '@/lib/records';
 import { restSeconds } from '@/lib/rest';
 import { useNextSet } from '@/hooks/useNextSet';
@@ -309,7 +309,7 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
             <Pressable
                 onPress={() => {
                     haptics.select();
-                    setForm((f) => ({ ...f, weight: formatLb(kgToLb(suggested.suggested.weight_kg)) }));
+                    setForm((f) => ({ ...f, weight: formatLb(toPlateLb(kgToLb(suggested.suggested.weight_kg))) }));
                 }}
                 accessibilityRole="button"
                 accessibilityLabel={`Up ${formatLb(stepLb)} pounds from last time`}

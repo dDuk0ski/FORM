@@ -3,7 +3,7 @@ import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View, type KeyboardTypeOptions } from 'react-native';
 
-import { Button, NUMBER_PAD_DONE } from '@/components';
+import { Button, NUMBER_PAD_DONE, NumberPadDone } from '@/components';
 import { FoodSheetScreen } from '@/components/food';
 import { LabelScanner } from '@/components/food/LabelScanner';
 import { useCreateFood } from '@/hooks/useCreateFood';
@@ -249,7 +249,7 @@ export default function CreateFoodModal() {
       {createFood.isError ? (
         <ErrorText>{errorMessage(createFood.error, 'That food could not be saved.')}</ErrorText>
       ) : null}
-      <Button
+      <Button variant="soft"
         title={
           createFood.isPending ? 'Saving…' : forPantry ? 'Save and add to pantry' : 'Save and log'
         }
@@ -257,6 +257,8 @@ export default function CreateFoodModal() {
         onPress={save}
       />
       <LabelScanner visible={scanOpen} onClose={() => setScanOpen(false)} onRead={onLabelText} />
+      {/* the root Done bar doesn't reach into modals, so this sheet mounts its own */}
+      <NumberPadDone />
     </FoodSheetScreen>
   );
 }

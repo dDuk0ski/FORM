@@ -9,6 +9,7 @@ import {
   ErrorState,
   LoadingState,
   NUMBER_PAD_DONE,
+  NumberPadDone,
   OptionPills,
   type PillOption,
 } from '@/components';
@@ -101,6 +102,8 @@ export default function SavedMealModal() {
       subtitle="Log these foods together in one tap"
     >
       {content}
+      {/* the root Done bar doesn't reach into modals, so this sheet mounts its own */}
+      <NumberPadDone />
     </FoodSheetScreen>
   );
 }
@@ -314,7 +317,7 @@ function SavedMealForm({
       {archive.isError ? (
         <ErrorText>{errorMessage(archive.error, 'That meal could not be archived.')}</ErrorText>
       ) : null}
-      <Button
+      <Button variant="soft"
         title={save.isPending ? 'Saving…' : 'Save meal'}
         disabled={save.isPending}
         onPress={onSave}

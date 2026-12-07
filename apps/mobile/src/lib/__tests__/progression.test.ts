@@ -12,6 +12,11 @@ describe('progressStepLb', () => {
   it('is the step up from last time', () => {
     expect(progressStepLb(next(190, 185))).toBe(5);
   });
+  it('rounds to a plate jump, so 2.5 kg reads as 5 lb, not 5.5', () => {
+    const kgStep = { ...next(185, 185), suggested: { weight_kg: lbToKg(185) + 2.5, reps: 5, rir: 2 } };
+    expect(progressStepLb(kgStep)).toBe(5);
+    expect(progressStepLb(next(195, 185))).toBe(10);
+  });
   it('is null when the suggestion is the same or lighter, or missing', () => {
     expect(progressStepLb(next(185, 185))).toBeNull();
     expect(progressStepLb(next(180, 185))).toBeNull();

@@ -173,7 +173,7 @@ export default function PantryScreen() {
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Search or add an item"
+            placeholder="Search pantry"
             placeholderTextColor={colors.textMuted}
             accessibilityLabel="Search pantry"
             autoCorrect={false}

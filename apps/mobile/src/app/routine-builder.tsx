@@ -508,7 +508,7 @@ export default function RoutineBuilderScreen() {
                                     {showError && error ? error : save.error?.message}
                                 </Text>
                             ) : null}
-                            <Button title={save.isPending ? 'Saving…' : 'Save routine'} onPress={onSave} disabled={busy} />
+                            <Button variant="soft" title={save.isPending ? 'Saving…' : 'Save routine'} onPress={onSave} disabled={busy} />
                         </View>
                     </>
                 )}

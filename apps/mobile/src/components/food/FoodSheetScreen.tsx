@@ -58,8 +58,10 @@ export function FoodSheetScreen({
       />
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        // Long forms (Create a food) keep the focused field above the keyboard.
+        // Long forms (Create a food) keep the focused field above the keyboard, and a drag puts
+        // the number pad away, which has no return key of its own.
         automaticallyAdjustKeyboardInsets
+        keyboardDismissMode="interactive"
         contentContainerStyle={{ flexGrow: 1 }}
       >
         <View

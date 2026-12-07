@@ -6,11 +6,19 @@ const PLATE_LB = 5;
 const DEFAULT_SETS = 3;
 const DEFAULT_TOP_REPS = 10;
 
-/** The step up from last session's top set, in lb; null unless the suggestion is heavier. */
+/** A weight in lb rounded to the nearest plate step, so it can actually be loaded on a bar. */
+export function toPlateLb(lb: number): number {
+  return Math.round(lb / PLATE_LB) * PLATE_LB;
+}
+
+/**
+ * The step up from last session's top set, in lb, as a real plate jump: the model works in kg,
+ * so a 2.5 kg step would read "5.5 lb"; it shows as 5. Null unless the suggestion is heavier.
+ */
 export function progressStepLb(next: Pick<NextSetResponse, 'suggested' | 'last_session'> | undefined): number | null {
   if (!next) return null;
   const delta = kgToLb(next.suggested.weight_kg) - kgToLb(next.last_session.top_set.weight_kg);
-  return delta > 0 ? Math.round(delta * 10) / 10 : null;
+  return delta > 0 ? Math.max(PLATE_LB, toPlateLb(delta)) : null;
 }
 
 export type PlateauNudge = {
