@@ -3,8 +3,10 @@ import {
   direction,
   formatDelta,
   paceFor,
+  paceShort,
   projection,
   spanPhrase,
+  spanShort,
   storyLine,
   trendGeometry,
   trendSeries,
@@ -194,4 +196,12 @@ it('measures a sparse history over the window, not back to an old weigh-in', () 
   expect(story.days).toBe(30);
   expect(story.pace).toBe('on_pace');
   expect(storyLine(story, 'lose', 'metric')).toBe('−1.3 kg in 4 weeks, on pace for your goal.');
+});
+
+it('has short words for the tile', () => {
+  expect(paceShort('on_pace')).toBe('On pace');
+  expect(paceShort('early')).toBe('Early days');
+  expect(paceShort('no_goal')).toBe('');
+  expect(spanShort(28)).toBe('4 wk');
+  expect(spanShort(5)).toBe('5 d');
 });

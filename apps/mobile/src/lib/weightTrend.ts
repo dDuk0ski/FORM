@@ -262,3 +262,30 @@ export function storyLine(story: WeightStory, goal: Goal | null, units: Units): 
   const pace = paceSentence(story.pace, goal);
   return pace ? `${change}, ${pace}.` : `${change}.`;
 }
+
+/** A two- or three-word verdict for small places like the Today tile. Empty when none. */
+export function paceShort(pace: Pace): string {
+  switch (pace) {
+    case 'on_pace':
+      return 'On pace';
+    case 'fast':
+      return 'Faster than planned';
+    case 'slow':
+      return 'About level';
+    case 'opposite':
+      return 'Off course';
+    case 'steady':
+      return 'Holding steady';
+    case 'drifting':
+      return 'Drifting';
+    case 'early':
+      return 'Early days';
+    default:
+      return '';
+  }
+}
+
+/** "4 wk", "9 d": the span in the tile's tight space. */
+export function spanShort(days: number): string {
+  return days >= 14 ? `${Math.round(days / 7)} wk` : `${days} d`;
+}

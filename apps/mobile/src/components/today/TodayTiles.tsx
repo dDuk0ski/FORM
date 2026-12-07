@@ -5,12 +5,23 @@ import { Pressable, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { useBodyMetrics, useUnits } from '@/hooks/useBodyMetrics';
+import { useProfile } from '@/hooks/useProfile';
 import { useReadinessScore, useTodayCheckin } from '@/hooks/useReadiness';
 import { useSetWater, useWater, WATER_GOAL_ML, WATER_STEP_ML } from '@/hooks/useWater';
 import { todayLocal } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
-import { SMOOTH } from '@/lib/motion';
+import { DURATION, enterFade, SMOOTH } from '@/lib/motion';
+import { latestWeighIn } from '@/lib/progress';
 import { formatWeight } from '@/lib/units';
+import {
+  direction,
+  formatDelta,
+  paceShort,
+  spanPhrase,
+  spanShort,
+  trendSeries,
+  weightStory,
+} from '@/lib/weightTrend';
 import { useTheme } from '@/theme';
 
 import { AreaSparkline } from './AreaSparkline';
@@ -49,42 +60,90 @@ function Tile({
   );
 }
 
-/** Latest weight and its trend as the Figma's shaded "burndown" line; opens Progress. */
+const DIRECTION_SYMBOL = {
+  down: 'arrow.down.right',
+  up: 'arrow.up.right',
+  flat: 'arrow.right',
+} as const;
+const DIRECTION_WORD = { down: 'down', up: 'up', flat: 'level' } as const;
+/** The tile tells the last four weeks. */
+const TILE_WINDOW_DAYS = 28;
+
+/**
+ * The latest weigh-in with the four-week trend: which way it points (arrow and word), by how
+ * much, a short verdict against the goal, and the trend as a shaded line. Opens Progress, or
+ * the weigh-in sheet before the first weigh-in. One weigh-in shows no made-up line.
+ */
 export function ProgressTile() {
   const { colors, spacing, typography } = useTheme();
   const metrics = useBodyMetrics();
   const units = useUnits();
-  const rows = [...(metrics.data ?? [])].sort((a, b) => a.date.localeCompare(b.date));
-  const latest = rows[rows.length - 1];
-  const weight = latest ? formatWeight(latest.weightKg, units.data ?? 'metric') : null;
+  const profile = useProfile();
+  const unitSystem = units.data ?? 'metric';
+  const rows = metrics.data ?? [];
+  const latest = latestWeighIn(rows);
+  const weight = latest ? formatWeight(latest.weightKg, unitSystem) : null;
+  const series = trendSeries(rows);
+  const goal = profile.data?.goal ?? null;
+  const story = weightStory(series, goal, todayLocal(), TILE_WINDOW_DAYS);
+  const way = story ? direction(story, unitSystem) : null;
+  const verdict = story ? paceShort(story.pace) : '';
+
+  let label = 'Progress. Add your first weigh-in';
+  if (weight && story && way) {
+    label =
+      `Progress. Latest weigh-in ${weight}. Trend ${DIRECTION_WORD[way]} ` +
+      `${formatDelta(Math.abs(story.changeKg), unitSystem).replace('+', '')} in ` +
+      `${spanPhrase(story.days)}${verdict ? `, ${verdict.toLowerCase()}` : ''}. Opens progress`;
+  } else if (weight) {
+    label = `Progress, ${weight}. Weigh in tomorrow to start your trend. Opens progress`;
+  }
 
   return (
-    <Tile
-      onPress={() => router.push(latest ? '/progress' : '/weigh-in')}
-      label={weight ? `Progress, ${weight}. Open progress` : 'Progress. Add your first weigh-in'}
-    >
+    <Tile onPress={() => router.push(latest ? '/progress' : '/weigh-in')} label={label}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-        <SymbolView name="chart.bar.fill" size={12} tintColor={colors.chartLine} />
+        <SymbolView name="chart.line.uptrend.xyaxis" size={12} tintColor={colors.chartLine} />
         <Text style={[typography.label, { color: colors.chartLine }]}>Progress</Text>
       </View>
       {weight ? (
-        <Text style={[typography.metric, { color: colors.text }]}>{weight}</Text>
+        <Animated.Text
+          key={weight}
+          entering={enterFade()}
+          style={[typography.metric, { color: colors.text }]}
+        >
+          {weight}
+        </Animated.Text>
       ) : (
         <Text style={[typography.label, { color: colors.textMuted }]}>
           Weigh in to start your trend.
         </Text>
       )}
-      <View
-        style={{ marginTop: 'auto' }}
-        importantForAccessibility="no-hide-descendants"
-        accessibilityElementsHidden
-      >
-        {/* a faint placeholder shape until there are two weigh-ins to draw */}
-        <AreaSparkline
-          values={rows.slice(-30).map((row) => row.weightKg)}
-          ghost={rows.length < 2}
-        />
-      </View>
+      {story && way ? (
+        <Animated.View entering={enterFade(DURATION.quick)} style={{ gap: 2 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+            <SymbolView name={DIRECTION_SYMBOL[way]} size={12} tintColor={colors.chartLine} />
+            <Text testID="progress-tile-change" style={[typography.label, { color: colors.text }]}>
+              {formatDelta(story.changeKg, unitSystem)} · {spanShort(story.days)}
+            </Text>
+          </View>
+          {verdict ? (
+            <Text style={[typography.caption, { color: colors.textMuted }]}>{verdict}</Text>
+          ) : null}
+        </Animated.View>
+      ) : weight ? (
+        <Text style={[typography.caption, { color: colors.textMuted }]}>
+          Weigh in tomorrow to start your trend.
+        </Text>
+      ) : null}
+      {series.length > 1 ? (
+        <View
+          style={{ marginTop: 'auto' }}
+          importantForAccessibility="no-hide-descendants"
+          accessibilityElementsHidden
+        >
+          <AreaSparkline values={series.slice(-30).map((point) => point.trend)} height={36} />
+        </View>
+      ) : null}
     </Tile>
   );
 }
