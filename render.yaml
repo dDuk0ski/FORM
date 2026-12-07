@@ -1,0 +1,28 @@
+# Render Blueprint for the FORM API (backend/). In Render: New > Blueprint, pick this repo.
+# Secrets are not in this file: Render asks for each `sync: false` value when the Blueprint
+# is first applied, and generates RECOMPUTE_API_SECRET itself.
+services:
+  - type: web
+    name: form-api
+    runtime: python
+    rootDir: backend
+    # Free sleeps after 15 minutes idle (first request then takes about a minute).
+    # Switch to starter for the expo so the demo phone never waits on a cold start.
+    plan: free
+    region: ohio
+    branch: main
+    autoDeploy: true
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.12
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: RECOMPUTE_API_SECRET
+        generateValue: true
