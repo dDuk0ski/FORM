@@ -85,7 +85,7 @@ describe('Scan barcode modal', () => {
     await waitFor(() =>
       expect(router.replace).toHaveBeenCalledWith({
         pathname: '/food-detail',
-        params: { id: 'f_0455', source: 'barcode' },
+        params: { id: 'f_0455', source: 'barcode', packageG: '900' },
       }),
     );
     expect(screen.getByText('Found Banana, raw. Opening…')).toBeOnTheScreen();
@@ -177,7 +177,7 @@ describe('Meal from Log food', () => {
     await waitFor(() =>
       expect(router.replace).toHaveBeenCalledWith({
         pathname: '/food-detail',
-        params: { id: 'f_0455', source: 'barcode', meal: 'dinner' },
+        params: { id: 'f_0455', source: 'barcode', packageG: '900', meal: 'dinner' },
       }),
     );
   });

@@ -28,6 +28,7 @@ interface BarcodeResponse {
     brand?: unknown;
     serving_g?: Numeric;
     serving_label?: unknown;
+    package_g?: Numeric;
   } | null;
   macros?: {
     kcal_per_100g?: Numeric;
@@ -58,6 +59,11 @@ function toAmount(value: Numeric): number | null {
   }
   const n = typeof value === 'number' ? value : Number(value);
   return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+function positive(value: Numeric): number | null {
+  const n = toAmount(value);
+  return n !== null && n > 0 ? n : null;
 }
 
 function toMacros(macros: BarcodeResponse['macros']): FoodMacros {
@@ -101,6 +107,7 @@ export function toBarcodeFood(body: unknown): Food | null {
     // product's package size (for example "400 g") while serving_g is the per-serving amount,
     // so the two disagree. The label is built from serving_g instead.
     servings: toServings(food.serving_g),
+    package_g: positive(food.package_g),
   };
 }
 

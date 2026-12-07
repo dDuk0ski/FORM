@@ -1,5 +1,6 @@
 
 import math
+import re
 
 import httpx
 
@@ -38,6 +39,47 @@ def numeric_value(value):
     return None
 
 
+# Grams per unit for the package sizes we accept. Millilitres count as grams (~1 g/ml),
+# the same rule the pantry uses.
+PACKAGE_UNITS = {
+    "g": 1, "gr": 1, "kg": 1000,
+    "ml": 1, "cl": 10, "dl": 100, "l": 1000,
+}
+
+QUANTITY_PATTERN = re.compile(
+    r"^\s*(?:(\d+)\s*[x×*]\s*)?(\d+(?:[.,]\d+)?)\s*([a-z]+)\.?\s*$",
+    re.IGNORECASE,
+)
+
+
+def parse_quantity(text):
+    """Grams in a quantity like "400 g", "1,5 kg", "500ml" or "4 x 125 g", else None."""
+    if not isinstance(text, str):
+        return None
+
+    match = QUANTITY_PATTERN.match(text)
+    if not match:
+        return None
+
+    count, amount, unit = match.groups()
+    per_gram = PACKAGE_UNITS.get(unit.lower())
+    if per_gram is None:
+        return None
+
+    grams = float(amount.replace(",", ".")) * per_gram * (int(count) if count else 1)
+    return round(grams, 1) if grams > 0 else None
+
+
+def package_grams(product):
+    """The whole package in grams: product_quantity when it is grams or ml, else parsed quantity."""
+    unit = str(product.get("product_quantity_unit") or "g").strip().lower()
+    amount = numeric_value(product.get("product_quantity"))
+    if amount and unit in PACKAGE_UNITS:
+        return round(amount * PACKAGE_UNITS[unit], 1)
+
+    return parse_quantity(product.get("quantity"))
+
+
 def get_cached_food(barcode):
     response = (
         service_supabase.table("foods")
@@ -69,6 +111,8 @@ def get_food_macros(food_id):
 
 
 def build_food_response(food, cached):
+    # Rows cached before package_g existed have no such key; the contract always has it.
+    food = {**food, "package_g": food.get("package_g")}
     return {
         "food": food,
         "macros": get_food_macros(food["id"]),
@@ -153,6 +197,8 @@ async def lookup_barcode(
         f"{serving_g:g} g" if serving_g is not None else None
     )
 
+    package_g = package_grams(product)
+
     source_id = product.get("code") or barcode
     nutriments = product.get("nutriments") or {}
 
@@ -165,6 +211,7 @@ async def lookup_barcode(
         "barcode": barcode,
         "serving_g": serving_g,
         "serving_label": serving_label,
+        "package_g": package_g,
         "data_tier": "community",
     }
 

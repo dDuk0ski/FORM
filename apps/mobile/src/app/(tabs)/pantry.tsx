@@ -219,6 +219,23 @@ export default function PantryScreen() {
           ) : null}
         </Pressable>
         <Pressable
+          onPress={() => router.push('/grocery-scan')}
+          accessibilityRole="button"
+          accessibilityLabel="Scan groceries"
+          accessibilityHint="Keeps the camera open to add several items in a row"
+          style={({ pressed }) => ({
+            width: 48,
+            height: 48,
+            borderRadius: radii.pill,
+            backgroundColor: colors.surface,
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: pressed ? 0.8 : 1,
+          })}
+        >
+          <SymbolView name="barcode.viewfinder" tintColor={colors.text} size={20} />
+        </Pressable>
+        <Pressable
           onPress={addItem}
           accessibilityRole="button"
           accessibilityLabel="Add item"
@@ -293,7 +310,9 @@ export default function PantryScreen() {
             keyboardShouldPersistTaps="handled"
             ListEmptyComponent={
               <Text style={[typography.body, { color: colors.textMuted, textAlign: 'center', marginTop: spacing.xl }]}>
-                {data.length === 0 ? 'Your pantry is empty. Tap + to add food!' : 'No items match'}
+                {data.length === 0
+                  ? 'Your pantry is empty. Tap + to add food, or scan your groceries.'
+                  : 'No items match'}
               </Text>
             }
           />

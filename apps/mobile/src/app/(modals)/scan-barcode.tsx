@@ -29,11 +29,15 @@ export default function ScanBarcodeModal() {
     lookup.mutate(code, {
       onSuccess: (food) => {
         if (food) {
+          // packageG only when known: food detail falls back to it if the food reloads
+          const base = {
+            id: food.id,
+            source: 'barcode',
+            ...(food.package_g ? { packageG: String(food.package_g) } : {}),
+          };
           router.replace({
             pathname: '/food-detail',
-            params: meal
-              ? { id: food.id, source: 'barcode', meal }
-              : { id: food.id, source: 'barcode' },
+            params: meal ? { ...base, meal } : base,
           });
         }
       },

@@ -178,6 +178,11 @@ function PantryItemForm({ item }: { item?: PantryItem }) {
   if (scanned.data && appliedScan !== scanned.data.id) {
     setAppliedScan(scanned.data.id);
     pickFood(scanned.data);
+    // a barcode food knows its package size: start the amount at one full package
+    if (scanned.data.package_g) {
+      setQuantity(String(Math.round(scanned.data.package_g)));
+      setUnit('g');
+    }
   }
 
   const openScanner = () => {

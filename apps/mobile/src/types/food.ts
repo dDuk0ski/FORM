@@ -61,6 +61,11 @@ export interface Food {
   macros_per_100g: FoodMacros;
   /** The default serving (the first one). Agreed plan: one per food, plus custom grams. */
   servings: ServingOption[];
+  /**
+   * The whole package in grams, from a barcode lookup (Open Food Facts). Null or missing
+   * when unknown; only barcode foods have it.
+   */
+  package_g?: number | null;
 }
 
 export const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snack'] as const;

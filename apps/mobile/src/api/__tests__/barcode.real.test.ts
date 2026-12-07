@@ -26,6 +26,7 @@ const FULL_BODY = {
     brand: 'Sample Brand',
     serving_g: 30,
     serving_label: '400 g',
+    package_g: 400,
     barcode: EAN13,
     source: 'open_food_facts',
     data_tier: 'community',
@@ -83,7 +84,17 @@ describe('real barcode service: mapping', () => {
       brand: 'Sample Brand',
       macros_per_100g: { kcal: 111, protein_g: 22, carb_g: 33, fat_g: 4.4 },
       servings: [{ id: 'default', label: '1 serving (30 g)', grams: 30 }],
+      package_g: 400,
     });
+  });
+
+  it('reads package_g as a number, and as null when missing or not positive', async () => {
+    const cases: [unknown, number | null][] = [['330.0', 330], [null, null], [undefined, null], [0, null], ['x', null]];
+    for (const [package_g, expected] of cases) {
+      const { service } = setup(jsonResponse(200, withBody({ food: { package_g } })));
+      const food = await service.lookupBarcode(EAN13);
+      expect(food?.package_g).toBe(expected);
+    }
   });
 
   it('treats macros: null as all four unknown', async () => {

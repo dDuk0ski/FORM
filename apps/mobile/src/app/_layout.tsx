@@ -68,6 +68,7 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen name="pantry-scan" options={{ presentation: 'fullScreenModal' }} />
+        <Stack.Screen name="grocery-scan" options={{ presentation: 'fullScreenModal' }} />
         <Stack.Screen name="profile" />
         <Stack.Screen name="choose-exercise" />
         <Stack.Screen name="routine-builder" />
