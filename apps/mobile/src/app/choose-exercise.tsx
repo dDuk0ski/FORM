@@ -1,13 +1,16 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, OptionPills, TileRow, type PillOption } from '@/components';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useExerciseBrowse } from '@/hooks/useExercises';
+import { routineDraft, useRoutineDraft } from '@/hooks/useRoutines';
 import { useAddToToday, useRemoveExercise, useTodayWorkout } from '@/hooks/useWorkouts';
+import { haptics } from '@/lib/haptics';
+import { toggleExercise } from '@/lib/routines';
 import { displayName, exerciseGroup, groupIcon } from '@/lib/training';
 import { useTheme } from '@/theme';
 import type { Exercise, ExerciseGroup } from '@/types/exercise';
@@ -60,8 +63,14 @@ function ExerciseRow({ exercise, added, disabled, onToggle }: RowProps) {
     );
 }
 
+// Two modes: by default a tap adds to today's workout. Opened with `for=routine` from the routine
+// builder, a tap adds to (or takes out of) the routine being built instead, and nothing is saved
+// until the builder saves.
 export default function ChooseExerciseScreen() {
     const { colors, spacing, radii, typography } = useTheme();
+    const insets = useSafeAreaInsets();
+    const forRoutine = useLocalSearchParams<{ for?: string }>().for === 'routine';
+    const draft = useRoutineDraft();
     const [query, setQuery] = useState('');
     const [group, setGroup] = useState<Group>('all');
     const search = useDebouncedValue(query);
@@ -75,7 +84,15 @@ export default function ChooseExerciseScreen() {
     // catalog id -> the row in today's workout, so tapping the check can undo the add
     const added = new Map(today.workout?.exercises.map((e) => [e.exercise_id, e]));
 
+    const inRoutine = new Set(draft.exercises.map((e) => e.exercise_id));
+    const isAdded = (id: string) => (forRoutine ? inRoutine.has(id) : added.has(id));
+
     const toggle = (exercise: Exercise) => {
+        if (forRoutine) {
+            haptics.select();
+            routineDraft.update((d) => ({ ...d, exercises: toggleExercise(d.exercises, exercise) }));
+            return;
+        }
         const row = added.get(exercise.id);
         if (!row) {
             add.mutate({ workoutId: today.workout?.id, exercise });
@@ -118,7 +135,7 @@ export default function ChooseExerciseScreen() {
                     accessibilityRole="header"
                     style={[typography.body, { color: colors.text, fontWeight: '700', textAlign: 'center', lineHeight: 40 }]}
                 >
-                    Choose Workout
+                    {forRoutine ? 'Add to routine' : 'Choose Workout'}
                 </Text>
             </View>
 
@@ -202,9 +219,9 @@ export default function ChooseExerciseScreen() {
                         renderItem={({ item }) => (
                             <ExerciseRow
                                 exercise={item}
-                                added={added.has(item.id)}
+                                added={isAdded(item.id)}
                                 // one at a time so the first add can't start two workouts
-                                disabled={add.isPending || remove.isPending || today.isPending}
+                                disabled={!forRoutine && (add.isPending || remove.isPending || today.isPending)}
                                 onToggle={() => toggle(item)}
                             />
                         )}
@@ -230,6 +247,20 @@ export default function ChooseExerciseScreen() {
                     <Text style={[typography.label, { color: colors.danger, textAlign: 'center', padding: spacing.md }]}>
                         {(add.error ?? remove.error)?.message}
                     </Text>
+                ) : null}
+
+                {forRoutine ? (
+                    <View style={{ width: '90%', alignSelf: 'center', paddingTop: spacing.sm, paddingBottom: Math.max(insets.bottom, spacing.lg) }}>
+                        <Button
+                            title={
+                                draft.exercises.length === 0
+                                    ? 'Done'
+                                    : `Done · ${draft.exercises.length} ${draft.exercises.length === 1 ? 'exercise' : 'exercises'}`
+                            }
+                            variant="soft"
+                            onPress={() => router.back()}
+                        />
+                    </View>
                 ) : null}
             </View>
         </SafeAreaView>
