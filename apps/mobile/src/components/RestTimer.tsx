@@ -1,21 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, Easing } from 'react-native-reanimated';
 
-import { haptics } from '@/lib/haptics';
+import type { Rest } from '@/hooks/useRestTimer';
 import { enterUp, exitFade } from '@/lib/motion';
 import { restClock } from '@/lib/rest';
 import { useTheme, withAlpha } from '@/theme';
 
-export interface Rest {
-  /** When the rest started and how long it should be, so leaving the screen keeps the time. */
-  startedAt: number;
-  seconds: number;
-}
+export type { Rest };
 
 /**
- * The rest after a set. A bar drains as time runs out; at zero it buzzes, turns to "Go" and
- * counts the time over. ±15 s moves the end, the cross dismisses it.
+ * The rest after a set. A bar drains as time runs out; at zero it turns to "Go" and counts the
+ * time over (the buzz comes from the root, so it plays on any screen). ±15 s moves the end, the cross dismisses it.
  */
 export function RestTimer({ rest, onChange, nextLabel }: { rest: Rest; onChange: (rest: Rest | null) => void; nextLabel: string }) {
   const { colors, spacing, radii, typography } = useTheme();
@@ -27,16 +23,6 @@ export function RestTimer({ rest, onChange, nextLabel }: { rest: Rest; onChange:
     const timer = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(timer);
   }, []);
-
-  // one buzz when rest is up, not on every tick after
-  const buzzed = useRef(false);
-  useEffect(() => {
-    if (over && !buzzed.current) {
-      buzzed.current = true;
-      haptics.success();
-    }
-    if (!over) buzzed.current = false;
-  }, [over]);
 
   // the bar slides smoothly between ticks instead of stepping every quarter second
   const fill = useSharedValue(Math.max(0, left / rest.seconds));

@@ -6,6 +6,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { NumberPadDone } from '@/components/NumberPadDone';
 import { useOnboardingStatus } from '@/hooks/useOnboarding';
+import { useRestTimerRoot } from '@/hooks/useRestTimer';
 import { useSession } from '@/hooks/useSession';
 import { restoreAppearance } from '@/lib/appearance';
 import { radii, useTheme } from '@/theme';
@@ -99,6 +100,9 @@ function RootNavigator() {
 export default function RootLayout() {
   const [queryClient] = useState(() => new QueryClient());
   const { scheme } = useTheme();
+  // the rest timer lives here, above every screen: it keeps running (and buzzes when it's up)
+  // while the logger is closed, which the workout bar on the tabs shows
+  useRestTimerRoot();
   // a saved Light or Dark choice from Profile wins over the phone's setting
   useEffect(() => {
     void restoreAppearance();
