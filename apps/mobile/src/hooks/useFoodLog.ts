@@ -6,6 +6,8 @@ import { sumMacros } from '@/lib/nutrition';
 import type { IsoDate } from '@/types/api';
 import type { FoodLogEntry, NewFoodLog } from '@/types/food';
 
+import { useRunningLow } from './useRunningLow';
+
 export const foodLogKey = (date: IsoDate) => ['food-log', date] as const;
 const FOOD_LOG_ROOT = ['food-log'] as const;
 // Same key useToday uses. Invalidated after every write so the ML "remaining" numbers
@@ -48,15 +50,19 @@ export function useDailyNutrition(date: IsoDate) {
  */
 export function useLogFood() {
   const queryClient = useQueryClient();
+  const runningLow = useRunningLow();
   return useMutation({
+    // the pantry as it was, to tell afterwards whether this log ran a food low
+    onMutate: () => ({ pantryBefore: runningLow.snapshot() }),
     mutationFn: (log: NewFoodLog) => foodService.addLogEntry(log),
-    onSuccess: (saved) => {
+    onSuccess: (saved, _log, context) => {
       queryClient.setQueryData<FoodLogEntry[]>(foodLogKey(saved.date), (current) =>
         current === undefined
           ? undefined
           : [...current.filter((entry) => entry.id !== saved.id), saved],
       );
       refreshDerivedQueries(queryClient);
+      void runningLow.check(context?.pantryBefore);
     },
   });
 }

@@ -9,6 +9,7 @@ import { RoundBackButton } from '@/components/food';
 import { useCookingSession, useSaveCookingSession } from '@/hooks/useCookingSession';
 import { usePantry } from '@/hooks/usePantry';
 import { useCookRecipe, useRecipe } from '@/hooks/useRecipes';
+import { useRunningLow } from '@/hooks/useRunningLow';
 import { nowUtcIso } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
 import { defaultMeal } from '@/lib/nutrition';
@@ -73,6 +74,7 @@ export default function CookingScreen() {
   const cook = useCookRecipe();
   const session = useCookingSession();
   const save = useSaveCookingSession();
+  const runningLow = useRunningLow();
 
   // Resume a saved session for this recipe, otherwise start at step one.
   const saved = session.data?.recipe_id === params.id ? session.data : null;
@@ -129,18 +131,25 @@ export default function CookingScreen() {
 
   const last = step === recipe.steps.length - 1;
 
-  const finish = () =>
+  const finish = () => {
+    const before = runningLow.snapshot();
     cook.mutate(
       { recipe_id: recipe.id, servings_made: made, servings_eaten: eaten, meal: defaultMeal() },
       {
         onSuccess: () => {
           saveSession(null);
-          Alert.alert('Enjoy!', cookedMessage(recipe.name, made, eaten));
           router.dismissTo('/cook');
+          // "Enjoy!", plus "You're almost out of oats. Add to shopping list?" when cooking ran
+          // something low: one alert, once the fresh pantry is read
+          void runningLow.check(before, {
+            title: 'Enjoy!',
+            message: cookedMessage(recipe.name, made, eaten),
+          });
         },
         onError: (e) => Alert.alert('Not logged', cookErrorMessage(e)),
       },
     );
+  };
 
   const stop = () =>
     Alert.alert('Stop cooking?', 'Nothing is logged and your pantry is left as it is.', [
