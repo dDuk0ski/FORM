@@ -15,10 +15,19 @@ class Query:
         self.nested = None
         self.columns = None
         self.negate = False
+        self.write = None
 
     @property
     def not_(self):
         self.negate = True
+        return self
+
+    def insert(self, rows):
+        self.write = ("insert", rows if isinstance(rows, list) else [rows])
+        return self
+
+    def upsert(self, rows, on_conflict=None):
+        self.write = ("upsert", rows if isinstance(rows, list) else [rows])
         return self
 
     def select(self, columns: str):
@@ -70,6 +79,12 @@ class Query:
         self.db.calls.append(self.table_name)
         if self.table_name in self.db.fail_tables:
             raise RuntimeError(f"{self.table_name} is down")
+        if self.write:
+            _, rows = self.write
+            table = self.db.tables.setdefault(self.table_name, [])
+            saved = [{"id": f"{self.table_name}-{len(table) + i + 1}"} | dict(row) for i, row in enumerate(rows)]
+            table.extend(saved)
+            return SimpleNamespace(data=saved)
         rows = [dict(row) for row in self.db.tables.get(self.table_name, [])]
         rows = [row for row in rows if all(test(row) for test in self.filters)]
         if self.order_by:
