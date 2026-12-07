@@ -185,6 +185,17 @@ function PantryItemForm({ item }: { item?: PantryItem }) {
     router.push({ pathname: '/pantry-scan', params: item ? { id: item.id } : {} });
   };
 
+  // a food that isn't in the database: make it, then come back here with it linked
+  const createFood = () => {
+    Keyboard.dismiss();
+    router.push({
+      pathname: '/create-food',
+      params: item
+        ? { name: name.trim(), then: 'pantry', pantryId: item.id }
+        : { name: name.trim(), then: 'pantry' },
+    });
+  };
+
   const stepQuantity = (sign: -1 | 1) => {
     const current = Number.isFinite(toNumber(quantity)) ? toNumber(quantity) : 0;
     const next = Math.min(9999, Math.max(1, Math.round(current) + sign));
@@ -366,6 +377,23 @@ function PantryItemForm({ item }: { item?: PantryItem }) {
               );
             })}
           </View>
+        ) : null}
+
+        {foodId === null && name.trim().length > 0 ? (
+          <Pressable
+            onPress={createFood}
+            accessibilityRole="button"
+            accessibilityLabel="Create a food with its nutrition"
+            hitSlop={8}
+            style={{ alignSelf: 'flex-start' }}
+          >
+            <Text style={[typography.caption, { color: colors.textMuted }]}>
+              {'Not listed? '}
+              <Text style={{ color: colors.text, fontWeight: '600', textDecorationLine: 'underline' }}>
+                Create a food
+              </Text>
+            </Text>
+          </Pressable>
         ) : null}
 
         {found ? (

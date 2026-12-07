@@ -78,8 +78,19 @@ export default function ScanBarcodeModal() {
     status = (
       <View accessibilityLiveRegion="polite" style={{ gap: spacing.sm }}>
         <Text style={headingStyle}>We couldn’t find that product</Text>
-        <Text style={textStyle}>No match for {lastCode}.</Text>
-        <Button title="Scan again" variant="soft" onPress={() => lookup.reset()} />
+        <Text style={textStyle}>No match for {lastCode}. Add it yourself from its label.</Text>
+        <Button
+          title="Create a food"
+          variant="soft"
+          onPress={() =>
+            lastCode &&
+            router.replace({
+              pathname: '/create-food',
+              params: meal ? { barcode: lastCode, meal } : { barcode: lastCode },
+            })
+          }
+        />
+        <Button title="Scan again" variant="softOutline" onPress={() => lookup.reset()} />
         <Button title="Search by name" variant="softOutline" onPress={searchByName} />
       </View>
     );

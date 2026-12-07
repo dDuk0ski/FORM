@@ -76,7 +76,13 @@ export default function LogFoodModal() {
       />
       {/* No hint, loading or error while the field is empty: Nutrition and Logged today sit
           right under Scan barcode until the person types. */}
-      {hasQuery ? <SearchResults query={debouncedQuery} onSelect={openFood} /> : null}
+      {hasQuery ? (
+        <SearchResults
+          query={debouncedQuery}
+          onSelect={openFood}
+          onCreateFood={(name) => router.push({ pathname: '/create-food', params: { name } })}
+        />
+      ) : null}
       <TodayNutrition showHeadline={false} />
     </FoodSheetScreen>
   );
