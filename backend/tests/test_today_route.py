@@ -69,3 +69,62 @@ def test_nutrient_read_failure_is_502(client):
     client.db.fail_tables = {"food_log_nutrients"}
     response = client.http.get("/today")
     assert response.status_code == 502
+
+
+def test_no_routines_and_no_workouts_means_no_adjustment(client):
+    body = client.http.get("/today").json()
+    assert body["day_type"] == "none"
+    assert body["adjustment"] is None
+    assert body["targets"]["kcal"] == 2600
+    assert body["explanation"]["day_adjustment_kcal"] == 0
+
+
+def test_logged_workout_adds_carbs_to_targets_and_remaining(client):
+    client.db.tables["workouts"] = [{"user_id": USER, "date": day(0)}]
+    body = client.http.get("/today").json()
+    assert body["day_type"] == "training"
+    assert body["adjustment"] == {"kcal": 250, "carb_g": 62, "reason": "Training day: +250 kcal from carbs."}
+    assert body["targets"] == {"kcal": 2850, "protein_g": 160, "carb_g": 362, "fat_g": 80}
+    assert body["remaining"]["kcal"] == 1550
+    assert body["remaining"]["carb_g"] == 212
+    assert body["rationale"] == "From your profile. Training day: +250 kcal from carbs."
+
+
+def test_rest_day_with_routine_takes_carbs_back(client):
+    others = [(TODAY.weekday() + shift) % 7 for shift in (1, 3, 5)]
+    client.db.tables["routines"] = [{"user_id": USER, "weekdays": others}]
+    body = client.http.get("/today").json()
+    assert body["day_type"] == "rest"
+    assert body["adjustment"]["kcal"] == -188
+    assert body["targets"]["kcal"] == 2412
+    assert body["targets"]["carb_g"] == 253
+    assert body["targets"]["protein_g"] == 160 and body["targets"]["fat_g"] == 80
+
+
+def test_missing_routines_table_is_treated_as_no_routines(client):
+    client.db.fail_tables = {"routines"}
+    client.db.tables["workouts"] = [{"user_id": USER, "date": day(0)}]
+    response = client.http.get("/today")
+    assert response.status_code == 200
+    assert response.json()["day_type"] == "training"
+
+
+def test_explanation_breaks_down_the_calorie_target(client):
+    client.db.tables["targets"][0].update({"kcal": 2300, "tdee_estimate": 2600, "source": "adaptive"})
+    client.db.tables["workouts"] = [{"user_id": USER, "date": day(0)}]
+    client.db.tables["body_metrics"] = [
+        {"user_id": USER, "date": day(-13), "weight_kg": 82.0},
+        {"user_id": USER, "date": day(0), "weight_kg": 81.0},
+    ]
+    client.db.tables["food_log_entries"] += [
+        {"user_id": USER, "local_date": day(-back), "kcal": 2000} for back in range(1, 11)
+    ] + [{"user_id": USER, "local_date": day(-11), "kcal": None}]
+    explanation = client.http.get("/today").json()["explanation"]
+    assert explanation == {
+        "base_kcal": 2300,
+        "tdee_estimate": 2600,
+        "goal_delta_kcal": -300,
+        "day_adjustment_kcal": 230,
+        "trend_weight_change_kg_14d": -0.1,
+        "days_logged_14d": 11,
+    }
