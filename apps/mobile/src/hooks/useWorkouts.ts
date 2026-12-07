@@ -30,7 +30,9 @@ export function useWorkout(id: string | undefined) {
 // today's workout with its exercises and sets. data is null/undefined when there isn't one
 export function useTodayWorkout() {
     const recent = useRecentWorkouts();
-    const todayId = recent.data?.find((w) => w.date === todayLocal())?.id;
+    // starting a routine after finishing a workout makes a second one today: show the open one
+    const todays = recent.data?.filter((w) => w.date === todayLocal()) ?? [];
+    const todayId = (todays.find((w) => w.duration_minutes === null) ?? todays[0])?.id;
     const today = useWorkout(todayId);
     return {
         workout: today.data ?? null,
