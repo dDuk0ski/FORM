@@ -6,8 +6,10 @@ import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, SegmentedPill, type PillOption, NUMBER_PAD_DONE } from '@/components';
+import { RestTimer, type Rest } from '@/components/RestTimer';
 import { WeightWheel } from '@/components/WeightWheel';
 import { haptics } from '@/lib/haptics';
+import { restSeconds } from '@/lib/rest';
 import { useNextSet } from '@/hooks/useNextSet';
 import { useFinishWorkout, useLogSet, useRemoveSet, useWorkout } from '@/hooks/useWorkouts';
 import {
@@ -133,10 +135,18 @@ function CircleButton({ icon, label, onPress, disabled, size = 36, bold = false 
     );
 }
 
-type LoggerProps = { exercise: LoggedExercise; index: number; total: number; onMove: (step: -1 | 1) => void };
+type LoggerProps = {
+    exercise: LoggedExercise;
+    index: number;
+    total: number;
+    onMove: (step: -1 | 1) => void;
+    /** The rest after the last set, shared by every exercise so switching keeps it running. */
+    rest: Rest | null;
+    onRest: (rest: Rest | null) => void;
+};
 
 // keyed by exercise in the screen below, so switching exercises starts a fresh form
-function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
+function ExerciseLogger({ exercise, index, total, onMove, rest, onRest }: LoggerProps) {
     const { colors, spacing, radii, typography } = useTheme();
     const mode = inputMode(exercise);
     const [form, setForm] = useState<Form>(() => initialForm(exercise, mode));
@@ -157,6 +167,7 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
         if (validateSet(form, mode)) return;
         // number after the highest live set, since removed sets can leave gaps
         const setIndex = Math.max(0, ...exercise.sets.map((s) => s.set_index)) + 1;
+        const rir = form.rir === null ? null : Number(form.rir);
         logSet.mutate(
             {
                 workoutExerciseId: exercise.id,
@@ -167,6 +178,10 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                 onSuccess: () => {
                     haptics.success();
                     setSubmitted(false);
+                    onRest({
+                        startedAt: Date.now(),
+                        seconds: restSeconds({ planned: exercise.rest_seconds, rir, bodyweight: mode === 'bodyweight' }),
+                    });
                     setForm((f) => ({ ...f, rir: null }));
                 },
             },
@@ -414,6 +429,12 @@ function ExerciseLogger({ exercise, index, total, onMove }: LoggerProps) {
                 )}
             </ScrollView>
 
+            {rest && mode !== 'done' ? (
+                <View style={{ width: '90%', alignSelf: 'center', paddingTop: spacing.md }}>
+                    <RestTimer rest={rest} onChange={onRest} nextLabel={`set ${step}`} />
+                </View>
+            ) : null}
+
             {/* log the set, prev/next exercise beside it */}
             <View
                 style={{
@@ -468,6 +489,7 @@ export default function LogSetsScreen() {
     const { data: workout, isPending, error, refetch } = useWorkout(workoutId);
     const finish = useFinishWorkout();
     const [rpe, setRpe] = useState<string | null>(null);
+    const [rest, setRest] = useState<Rest | null>(null);
 
     const exercises = workout?.exercises ?? [];
     const index = Math.max(0, exercises.findIndex((e) => e.id === workoutExerciseId));
@@ -492,6 +514,8 @@ export default function LogSetsScreen() {
                         index={index}
                         total={exercises.length}
                         onMove={(step) => router.setParams({ workoutExerciseId: exercises[index + step]?.id })}
+                        rest={rest}
+                        onRest={setRest}
                     />
                     {/* shows up once every exercise has a set, until it's finished */}
                     {workout && isWorkoutDone(workout) && workout.duration_minutes === null ? (
