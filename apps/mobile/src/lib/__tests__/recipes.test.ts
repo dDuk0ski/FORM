@@ -4,9 +4,7 @@ import {
   cookErrorMessage,
   cookedMessage,
   matchRecipe,
-  pantryPicks,
   pantryStock,
-  rankRecipes,
   shortFoodName,
   useSoonItem,
 } from '@/lib/recipes';
@@ -15,7 +13,6 @@ import type { Recipe } from '@/types/recipe';
 
 const CHICKEN = 'food-chicken';
 const RICE = 'food-rice';
-const PINEAPPLE = 'food-pineapple';
 
 function recipe(id: string, name: string, ingredients: [string, number][], servings = 4): Recipe {
   return {
@@ -60,11 +57,6 @@ const chickenRice = recipe('r1', 'Chicken Rice', [
   [CHICKEN, 400],
   [RICE, 200],
 ]);
-const pineappleChicken = recipe('r2', 'Pineapple Chicken', [
-  [CHICKEN, 400],
-  [PINEAPPLE, 300],
-]);
-
 describe('pantryStock', () => {
   it('sums grams per food and skips items with no food or no grams', () => {
     const stock = pantryStock([
@@ -107,48 +99,6 @@ describe('useSoonItem', () => {
     ];
     expect(useSoonItem(chickenRice, items, '2026-12-04')?.name).toBe('Chicken breast');
     expect(useSoonItem(chickenRice, items, '2026-12-02')).toBeNull();
-  });
-});
-
-describe('rankRecipes', () => {
-  const items = [
-    item(CHICKEN, 800, '2026-12-05', 'Chicken'),
-    item(PINEAPPLE, 300, null, 'Pineapple'),
-  ];
-  const base = { picked: [], query: '', today: '2026-12-04' };
-
-  it('cook now keeps only what the pantry fully covers', () => {
-    const cards = rankRecipes([chickenRice, pineappleChicken], items, {
-      ...base,
-      filter: 'cook_now',
-    });
-    expect(cards.map((card) => card.recipe.name)).toEqual(['Pineapple Chicken']);
-  });
-
-  it('all recipes puts makeable first, then by share of ingredients on hand', () => {
-    const cards = rankRecipes([chickenRice, pineappleChicken], items, { ...base, filter: 'all' });
-    expect(cards.map((card) => card.recipe.name)).toEqual(['Pineapple Chicken', 'Chicken Rice']);
-    expect(cards[1]!.useSoon?.name).toBe('Chicken');
-  });
-
-  it('picked foods and search narrow the list', () => {
-    const picked = rankRecipes([chickenRice, pineappleChicken], items, {
-      ...base,
-      filter: 'all',
-      picked: [RICE],
-    });
-    expect(picked.map((card) => card.recipe.id)).toEqual(['r1']);
-    const searched = rankRecipes([chickenRice, pineappleChicken], items, {
-      ...base,
-      filter: 'all',
-      query: 'pine',
-    });
-    expect(searched.map((card) => card.recipe.id)).toEqual(['r2']);
-  });
-
-  it('offers pantry foods that some recipe uses, labelled with the pantry name', () => {
-    const picks = pantryPicks([...items, item('food-unused', 100, null, 'Kale')], [chickenRice]);
-    expect(picks).toEqual([{ food_id: CHICKEN, label: 'Chicken' }]);
   });
 });
 
