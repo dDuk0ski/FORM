@@ -99,7 +99,9 @@ export default function CreateFoodModal() {
           const pantryId = typeof params.pantryId === 'string' ? params.pantryId : undefined;
           router.dismissTo({
             pathname: '/pantry-item',
-            params: pantryId ? { id: pantryId, scannedFoodId: food.id } : { scannedFoodId: food.id },
+            params: pantryId
+              ? { id: pantryId, scannedFoodId: food.id }
+              : { scannedFoodId: food.id },
           });
           return;
         }
@@ -248,7 +250,9 @@ export default function CreateFoodModal() {
         <ErrorText>{errorMessage(createFood.error, 'That food could not be saved.')}</ErrorText>
       ) : null}
       <Button
-        title={createFood.isPending ? 'Saving…' : forPantry ? 'Save and add to pantry' : 'Save and log'}
+        title={
+          createFood.isPending ? 'Saving…' : forPantry ? 'Save and add to pantry' : 'Save and log'
+        }
         disabled={createFood.isPending}
         onPress={save}
       />
@@ -367,7 +371,12 @@ function NutrientRow({
               },
             ]}
           />
-          <Text style={[typography.caption, { color: colors.textMuted, marginLeft: spacing.xs, width: 30 }]}>
+          <Text
+            style={[
+              typography.caption,
+              { color: colors.textMuted, marginLeft: spacing.xs, width: 30 },
+            ]}
+          >
             {unit}
           </Text>
         </View>

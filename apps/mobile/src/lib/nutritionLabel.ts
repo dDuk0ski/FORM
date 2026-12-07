@@ -142,7 +142,8 @@ function readEnergy(text: string): number | null {
 }
 
 const SERVING_LINE = /\b(serving\s*size|serv\.?\s*size|portion\s*size|per\s+serving)\b/;
-const SERVING_LINE_RAW = /\b(serving\s*size|serv\.?\s*size|portion\s*size|per\s+serving)\b\s*:?\s*(.*)$/i;
+const SERVING_LINE_RAW =
+  /\b(serving\s*size|serv\.?\s*size|portion\s*size|per\s+serving)\b\s*:?\s*(.*)$/i;
 // "8 servings per container" is not the serving size; it is cut out before reading the line.
 const SERVINGS_PER = /(about\s+)?[\d.]*\s*servings?\s+per\s+(container|package|pack)\s*[\d.]*/gi;
 

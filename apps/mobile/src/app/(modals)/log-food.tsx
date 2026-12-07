@@ -9,6 +9,7 @@ import {
   FoodSheetScreen,
   LogFoodSummary,
   MealRow,
+  SavedMealsSection,
   SearchResults,
   TodayNutrition,
 } from '@/components/food';
@@ -24,7 +25,9 @@ import { MEAL_TYPES, type Food, type MealType } from '@/types/food';
 // Food logging, meal first. Open with router.push('/log-food'); close with router.back().
 // The header shows today's "kcal left". Each meal row shows that meal's kcal today and its "+"
 // opens /food-search with the meal preselected (food detail opens with it selected too).
-// Searching here and "Scan barcode" still work as before (meal suggested by time of day).
+// Saved meals sit under the meal rows: one tap logs one, and a meal logged today can be
+// saved as one. Searching here and "Scan barcode" still work as before (meal suggested by
+// time of day); a search with no match offers "Create a food".
 // Data comes from foodService (src/api/foods.ts), currently sample data + on-device storage.
 // "Scan barcode" opens /scan-barcode (sample barcodes in mock mode; the server lookup is not
 // connected yet, see docs/BACKEND_HANDOFF.md).
@@ -68,6 +71,9 @@ export default function LogFoodModal() {
       {MEAL_TYPES.map((meal) => (
         <MealRow key={meal} meal={meal} total={loaded ? perMeal[meal] : null} onAdd={addToMeal} />
       ))}
+      <SavedMealsSection
+        loggedMeals={loaded ? MEAL_TYPES.filter((meal) => perMeal[meal].entries > 0) : []}
+      />
       <FoodSearchField value={query} onChangeText={setQuery} />
       <Button
         title="Scan barcode"

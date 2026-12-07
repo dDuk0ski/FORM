@@ -2,7 +2,14 @@ import type { IsoDateTime } from '@/types/api';
 import type { FoodLogEntry, FoodMacros, MacroTotals, MealType, NewFoodLog } from '@/types/food';
 import type { SavedMeal, SavedMealInput, SavedMealItem } from '@/types/savedMeal';
 
-import { MAX_TOTAL_GRAMS, MIN_GRAMS, defaultMeal, round1, scaleMacros, sumMacros } from './nutrition';
+import {
+  MAX_TOTAL_GRAMS,
+  MIN_GRAMS,
+  defaultMeal,
+  round1,
+  scaleMacros,
+  sumMacros,
+} from './nutrition';
 
 // Saved meals, pure: building one from a logged meal, checking the builder, and turning a
 // saved meal into food_logs rows. Logging a saved meal writes one row per item with source

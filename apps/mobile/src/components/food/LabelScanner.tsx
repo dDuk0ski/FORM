@@ -93,7 +93,10 @@ export function LabelScanner({ visible, onClose, onRead }: LabelScannerProps) {
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>{body}</View>
         <View style={{ gap: spacing.sm, paddingHorizontal: spacing.xl }}>
           {reading ? (
-            <View accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: spacing.sm }}>
+            <View
+              accessibilityLiveRegion="polite"
+              style={{ alignItems: 'center', gap: spacing.sm }}
+            >
               <ActivityIndicator color={scannerColors.onCamera} />
               <Text style={text}>Reading the label…</Text>
             </View>

@@ -13,9 +13,11 @@ import { parseNutritionLabel } from '../nutritionLabel';
 
 const extra = { id: 'food-1', dataTier: 'manual' as const };
 
-function form(patch: Partial<Omit<FoodEntryValues, 'nutrients'>> & {
-  nutrients?: Partial<FoodEntryValues['nutrients']>;
-}): FoodEntryValues {
+function form(
+  patch: Partial<Omit<FoodEntryValues, 'nutrients'>> & {
+    nutrients?: Partial<FoodEntryValues['nutrients']>;
+  },
+): FoodEntryValues {
   const base = emptyFoodEntry();
   return { ...base, ...patch, nutrients: { ...base.nutrients, ...patch.nutrients } };
 }
@@ -79,7 +81,10 @@ describe('validateFoodEntry', () => {
   });
 
   it('keeps a typed 0 as a measured zero', () => {
-    const result = validateFoodEntry(form({ ...bar, nutrients: { ...bar.nutrients, fiber: '0' } }), extra);
+    const result = validateFoodEntry(
+      form({ ...bar, nutrients: { ...bar.nutrients, fiber: '0' } }),
+      extra,
+    );
     expect(result.ok && result.food.nutrients_per_100g.fiber).toBe(0);
   });
 
@@ -132,22 +137,34 @@ describe('validateFoodEntry', () => {
   });
 
   it('rejects a nutrient that is not a number', () => {
-    const result = validateFoodEntry({ ...bar, nutrients: { ...bar.nutrients, sodium: 'lots' } }, extra);
+    const result = validateFoodEntry(
+      { ...bar, nutrients: { ...bar.nutrients, sodium: 'lots' } },
+      extra,
+    );
     expect(!result.ok && result.errors.sodium).toMatch(/Enter a number/);
   });
 
   it('rejects a nutrient heavier than the serving, in its own unit', () => {
-    const heavy = validateFoodEntry({ ...bar, nutrients: { ...bar.nutrients, protein: '41' } }, extra);
+    const heavy = validateFoodEntry(
+      { ...bar, nutrients: { ...bar.nutrients, protein: '41' } },
+      extra,
+    );
     expect(!heavy.ok && heavy.errors.protein).toBe('Can’t be more than the serving (40 g).');
     // 40 000 mg is 40 g: allowed. 40 001 mg is not.
-    const salty = validateFoodEntry({ ...bar, nutrients: { ...bar.nutrients, sodium: '40001' } }, extra);
+    const salty = validateFoodEntry(
+      { ...bar, nutrients: { ...bar.nutrients, sodium: '40001' } },
+      extra,
+    );
     expect(!salty.ok && salty.errors.sodium).toBeDefined();
     const ok = validateFoodEntry({ ...bar, nutrients: { ...bar.nutrients, sodium: '400' } }, extra);
     expect(ok.ok).toBe(true);
   });
 
   it('rejects more than 900 kcal per 100 g', () => {
-    const result = validateFoodEntry({ ...bar, nutrients: { ...bar.nutrients, energy_kcal: '400' } }, extra);
+    const result = validateFoodEntry(
+      { ...bar, nutrients: { ...bar.nutrients, energy_kcal: '400' } },
+      extra,
+    );
     expect(!result.ok && result.errors.energy_kcal).toMatch(/900 kcal per 100 g/);
     const oil = validateFoodEntry(
       form({ name: 'Olive oil', servingGrams: '14', nutrients: { energy_kcal: '120', fat: '14' } }),
@@ -170,7 +187,11 @@ describe('validateFoodEntry', () => {
 
   it('allows label rounding in the macro sum', () => {
     const result = validateFoodEntry(
-      form({ name: 'Rounded', servingGrams: '10', nutrients: { protein: '4', carbohydrate: '5', fat: '2' } }),
+      form({
+        name: 'Rounded',
+        servingGrams: '10',
+        nutrients: { protein: '4', carbohydrate: '5', fat: '2' },
+      }),
       extra,
     );
     expect(result.ok).toBe(true);
@@ -207,7 +228,9 @@ describe('valuesFromLabel', () => {
   });
 
   it('fills the serving and every nutrient, blanking what the label did not show', () => {
-    const label = parseNutritionLabel('Serving size 2/3 cup (55g)\nCalories 230\nProtein 3g\nSodium 160mg 7%');
+    const label = parseNutritionLabel(
+      'Serving size 2/3 cup (55g)\nCalories 230\nProtein 3g\nSodium 160mg 7%',
+    );
     const values = valuesFromLabel(typed, label);
     expect(values.name).toBe('Granola');
     expect(values.brand).toBe('Acme');
@@ -227,7 +250,9 @@ describe('valuesFromLabel', () => {
   });
 
   it('turns per-100 g columns into the serving printed in grams', () => {
-    const label = parseNutritionLabel('Per 100g Per serving (30g)\nEnergy 1550kJ / 370kcal\nProtein 12 g');
+    const label = parseNutritionLabel(
+      'Per 100g Per serving (30g)\nEnergy 1550kJ / 370kcal\nProtein 12 g',
+    );
     const values = valuesFromLabel(typed, label);
     expect(values.servingGrams).toBe('30');
     expect(values.nutrients.energy_kcal).toBe('111');

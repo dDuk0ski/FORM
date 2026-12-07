@@ -12,11 +12,13 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { useWorkoutShortcut } from '@/hooks/useNextExercise';
+import { useLogSavedMeal, useSavedMeals } from '@/hooks/useSavedMeals';
 import { useSetWater, useWater, WATER_STEP_ML } from '@/hooks/useWater';
 import { todayLocal } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
 import { DURATION, EASE_IN_OUT, QUICK, SMOOTH } from '@/lib/motion';
 import { useTheme, withAlpha, type ColorTokens } from '@/theme';
+import type { SavedMeal } from '@/types/savedMeal';
 
 const ICONS: Record<string, { icon: SFSymbol; title: string }> = {
   index: { icon: 'house.fill', title: 'Today' },
@@ -33,6 +35,8 @@ const DOT = 5;
 // a visible spin rather than a 45 degree twitch.
 const PLUS_TURN = 135;
 const SPIN = { duration: 280, easing: EASE_IN_OUT };
+
+const MAX_QUICK_SAVED_MEALS = 3;
 
 type Action = {
   label: string;
@@ -204,6 +208,9 @@ function QuickAddMenu({
   const today = todayLocal();
   const water = useWater(today);
   const setWater = useSetWater(today);
+  // The first three saved meals sit above the row: one tap logs the whole meal.
+  const savedMeals = (useSavedMeals().data ?? []).slice(0, MAX_QUICK_SAVED_MEALS);
+  const logSavedMeal = useLogSavedMeal();
   const [closing, setClosing] = useState(false);
 
   const progress = useSharedValue(0);
@@ -252,6 +259,12 @@ function QuickAddMenu({
     }
   };
 
+  const logMeal = (meal: SavedMeal) => {
+    haptics.success();
+    logSavedMeal.mutate({ saved: meal });
+    close();
+  };
+
   return (
     <Modal transparent visible animationType="none" onRequestClose={() => close()}>
       <Animated.View style={[{ flex: 1 }, backdrop]}>
@@ -263,62 +276,99 @@ function QuickAddMenu({
       </Animated.View>
       <Animated.View
         style={[
-          {
-            position: 'absolute',
-            bottom: menuBottom,
-            alignSelf: 'center',
-            flexDirection: 'row',
-            gap: spacing.xs,
-            padding: spacing.sm,
-            borderRadius: radii.xlSoft,
-            backgroundColor: colors.surface,
-            // a hairline so the row still reads against the dimmed screen in dark mode
-            borderWidth: 1,
-            borderColor: colors.cardBorder,
-            shadowColor: colors.shadow,
-            shadowOpacity: 0.16,
-            shadowRadius: 14,
-            shadowOffset: { width: 0, height: 4 },
-          },
+          { position: 'absolute', bottom: menuBottom, alignSelf: 'center', alignItems: 'center', gap: spacing.sm },
           row,
         ]}
       >
-        {actions.map((action) => (
-          <Pressable
-            key={action.label}
-            onPress={() => pick(action)}
-            disabled={closing}
-            accessibilityRole="button"
-            accessibilityLabel={action.a11y}
-            style={({ pressed }) => ({
-              width: 64,
-              alignItems: 'center',
+        {savedMeals.length > 0 ? (
+          <View style={{ flexDirection: 'row', gap: spacing.xs }}>
+            {savedMeals.map((meal) => (
+              <Pressable
+                key={meal.id}
+                onPress={() => logMeal(meal)}
+                disabled={closing}
+                accessibilityRole="button"
+                accessibilityLabel={`Log saved meal ${meal.name}`}
+                style={({ pressed }) => ({
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: spacing.xs,
+                  maxWidth: 132,
+                  paddingHorizontal: spacing.md,
+                  paddingVertical: spacing.sm,
+                  borderRadius: radii.pill,
+                  backgroundColor: colors.surface,
+                  borderWidth: 1,
+                  borderColor: colors.cardBorder,
+                  opacity: pressed ? 0.6 : 1,
+                })}
+              >
+                <SymbolView name="bookmark.fill" size={12} tintColor={colors.quickLogMeal} />
+                <Text
+                  numberOfLines={1}
+                  style={[typography.caption, { flexShrink: 1, color: colors.text, fontWeight: '600' }]}
+                >
+                  {meal.name}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+        <View
+          style={[
+            {
+              flexDirection: 'row',
               gap: spacing.xs,
-              paddingVertical: spacing.xs,
-              borderRadius: radii.md,
-              opacity: pressed ? 0.6 : 1,
-            })}
-          >
-            <View
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 20,
+              padding: spacing.sm,
+              borderRadius: radii.xlSoft,
+              backgroundColor: colors.surface,
+              // a hairline so the row still reads against the dimmed screen in dark mode
+              borderWidth: 1,
+              borderColor: colors.cardBorder,
+              shadowColor: colors.shadow,
+              shadowOpacity: 0.16,
+              shadowRadius: 14,
+              shadowOffset: { width: 0, height: 4 },
+            },
+          ]}
+        >
+          {actions.map((action) => (
+            <Pressable
+              key={action.label}
+              onPress={() => pick(action)}
+              disabled={closing}
+              accessibilityRole="button"
+              accessibilityLabel={action.a11y}
+              style={({ pressed }) => ({
+                width: 64,
                 alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: colors[action.color],
-              }}
+                gap: spacing.xs,
+                paddingVertical: spacing.xs,
+                borderRadius: radii.md,
+                opacity: pressed ? 0.6 : 1,
+              })}
             >
-              <SymbolView name={action.icon} size={18} tintColor={colors.onQuickLog} />
-            </View>
-            <Text
-              numberOfLines={1}
-              style={[typography.caption, { color: colors.text, fontWeight: '600' }]}
-            >
-              {action.label}
-            </Text>
-          </Pressable>
-        ))}
+              <View
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 20,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  backgroundColor: colors[action.color],
+                }}
+              >
+                <SymbolView name={action.icon} size={18} tintColor={colors.onQuickLog} />
+              </View>
+              <Text
+                numberOfLines={1}
+                style={[typography.caption, { color: colors.text, fontWeight: '600' }]}
+              >
+                {action.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
       </Animated.View>
       {/* the bar's + again, exactly where it sits, spinning into an x */}
       <Pressable

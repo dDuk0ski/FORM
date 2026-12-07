@@ -45,8 +45,18 @@ const saved: SavedMeal = {
   meal: 'breakfast',
   created_at: '2026-12-01T08:00:00Z',
   items: [
-    { food_id: 'f_oats', food_name: 'Oats', grams: 80, nutrients: { kcal: 303, protein_g: 10.6, carb_g: 54.2, fat_g: 5.2 } },
-    { food_id: 'f_whey', food_name: 'Whey', grams: 30, nutrients: { kcal: 120, protein_g: 24, carb_g: null, fat_g: 1.8 } },
+    {
+      food_id: 'f_oats',
+      food_name: 'Oats',
+      grams: 80,
+      nutrients: { kcal: 303, protein_g: 10.6, carb_g: 54.2, fat_g: 5.2 },
+    },
+    {
+      food_id: 'f_whey',
+      food_name: 'Whey',
+      grams: 30,
+      nutrients: { kcal: 120, protein_g: 24, carb_g: null, fat_g: 1.8 },
+    },
   ],
 };
 
@@ -56,7 +66,13 @@ describe('draftFromEntries', () => {
       [
         entry({ id: 'a' }),
         entry({ id: 'b', meal: 'lunch', food_id: 'f_rice' }),
-        entry({ id: 'c', food_id: 'f_whey', food_name: 'Whey', grams: 30, nutrients: { kcal: 120, protein_g: 24, carb_g: null, fat_g: 1.8 } }),
+        entry({
+          id: 'c',
+          food_id: 'f_whey',
+          food_name: 'Whey',
+          grams: 30,
+          nutrients: { kcal: 120, protein_g: 24, carb_g: null, fat_g: 1.8 },
+        }),
       ],
       'breakfast',
     );
@@ -117,13 +133,23 @@ describe('validateSavedMeal', () => {
       id: 'x',
       name: 'Meal',
       meal: null,
-      items: [item({ key: 'a', grams: '' }), item({ key: 'b', grams: '0.5' }), item({ key: 'c', grams: '6000' }), item({ key: 'd' })],
+      items: [
+        item({ key: 'a', grams: '' }),
+        item({ key: 'b', grams: '0.5' }),
+        item({ key: 'c', grams: '6000' }),
+        item({ key: 'd' }),
+      ],
     });
     expect(!result.ok && Object.keys(result.errors.grams ?? {})).toEqual(['a', 'b', 'c']);
   });
 
   it('limits the name and the number of foods', () => {
-    const long = validateSavedMeal({ id: 'x', name: 'x'.repeat(61), meal: null, items: [item({})] });
+    const long = validateSavedMeal({
+      id: 'x',
+      name: 'x'.repeat(61),
+      meal: null,
+      items: [item({})],
+    });
     expect(!long.ok && long.errors.name).toBeDefined();
     const many = validateSavedMeal({
       id: 'x',
@@ -140,8 +166,26 @@ describe('logging a saved meal', () => {
     let n = 0;
     const logs = buildSavedMealLogs(saved, 'snack', '2026-12-06T15:00:00Z', () => `id${++n}`);
     expect(logs).toEqual([
-      { id: 'id1', food_id: 'f_oats', logged_at: '2026-12-06T15:00:00Z', grams: 80, meal: 'snack', source: 'manual', serving_label: null, serving_quantity: null },
-      { id: 'id2', food_id: 'f_whey', logged_at: '2026-12-06T15:00:00Z', grams: 30, meal: 'snack', source: 'manual', serving_label: null, serving_quantity: null },
+      {
+        id: 'id1',
+        food_id: 'f_oats',
+        logged_at: '2026-12-06T15:00:00Z',
+        grams: 80,
+        meal: 'snack',
+        source: 'manual',
+        serving_label: null,
+        serving_quantity: null,
+      },
+      {
+        id: 'id2',
+        food_id: 'f_whey',
+        logged_at: '2026-12-06T15:00:00Z',
+        grams: 30,
+        meal: 'snack',
+        source: 'manual',
+        serving_label: null,
+        serving_quantity: null,
+      },
     ]);
   });
 
@@ -166,7 +210,9 @@ describe('totals and summary', () => {
 
   it('summarises names', () => {
     expect(itemSummary([{ food_name: 'Oats, rolled' }, { food_name: 'Whey' }])).toBe('Oats, Whey');
-    expect(itemSummary([1, 2, 3, 4, 5].map((n) => ({ food_name: `F${n}` })))).toBe('F1, F2, F3 +2 more');
+    expect(itemSummary([1, 2, 3, 4, 5].map((n) => ({ food_name: `F${n}` })))).toBe(
+      'F1, F2, F3 +2 more',
+    );
   });
 
   it('suggests a name from the meal', () => {

@@ -119,8 +119,10 @@ export function validateFoodEntry(
   const servingLabel = values.servingLabel.trim().replace(/\s+/g, ' ');
 
   if (name === '') errors.name = 'Give the food a name.';
-  else if (name.length > MAX_NAME_LENGTH) errors.name = `Keep the name under ${MAX_NAME_LENGTH} characters.`;
-  if (brand.length > MAX_NAME_LENGTH) errors.brand = `Keep the brand under ${MAX_NAME_LENGTH} characters.`;
+  else if (name.length > MAX_NAME_LENGTH)
+    errors.name = `Keep the name under ${MAX_NAME_LENGTH} characters.`;
+  if (brand.length > MAX_NAME_LENGTH)
+    errors.brand = `Keep the brand under ${MAX_NAME_LENGTH} characters.`;
   if (servingLabel.length > MAX_LABEL_LENGTH)
     errors.servingLabel = `Keep it under ${MAX_LABEL_LENGTH} characters.`;
 
@@ -144,7 +146,8 @@ export function validateFoodEntry(
     if (!servingOk) continue;
     if (field.unit === 'kcal') {
       if (perServingToPer100g(amount, serving) > MAX_KCAL_PER_100G)
-        errors[field.code] = `That’s more than ${MAX_KCAL_PER_100G} kcal per 100 g. Check it and the serving size.`;
+        errors[field.code] =
+          `That’s more than ${MAX_KCAL_PER_100G} kcal per 100 g. Check it and the serving size.`;
     } else if (amount * GRAMS_PER_UNIT[field.unit] > serving) {
       errors[field.code] = `Can’t be more than the serving (${formatAmount(serving)} g).`;
     }
@@ -159,7 +162,8 @@ export function validateFoodEntry(
   }
 
   if (FOOD_NUTRIENT_CODES.every((code) => values.nutrients[code].trim() === '')) {
-    errors.form ??= 'Enter at least one value, like calories. Leave the rest blank if you don’t know them.';
+    errors.form ??=
+      'Enter at least one value, like calories. Leave the rest blank if you don’t know them.';
   }
 
   if (Object.keys(errors).length > 0 || !servingOk) return { ok: false, errors };

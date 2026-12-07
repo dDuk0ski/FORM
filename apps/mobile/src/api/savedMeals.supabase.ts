@@ -59,13 +59,17 @@ export function createSupabaseSavedMealService(client: SavedMealsClient): SavedM
     async list(): Promise<SavedMeal[]> {
       const meals = await client
         .from('saved_meals')
-        .select('id, name, meal, created_at, saved_meal_items(food_id, grams, position, foods(name))')
+        .select(
+          'id, name, meal, created_at, saved_meal_items(food_id, grams, position, foods(name))',
+        )
         .is('archived_at', null)
         .order('created_at', { ascending: true });
       if (meals.error) fail(meals.error, 'Your saved meals could not be loaded.');
       const rows = (meals.data ?? []) as unknown as MealRow[];
 
-      const foodIds = [...new Set(rows.flatMap((row) => row.saved_meal_items.map((i) => i.food_id)))];
+      const foodIds = [
+        ...new Set(rows.flatMap((row) => row.saved_meal_items.map((i) => i.food_id))),
+      ];
       const macros = new Map<string, FoodMacros>();
       if (foodIds.length > 0) {
         const result = await client

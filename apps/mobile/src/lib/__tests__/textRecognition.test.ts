@@ -31,7 +31,9 @@ describe('textRecognition with the native module', () => {
   });
 
   it('is null for a photo with no text, and when Vision fails', async () => {
-    expect(await load(jest.fn().mockResolvedValue('   ')).recognizeText('file:///a.jpg')).toBeNull();
+    expect(
+      await load(jest.fn().mockResolvedValue('   ')).recognizeText('file:///a.jpg'),
+    ).toBeNull();
     expect(
       await load(jest.fn().mockRejectedValue(new Error('ERR_OCR_FAILED'))).recognizeText('x'),
     ).toBeNull();
