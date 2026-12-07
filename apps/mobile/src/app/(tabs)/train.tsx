@@ -17,9 +17,8 @@ type SetlistExercise = WorkoutDetail['exercises'][number];
 
 const number = (i: number) => String(i + 1).padStart(2, '0');
 
-// the whole workout on one screen, opened at the exercise that was tapped
 function openLogger(workoutId?: string, workoutExerciseId?: string) {
-    router.push({ pathname: '/workout-log', params: { workoutId, focus: workoutExerciseId } });
+    router.push({ pathname: '/log-sets', params: { workoutId, workoutExerciseId } });
 }
 
 // long press an exercise to remove it, warns if it has sets since those go too

@@ -145,23 +145,4 @@ export const supabaseWorkouts: WorkoutService = {
         const { error } = await supabase.from('workout_sets').update({ deleted_at: nowUtcIso() }).eq('id', setId);
         if (error) throw new Error(`Couldn’t remove the set. ${OFFLINE}`);
     },
-
-    // Every finished time this exercise was done, newest picked here: a lifter's history of one
-    // exercise is small, and it avoids ordering by an embedded column.
-    async previousSets(exerciseId, currentWorkoutId) {
-        const { data, error } = await supabase
-            .from('workout_exercises')
-            .select(`workout_id, workouts!inner(date, duration_minutes), workout_sets(${SET_COLUMNS})`)
-            .eq('exercise_id', exerciseId)
-            .neq('workout_id', currentWorkoutId)
-            .not('workouts.duration_minutes', 'is', null)
-            .limit(500);
-        if (error) throw new Error(`Couldn’t load your last session. ${OFFLINE}`);
-        type Row = { workouts: { date: string | null } | null; workout_sets: SetRow[] };
-        const live = (data as unknown as Row[])
-            .map((row) => ({ date: row.workouts?.date ?? '', sets: row.workout_sets.filter((s) => s.deleted_at === null) }))
-            .filter((row) => row.sets.length > 0)
-            .sort((a, b) => b.date.localeCompare(a.date));
-        return (live[0]?.sets ?? []).map(toSet).sort((a, b) => a.set_index - b.set_index);
-    },
 };
