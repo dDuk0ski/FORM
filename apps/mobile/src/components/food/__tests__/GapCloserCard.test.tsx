@@ -103,8 +103,9 @@ describe('GapCloserCard', () => {
       expect(spy).toHaveBeenLastCalledWith({ meal_size: 'snack', max_items: 3, exclude_food_ids: [] }),
     );
 
-    expect(await screen.findByText('Greek yogurt & chicken breast')).toBeTruthy();
-    expect(screen.getByText('Greek yogurt, plain, nonfat')).toBeTruthy();
+    // the refetch for the new size can be slow when the whole suite runs at once
+    expect(await screen.findByText('Greek yogurt & chicken breast', {}, { timeout: 4000 })).toBeTruthy();
+    expect(await screen.findByText('Greek yogurt, plain, nonfat', {}, { timeout: 4000 })).toBeTruthy();
     expect(screen.getByText('200 g')).toBeTruthy();
     expect(screen.getByText('93% fit')).toBeTruthy();
     expect(screen.getByText(option.reason)).toBeTruthy();

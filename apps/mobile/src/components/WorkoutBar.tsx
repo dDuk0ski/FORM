@@ -83,7 +83,7 @@ export function WorkoutBar() {
         <Text
           style={[
             typography.subhead,
-            { color: restUp ? colors.progressGood : colors.text, fontWeight: '700', fontVariant: ['tabular-nums'] },
+            { color: restUp ? colors.success : colors.text, fontWeight: '700', fontVariant: ['tabular-nums'] },
           ]}
         >
           {status}
