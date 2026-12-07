@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { BODY_METRICS_DATA_SOURCE, BodyMetricsError, bodyMetricsService } from '@/api/bodyMetrics';
-import { todayLocal } from '@/lib/dates';
+import { insightsService } from '@/api/insights';
+import { addDays, todayLocal } from '@/lib/dates';
 import { sampleWeighIns } from '@/lib/sampleHistory';
+import type { IsoDate } from '@/types/api';
 
 import { BODY_METRICS_KEY } from './useBodyMetrics';
 
@@ -50,5 +52,21 @@ export function useLoadSampleHistory() {
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: BODY_METRICS_KEY });
     },
+  });
+}
+
+/** How far back Progress reads training: enough for a month-on-month change and a sparkline. */
+export const TRAINING_HISTORY_DAYS = 90;
+
+/**
+ * Logged working sets for the last 90 days, ending `today`. Under ['workouts'], so logging or
+ * removing a set (useWorkouts invalidates ['workouts']) refreshes Progress too.
+ */
+export function useTrainingHistory(today: IsoDate) {
+  const from = addDays(today, -(TRAINING_HISTORY_DAYS - 1));
+  return useQuery({
+    queryKey: ['workouts', 'history', from, today],
+    queryFn: () => insightsService.training(from, today),
+    retry: false,
   });
 }

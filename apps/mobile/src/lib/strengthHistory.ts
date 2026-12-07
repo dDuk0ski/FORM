@@ -137,3 +137,8 @@ export function liftHeadline(highlight: LiftHighlight, units: Units): string {
   const sign = shown > 0 ? '+' : '−';
   return `${sign}${Math.abs(shown)} ${weightUnitLabel(units)} this month`;
 }
+
+/** Catalog names are lower case ("barbell full squat"); show them with a capital first letter. */
+export function liftName(exercise: string): string {
+  return exercise ? exercise[0]!.toUpperCase() + exercise.slice(1) : exercise;
+}

@@ -4,6 +4,7 @@ import {
   formatLoad,
   liftHeadline,
   liftHighlight,
+  liftName,
   mainLifts,
   strengthHighlights,
   type LoggedSet,
@@ -130,4 +131,9 @@ describe('strengthHighlights and wording', () => {
     expect(liftHeadline({ ...base, recentSessions: 0 }, 'metric')).toBe('Not trained this month');
     expect(formatLoad(111.1, 'imperial')).toBe('245 lb');
   });
+});
+
+it('capitalizes catalog names for display', () => {
+  expect(liftName('barbell full squat')).toBe('Barbell full squat');
+  expect(liftName('')).toBe('');
 });

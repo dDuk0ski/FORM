@@ -25,4 +25,6 @@ export interface WeeklyReport {
 export interface InsightsService {
   /** Everything needed for the week ending `end` (and the week before it, for comparisons). */
   load(end: IsoDate): Promise<InsightsInput>;
+  /** Every logged working set from `from` to `to` (inclusive), for Progress's records. */
+  training(from: IsoDate, to: IsoDate): Promise<InsightsInput['sets']>;
 }
