@@ -98,9 +98,13 @@ export const supabaseWorkouts: WorkoutService = {
         return data as Workout;
     },
 
-    // TODO(Train): save rpe (0 to 10)
-    async finish(id, durationMinutes, _rpe) {
-        const { error } = await supabase.from('workouts').update({ duration_minutes: durationMinutes }).eq('id', id);
+    // session_rpe is 1 to 10 (the column's check); anything else is saved as not rated
+    async finish(id, durationMinutes, rpe) {
+        const sessionRpe = rpe !== null && Number.isInteger(rpe) && rpe >= 1 && rpe <= 10 ? rpe : null;
+        const { error } = await supabase
+            .from('workouts')
+            .update({ duration_minutes: durationMinutes, session_rpe: sessionRpe })
+            .eq('id', id);
         if (error) throw new Error(`Couldn’t finish the workout. ${OFFLINE}`);
     },
 
