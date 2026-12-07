@@ -20,6 +20,13 @@ export const SAMPLE_BARCODES: Readonly<Record<string, string>> = {
   '20000004': 'f_7712',
 };
 
+/** Package sizes for the sample codes, in grams. The EAN-8 one has none, to show "unknown". */
+const SAMPLE_PACKAGE_G: Readonly<Record<string, number>> = {
+  f_0455: 900,
+  f_0931: 1000,
+  f_2041: 500,
+};
+
 /** A valid sample code that is deliberately not in SAMPLE_BARCODES, for "not found". */
 export const SAMPLE_UNKNOWN_BARCODE = '2000000000992';
 
@@ -45,6 +52,7 @@ export const mockBarcodeService: BarcodeService = {
       return null;
     }
     const foodId = foodIdByGtin.get(toGtin14(code));
-    return foodsFixture.find((food) => food.id === foodId) ?? null;
+    const food = foodsFixture.find((item) => item.id === foodId);
+    return food ? { ...food, package_g: SAMPLE_PACKAGE_G[food.id] ?? null } : null;
   },
 };
