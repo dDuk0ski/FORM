@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { exercises } from '@/api/exercises';
 import { workouts } from '@/api/workouts';
 import { todayLocal } from '@/lib/dates';
-import { pickRecommended, workoutNameFor } from '@/lib/training';
+import { STAPLE_EXERCISES, pickRecommended, rankForRecommendation, workoutNameFor } from '@/lib/training';
 import type { ExerciseId } from '@/types/api';
 import type { Exercise } from '@/types/exercise';
 import type { TrainingPreferences } from '@/types/trainingPreferences';
@@ -80,16 +80,21 @@ export function useRecommendations(existingIds: string[], prefs: TrainingPrefere
         queryKey: [...WORKOUTS_KEY, 'recommendations', [...existingIds].sort(), prefs],
         enabled,
         queryFn: async () => {
-            const [legs, push, pull, cardio] = await Promise.all(
-                (['legs', 'push', 'pull', 'cardio'] as const).map((group) => exercises.browse({ query: '', group }, 0)),
-            );
-            const byGroup = { legs: legs.items, push: push.items, pull: pull.items };
+            const groupNames = ['legs', 'push', 'pull', 'cardio'] as const;
+            const [staples, ...pages] = await Promise.all([
+                exercises.byNames(groupNames.flatMap((group) => STAPLE_EXERCISES[group])),
+                ...groupNames.map((group) => exercises.browse({ query: '', group }, 0)),
+            ]);
+            const [legs, push, pull, cardio] = groupNames.map((group, i) =>
+                rankForRecommendation(group, staples, pages[i]!.items),
+            ) as [Exercise[], Exercise[], Exercise[], Exercise[]];
+            const byGroup = { legs, push, pull };
             const inToday = (group: keyof typeof byGroup) => byGroup[group].filter((e) => existingIds.includes(e.id)).length;
             const groups = (['legs', 'push', 'pull'] as const).slice().sort((a, b) => inToday(a) - inToday(b));
             const lifts = groups.flatMap((group) => pickRecommended(byGroup[group], prefs, existingIds, 1)).slice(0, 2);
             return {
                 lifts,
-                cardio: pickRecommended(cardio.items, prefs, existingIds, 2, { checkEquipment: false }),
+                cardio: pickRecommended(cardio, prefs, existingIds, 2, { checkEquipment: false }),
             };
         },
     });

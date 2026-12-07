@@ -29,6 +29,13 @@ export const supabaseExercises: ExerciseService = {
         return { items: data as Exercise[], total: count ?? 0 };
     },
 
+    async byNames(names) {
+        if (names.length === 0) return [];
+        const { data, error } = await supabase.from('exercises').select(COLUMNS).in('name', names);
+        if (error) throw new Error('Couldn’t load exercises. Check your connection');
+        return data as Exercise[];
+    },
+
     async get(id) {
         const { data, error } = await supabase.from('exercises').select(COLUMNS).eq('id', id).maybeSingle();
         if (error) throw new Error('Couldn’t load that exercise. Check your connection');

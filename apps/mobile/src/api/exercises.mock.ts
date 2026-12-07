@@ -11,6 +11,10 @@ export const mockExercises: ExerciseService = {
         return { items: matches.slice(offset, offset + EXERCISE_PAGE_SIZE), total: matches.length };
     },
 
+    async byNames(names) {
+        return exercisesFixture.filter((e) => names.includes(e.name));
+    },
+
     async get(id) {
         return exercisesFixture.find((e) => e.id === id) ?? null;
     },
