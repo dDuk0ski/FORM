@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,6 +21,7 @@ import { usePantry } from '@/hooks/usePantry';
 import { useQuickRecipes } from '@/hooks/useQuickRecipes';
 import { useToday } from '@/hooks/useToday';
 import { formatDayHeading, todayLocal } from '@/lib/dates';
+import { adjustmentTag } from '@/lib/targetExplanation';
 import { briefChips, flagSentence } from '@/lib/today';
 import { useTheme } from '@/theme';
 
@@ -101,6 +103,8 @@ export default function TodayScreen() {
                   remaining={data.remaining}
                   nutrients={nutrients.data}
                   flags={flags}
+                  tag={adjustmentTag(data.day_type, data.adjustment)}
+                  onExplain={() => router.push('/why-targets')}
                 />
                 {/* the Figma's pair: weight trend and water, then readiness on its own row */}
                 <View style={{ gap: spacing.md }}>

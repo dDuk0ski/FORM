@@ -14,11 +14,11 @@ import Animated, { FadeOut, ZoomIn } from 'react-native-reanimated';
 import { ProgressBar } from '@/components/ProgressBar';
 import { formatNutrientAmount, nutrientCaption, nutrientFraction } from '@/lib/dailyNutrients';
 import { haptics } from '@/lib/haptics';
-import { formatGrams } from '@/lib/nutrition';
+import { formatGrams, formatKcalGrouped } from '@/lib/nutrition';
 import { useTheme } from '@/theme';
 import type { Macros, MicronutrientFlag } from '@/types/api';
 import type { DailyNutrient } from '@/types/nutrients';
-import { DURATION, EASE_OUT } from '@/lib/motion';
+import { DURATION, EASE_OUT, enterFade } from '@/lib/motion';
 
 import { CalorieRing } from './CalorieRing';
 
@@ -28,6 +28,10 @@ type MacroPagerProps = {
   remaining: Macros;
   nutrients: DailyNutrient[] | undefined;
   flags: MicronutrientFlag[];
+  /** "Training day +250" on the calorie target when today's target was adjusted. */
+  tag?: string | null;
+  /** Tapping a target opens "Why this number?". */
+  onExplain?: () => void;
 };
 
 const MACROS = [
@@ -37,7 +41,15 @@ const MACROS = [
 ] as const;
 
 /** Page 1: the calorie ring and macro bars. Page 2 ("Details"): the eight micronutrients. */
-export function MacroPager({ targets, consumed, remaining, nutrients, flags }: MacroPagerProps) {
+export function MacroPager({
+  targets,
+  consumed,
+  remaining,
+  nutrients,
+  flags,
+  tag,
+  onExplain,
+}: MacroPagerProps) {
   const { colors, spacing, typography } = useTheme();
   // The screen lays the card out at 90% of the window; onLayout corrects it if not.
   const window = useWindowDimensions();
@@ -101,7 +113,14 @@ export function MacroPager({ targets, consumed, remaining, nutrients, flags }: M
             onLayout={measure(0)}
             style={{ width, flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}
           >
-            <View style={{ alignItems: 'center' }}>
+            <Pressable
+              onPress={onExplain}
+              disabled={!onExplain}
+              accessibilityRole={onExplain ? 'button' : undefined}
+              accessibilityLabel={`${formatKcalGrouped(consumed.kcal)} of ${formatKcalGrouped(targets.kcal)} calories eaten${tag ? `. ${tag}` : ''}`}
+              accessibilityHint={onExplain ? 'Shows why this is your target' : undefined}
+              style={({ pressed }) => ({ alignItems: 'center', opacity: pressed ? 0.8 : 1 })}
+            >
               <CalorieRing
                 eaten={consumed.kcal}
                 target={targets.kcal}
@@ -128,12 +147,34 @@ export function MacroPager({ targets, consumed, remaining, nutrients, flags }: M
                   </Text>
                 </Animated.View>
               ) : null}
-            </View>
+              {tag ? (
+                <Animated.View
+                  entering={enterFade()}
+                  style={{
+                    marginTop: spacing.sm,
+                    paddingHorizontal: spacing.sm,
+                    paddingVertical: 2,
+                    borderRadius: 999,
+                    backgroundColor: colors.surfaceMuted,
+                  }}
+                >
+                  <Text style={[typography.caption, { color: colors.text }]}>{tag}</Text>
+                </Animated.View>
+              ) : null}
+            </Pressable>
             <View style={{ flex: 1, gap: spacing.sm }}>
               {MACROS.map(({ key, label, tone }) => {
                 const left = remaining[key];
                 return (
-                  <View key={key} style={{ gap: spacing.xs }}>
+                  <Pressable
+                    key={key}
+                    onPress={onExplain}
+                    disabled={!onExplain}
+                    accessibilityRole={onExplain ? 'button' : undefined}
+                    accessibilityLabel={`${label}, ${Math.round(targets[key])} g target`}
+                    accessibilityHint={onExplain ? 'Shows why this is your target' : undefined}
+                    style={({ pressed }) => ({ gap: spacing.xs, opacity: pressed ? 0.8 : 1 })}
+                  >
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                       <Text style={[typography.label, { color: colors.text }]}>{label}</Text>
                       <Text style={[typography.caption, { color: colors.textMuted }]}>
@@ -147,7 +188,7 @@ export function MacroPager({ targets, consumed, remaining, nutrients, flags }: M
                       fraction={targets[key] > 0 ? consumed[key] / targets[key] : 0}
                       accessibilityLabel={`${label} progress`}
                     />
-                  </View>
+                  </Pressable>
                 );
               })}
             </View>
