@@ -52,6 +52,17 @@ function useWorkoutMutation<T, R>(fn: (vars: T) => Promise<R>) {
     });
 }
 
+// every set of these exercises across all workouts, for personal records. under the workouts
+// key so logging or removing a set refetches it
+export function useSetHistory(exerciseIds: ExerciseId[]) {
+    const ids = [...new Set(exerciseIds)].sort();
+    return useQuery({
+        queryKey: [...WORKOUTS_KEY, 'history', ids],
+        queryFn: () => workouts.setHistory(ids),
+        enabled: ids.length > 0,
+    });
+}
+
 export const useStartWorkout = () => useWorkoutMutation((name: string) => workouts.start(name));
 
 export const useFinishWorkout = () =>

@@ -42,6 +42,12 @@ export type WorkoutDetail = Workout & {
     exercises: (WorkoutExercise & { sets: WorkoutSet[] })[];
 };
 
+// a past set of one exercise, with the workout it was in. for personal records
+export type HistorySet = Pick<WorkoutSet, 'id' | 'weight_kg' | 'reps' | 'rir' | 'logged_at'> & {
+    exercise_id: ExerciseId;
+    workout_id: string;
+};
+
 export type NewSet = Pick<WorkoutSet, 'set_index' | 'weight_kg' | 'reps' | 'rir'>;
 
 export type WorkoutService = {
@@ -54,4 +60,6 @@ export type WorkoutService = {
     removeExercise(workoutExerciseId: string): Promise<void>;
     logSet(workoutExerciseId: string, set: NewSet): Promise<WorkoutSet>;
     removeSet(setId: string): Promise<void>;
+    /** Every non-deleted set of these exercises, across all of the user's workouts, oldest first. */
+    setHistory(exerciseIds: ExerciseId[]): Promise<HistorySet[]>;
 };

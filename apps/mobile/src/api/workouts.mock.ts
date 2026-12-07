@@ -85,6 +85,17 @@ export const mockWorkouts: WorkoutService = {
     async removeSet(setId) {
         sets = sets.filter((s) => s.id !== setId);
     },
+
+    async setHistory(exerciseIds) {
+        return sets
+            .flatMap((set) => {
+                const exercise = exercises.find((e) => e.id === set.workout_exercise_id);
+                if (!exercise || !exerciseIds.includes(exercise.exercise_id)) return [];
+                const { id: setId, weight_kg, reps, rir, logged_at } = set;
+                return [{ id: setId, weight_kg, reps, rir, logged_at, exercise_id: exercise.exercise_id, workout_id: exercise.workout_id }];
+            })
+            .sort((a, b) => a.logged_at.localeCompare(b.logged_at));
+    },
 };
 
 // sample leg day for today for mock mode
