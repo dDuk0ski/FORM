@@ -1,6 +1,6 @@
 import { nowUtcIso, todayLocal } from '@/lib/dates';
 import type { ExerciseId } from '@/types/api';
-import type { NewSet, Workout, WorkoutDetail, WorkoutExercise, WorkoutService, WorkoutSet } from '@/types/workout';
+import type { HistorySet, NewSet, Workout, WorkoutDetail, WorkoutExercise, WorkoutService, WorkoutSet } from '@/types/workout';
 
 import { supabase } from './supabase';
 
@@ -144,5 +144,25 @@ export const supabaseWorkouts: WorkoutService = {
     async removeSet(setId) {
         const { error } = await supabase.from('workout_sets').update({ deleted_at: nowUtcIso() }).eq('id', setId);
         if (error) throw new Error(`Couldn’t remove the set. ${OFFLINE}`);
+    },
+
+    // RLS limits the rows to the signed-in user's workouts
+    async setHistory(exerciseIds) {
+        if (exerciseIds.length === 0) return [];
+        const { data, error } = await supabase
+            .from('workout_sets')
+            .select('id, weight_kg, reps, rir, logged_at, workout_exercises!inner(exercise_id, workout_id)')
+            .in('workout_exercises.exercise_id', exerciseIds)
+            .is('deleted_at', null)
+            .order('logged_at', { ascending: true });
+        if (error) throw new Error(`Couldn’t load your past sets. ${OFFLINE}`);
+        type Row = Pick<SetRow, 'id' | 'weight_kg' | 'reps' | 'rir' | 'logged_at'> & {
+            workout_exercises: { exercise_id: ExerciseId; workout_id: string } | null;
+        };
+        return (data as unknown as Row[]).flatMap(({ workout_exercises, ...row }): HistorySet[] =>
+            workout_exercises
+                ? [{ ...row, weight_kg: num(row.weight_kg) ?? 0, rir: num(row.rir), ...workout_exercises }]
+                : [],
+        );
     },
 };

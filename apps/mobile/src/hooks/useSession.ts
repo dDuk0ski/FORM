@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { auth } from '@/api/auth';
 import { clearCookingSession } from '@/hooks/useCookingSession';
 import { clearRunningLow } from '@/hooks/useRunningLow';
+import { clearRestTimer } from '@/hooks/useRestTimer';
 import { clearShoppingList } from '@/hooks/useShoppingList';
 import type { Credentials, VerifyEmailInput } from '@/types/auth';
 
@@ -49,6 +50,7 @@ export function useSignOut() {
             await clearCookingSession();
             await clearShoppingList();
             await clearRunningLow();
+            await clearRestTimer();
         },
         // drop everything cached for this user so the next sign in starts clean
         onSuccess: () => {
@@ -67,6 +69,7 @@ export function useVerifyEmail() {
             await clearCookingSession();
             await clearShoppingList();
             await clearRunningLow();
+            await clearRestTimer();
             queryClient.removeQueries({ queryKey: ['cooking-session'] });
             queryClient.removeQueries({ queryKey: ['shopping-list'] });
             return session;

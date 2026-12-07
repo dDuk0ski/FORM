@@ -7,9 +7,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components';
 import { useCountUp } from '@/hooks/useCountUp';
-import { useRecentWorkouts, useWorkout } from '@/hooks/useWorkouts';
+import { useRecentWorkouts, useSetHistory, useWorkout } from '@/hooks/useWorkouts';
 import { haptics } from '@/lib/haptics';
 import { formatKcalGrouped } from '@/lib/nutrition';
+import { recordLine, sessionRecords } from '@/lib/records';
 import { summarizeWorkout } from '@/lib/workoutSummary';
 import { useTheme } from '@/theme';
 import { DURATION, EASE_OUT, enterUp } from '@/lib/motion';
@@ -33,6 +34,12 @@ export default function WorkoutSummaryScreen() {
   const summary = useMemo(
     () => (current.data ? summarizeWorkout(current.data, previous.data ?? null) : null),
     [current.data, previous.data],
+  );
+  // personal records set today, against every earlier set of the same lifts
+  const history = useSetHistory(current.data?.exercises.map((exercise) => exercise.exercise_id) ?? []);
+  const records = useMemo(
+    () => (current.data && history.data ? sessionRecords(current.data, history.data) : []),
+    [current.data, history.data],
   );
 
   useEffect(() => {
@@ -143,6 +150,34 @@ export default function WorkoutSummaryScreen() {
                 </>
               )}
             </Animated.View>
+
+            {records.length > 0 ? (
+              <Animated.View
+                entering={enterUp(260)}
+                style={{
+                  gap: spacing.sm,
+                  padding: spacing.lg,
+                  borderRadius: radii.xlSoft,
+                  backgroundColor: colors.surface,
+                }}
+              >
+                <Text style={[typography.label, { color: colors.textSecondary, fontWeight: '700' }]}>
+                  {records.length === 1 ? 'Personal record' : 'Personal records'}
+                </Text>
+                {records.map((record, index) => (
+                  <Animated.View
+                    key={record.name}
+                    entering={enterUp(300 + index * 50)}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}
+                  >
+                    <SymbolView name="trophy.fill" size={14} tintColor={colors.link} />
+                    <Text style={[typography.body, { flex: 1, color: colors.text, fontWeight: '600' }]}>
+                      {recordLine(record)}
+                    </Text>
+                  </Animated.View>
+                ))}
+              </Animated.View>
+            ) : null}
           </>
         )}
 
