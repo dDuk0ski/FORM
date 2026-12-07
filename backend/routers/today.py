@@ -762,5 +762,4 @@ def get_today(
             "trend_weight_change_kg_14d": weight_change_14d,
             "days_logged_14d": days_logged_14d,
         },
-        "stub": True,
     }

@@ -19,6 +19,7 @@ python3.12 -m venv .venv
 | `form_ml/energy.py` | Adaptive TDEE in logged calories: Mifflin-St Jeor prior, smoothed trend weight, observed burn from logged intake and a Huber weight slope converted at the user's body-fat energy density, blended from formula to observed over 7-21 logged days; days logged far below normal are left out |
 | `form_ml/targets.py` | Daily kcal, protein, carb and fat targets from the TDEE estimate and the user's goal, plus the one-line rationale |
 | `form_ml/synthetic.py` | Synthetic users with a known true TDEE, logging bias, noisy weigh-ins and missed days; `Realism` adds forgotten meals, weekends, water retention and multi-day gaps; `Physiology` adds what real bodies do that the model does not assume |
+| `form_ml/gap_closer.py` | `POST /gap-closer`: what to eat from the pantry to close the rest of the day. OR-Tools CP-SAT picks foods and grams (5 g steps) for the meal size, weighs the miss per macro (over on calories costs more than under, extra protein barely counts), prefers food that expires soon, and leaves out staples, pure fats, expired and unknown-macro foods. Up to three different options, plus a shortfall when the pantry cannot close the gap |
 | `scripts/evaluate_energy.py` | Walk-forward evaluation against the static formula |
 
 These map onto `GET /today`: `daily_targets()` returns `targets`, `tdee_estimate`,

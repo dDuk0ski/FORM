@@ -28,7 +28,8 @@ ADD CONSTRAINT foods_user_food_check CHECK (
 ADD CONSTRAINT foods_user_food_name_check CHECK (
     created_by IS NULL OR LENGTH(BTRIM(name)) BETWEEN 1 AND 120
 ),
-ADD CONSTRAINT foods_serving_g_check CHECK (serving_g IS NULL OR serving_g > 0);
+-- NOT VALID: checked on every new or edited row, without failing on any older catalog row.
+ADD CONSTRAINT foods_serving_g_check CHECK (serving_g IS NULL OR serving_g > 0) NOT VALID;
 
 CREATE INDEX foods_created_by_idx ON public.foods (created_by) WHERE created_by IS NOT NULL;
 
