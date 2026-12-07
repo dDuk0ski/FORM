@@ -146,7 +146,8 @@ describe('grocery scan list', () => {
     let rows = addScan([], { barcode: '1', food: pasta }, TODAY);
     rows = updateRow(rows, '1', { grams: 250 });
     expect(rows[0]!.grams).toBe(250);
-    expect(rowProblem({ ...rows[0]!, grams: 0 })).toMatch(/more than 0/);
+    expect(rowProblem({ ...rows[0]!, grams: 0 })).toBe('Enter grams from 0.1 to 9999');
+    expect(rowProblem({ ...rows[0]!, grams: 12000 })).toBe('Enter grams from 0.1 to 9999');
     rows = setRowCategory(rows, '1', 'produce', TODAY);
     expect(rows[0]).toMatchObject({ category: 'produce', expiration_date: '2026-12-11' });
     expect(removeRow(rows, '1')).toEqual([]);

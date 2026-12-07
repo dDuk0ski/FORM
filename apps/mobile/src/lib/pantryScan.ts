@@ -165,7 +165,9 @@ export function matchShoppingItem(
 /** A row can be saved once it has a name and, if it has an amount, a positive one. */
 export function rowProblem(row: ScanRow): string | null {
   if (row.name.trim() === '') return 'Add a name';
-  if (row.grams !== null && !(row.grams > 0)) return 'Amount must be more than 0';
+  if (row.grams !== null && !(row.grams > 0 && row.grams <= MAX_PANTRY_GRAMS)) {
+    return `Enter grams from 0.1 to ${MAX_PANTRY_GRAMS}`;
+  }
   return null;
 }
 
