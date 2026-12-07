@@ -183,3 +183,15 @@ describe('trendGeometry', () => {
     }
   });
 });
+
+it('measures a sparse history over the window, not back to an old weigh-in', () => {
+  const story = weightStory(
+    trendSeries([row(200, 85), row(20, 81), row(3, 80), row(0, 79.4)]),
+    'lose',
+    TODAY,
+    30,
+  )!;
+  expect(story.days).toBe(30);
+  expect(story.pace).toBe('on_pace');
+  expect(storyLine(story, 'lose', 'metric')).toBe('−1.3 kg in 4 weeks, on pace for your goal.');
+});

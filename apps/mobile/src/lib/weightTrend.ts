@@ -74,7 +74,9 @@ export function weightStory(
   if (last.date < from) return null;
   const before = [...series].reverse().find((point) => point.date <= from);
   const start = before ?? series.find((point) => point.date >= from)!;
-  const days = daysBetween(start.date, last.date);
+  // The trend only moves at a weigh-in, so before the window it holds at `before`'s value
+  // until the window opens: measure from the window's start, not from that older weigh-in.
+  const days = daysBetween(before ? from : start.date, last.date);
   if (days <= 0) return null;
   const changeKg = last.trend - start.trend;
   const weeklyKg = (changeKg / days) * 7;

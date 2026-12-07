@@ -1,12 +1,8 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { SLOW } from '@/lib/motion';
 import { useTheme, withAlpha } from '@/theme';
 
 const COLUMN = 3;
@@ -47,7 +43,7 @@ export function AreaSparkline({ values, height = 44, color, ghost = false }: Are
 
   const reveal = useSharedValue(0);
   useEffect(() => {
-    if (width > 0) reveal.set(withTiming(1, { duration: 700, easing: Easing.out(Easing.cubic) }));
+    if (width > 0) reveal.set(withTiming(1, SLOW));
   }, [width, reveal]);
   const mask = useAnimatedStyle(() => ({ width: reveal.get() * width }));
 

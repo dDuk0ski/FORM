@@ -1,7 +1,7 @@
 import type { IsoDate } from '@/types/api';
 import type { BodyMetric } from '@/types/bodyMetrics';
 
-import { addDays, daysBetween, formatMonthYear } from './dates';
+import { addDays, formatMonthYear } from './dates';
 
 // Pure rules for the Progress screen. Dates are the device's local days ("YYYY-MM-DD"), and
 // weights stay in kilograms here: converting to the person's units happens once, on screen
@@ -86,78 +86,4 @@ export function streak(activeDates: Iterable<IsoDate>, today: IsoDate): number {
     day = addDays(day, -1);
   }
   return count;
-}
-
-export type ActivityDay = { date: IsoDate; active: boolean };
-
-/** The last 28 days, today included, oldest first (4 rows of 7). */
-export function last28(activeDates: Iterable<IsoDate>, today: IsoDate): ActivityDay[] {
-  const active = new Set(activeDates);
-  return Array.from({ length: 28 }, (_, index) => {
-    const date = addDays(today, index - 27);
-    return { date, active: active.has(date) };
-  });
-}
-
-export type ChartPoint = { x: number; y: number; date: IsoDate; weightKg: number };
-
-/** Fraction of the min-max spread added above and below the line. */
-const Y_PADDING = 0.1;
-/** Padding in kg when every weight is the same, so the flat line sits in the middle. */
-const FLAT_PADDING_KG = 1;
-
-/**
- * Map weigh-ins (oldest first) to pixels in a `width` x `height` box: x by date (so gaps
- * between weigh-ins show as gaps), y by weight with 10% padding above the max and below the
- * min. One point, equal weights and a single day never divide by zero: they are centered.
- */
-export function chartPoints(
-  points: readonly BodyMetric[],
-  width: number,
-  height: number,
-): ChartPoint[] {
-  if (points.length === 0 || !(width > 0) || !(height > 0)) {
-    return [];
-  }
-  const firstDate = points[0]!.date;
-  const span = daysBetween(firstDate, points[points.length - 1]!.date);
-  let min = Infinity;
-  let max = -Infinity;
-  for (const point of points) {
-    min = Math.min(min, point.weightKg);
-    max = Math.max(max, point.weightKg);
-  }
-  const spread = max - min;
-  const pad = spread > 0 ? spread * Y_PADDING : FLAT_PADDING_KG;
-  const low = min - pad;
-  const high = max + pad;
-  return points.map((point) => ({
-    x: span > 0 ? (daysBetween(firstDate, point.date) / span) * width : width / 2,
-    y: height - ((point.weightKg - low) / (high - low)) * height,
-    date: point.date,
-    weightKg: point.weightKg,
-  }));
-}
-
-export type AxisLabel = { date: IsoDate; /** 0 (left edge) to 1 (right edge). */ at: number };
-
-/** Up to `max` evenly spaced dates under the chart, first and last point included. */
-export function xLabels(points: readonly BodyMetric[], max = 5): AxisLabel[] {
-  if (points.length === 0) {
-    return [];
-  }
-  const first = points[0]!.date;
-  const span = daysBetween(first, points[points.length - 1]!.date);
-  if (span === 0) {
-    return [{ date: first, at: 0.5 }];
-  }
-  const count = Math.min(Math.max(2, max), span + 1);
-  const labels: AxisLabel[] = [];
-  for (let i = 0; i < count; i += 1) {
-    const offset = Math.round((i * span) / (count - 1));
-    if (labels.length === 0 || labels[labels.length - 1]!.date !== addDays(first, offset)) {
-      labels.push({ date: addDays(first, offset), at: offset / span });
-    }
-  }
-  return labels;
 }

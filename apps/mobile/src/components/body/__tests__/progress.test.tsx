@@ -4,6 +4,9 @@ import { router } from 'expo-router';
 
 import { BodyMetricsError, bodyMetricsService } from '@/api/bodyMetrics';
 import { BODY_METRICS_STORAGE_KEY, UNITS_STORAGE_KEY } from '@/api/bodyMetrics.mock';
+import { insightsService } from '@/api/insights';
+import { sampleTraining } from '@/api/insights.mock';
+import { PROFILE_GOAL_STORAGE_KEY } from '@/api/profile.mock';
 import { FOOD_LOG_STORAGE_KEY } from '@/api/foods.mock';
 import ProgressModal from '@/app/(modals)/progress';
 import { BodyActions } from '@/components/body';
@@ -71,15 +74,26 @@ async function open() {
   await waitFor(() => {
     expect(screen.queryByText('Loading weigh-ins…')).toBeNull();
     expect(screen.queryByText('Loading activity…')).toBeNull();
+    expect(screen.queryByText('Loading lifts…')).toBeNull();
   });
 }
 
 const tab = (name: string) => screen.getByRole('tab', { name });
 
+/** The chart draws once it knows its width, which only a layout event gives it in tests. */
+async function layOutChart() {
+  await fireEvent(screen.getByTestId('trend-chart'), 'layout', {
+    nativeEvent: { layout: { width: 320, height: 200, x: 0, y: 0 } },
+  });
+}
+
 beforeEach(async () => {
   await AsyncStorage.clear();
   await AsyncStorage.setItem(UNITS_STORAGE_KEY, 'metric');
+  await AsyncStorage.setItem(PROFILE_GOAL_STORAGE_KEY, 'lose');
   jest.clearAllMocks();
+  // No training unless a test says so, so streaks and the calendar only show what it seeds.
+  jest.spyOn(insightsService, 'training').mockResolvedValue([]);
 });
 
 afterEach(() => {
@@ -90,38 +104,61 @@ describe('Progress screen: weight', () => {
   // 200, 20, 3 and 0 days ago: Year has all four, Month the last three, Week the last two.
   const history = [row(200, 85), row(20, 81), row(3, 80), row(0, 79.4)];
 
-  it('shows the current weight, the month change and the chart by default', async () => {
+  it('shows the latest weigh-in, the month story against the goal and the trend chart', async () => {
     await seedWeighIns(history);
     await open();
     expect(screen.getByText('Progress')).toBeOnTheScreen();
     expect(screen.getByTestId('current-weight')).toHaveTextContent('79.4');
-    expect(screen.getByLabelText('Current weight 79.4 kilograms')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Latest weigh-in 79.4 kilograms')).toBeOnTheScreen();
     expect(tab('Month')).toBeSelected();
-    expect(screen.getByText('-1.6 kg this month')).toBeOnTheScreen();
+    expect(screen.getByText('Goal: lose weight')).toBeOnTheScreen();
+    expect(screen.getByTestId('weight-story')).toHaveTextContent(
+      '\u22121.3 kg in 4 weeks, on pace for your goal.',
+    );
+    expect(screen.getByText('Trend 83.7 kg, smoothing out day-to-day swings')).toBeOnTheScreen();
     expect(
-      screen.getByLabelText('Weight from 81.0 to 79.4 kilograms over the last 30 days'),
+      screen.getByLabelText(
+        /^Trend weight from 84\.6 to 83\.7 kilograms over the last 30 days\. If this pace holds, about [\d.]+ kilograms by /,
+      ),
     ).toBeOnTheScreen();
-    expect(screen.getByText('Weight')).toBeOnTheScreen();
+    // Three weigh-ins in the month: three faint dots under the trend line, and the band ahead.
+    await layOutChart();
+    expect(screen.getAllByTestId('trend-raw-dot')).toHaveLength(3);
+    expect(screen.getAllByTestId('trend-segment')).toHaveLength(2);
+    expect(screen.getAllByTestId('trend-band').length).toBeGreaterThan(0);
+    expect(
+      screen.getByText('Next 2 weeks at this pace', { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
   });
 
-  it('switches to Week and Year with their own change and chart', async () => {
+  it('retells the story for Week and Year', async () => {
     await seedWeighIns(history);
     await open();
 
     await fireEvent.press(tab('Week'));
     expect(tab('Week')).toBeSelected();
-    expect(screen.getByText('-0.6 kg this week')).toBeOnTheScreen();
-    expect(
-      screen.getByLabelText('Weight from 80.0 to 79.4 kilograms over the last 7 days'),
-    ).toBeOnTheScreen();
+    expect(screen.getByTestId('weight-story')).toHaveTextContent(
+      '\u22120.9 kg in 1 week, faster than the steady loss your goal aims for.',
+    );
 
     await fireEvent.press(tab('Year'));
-    expect(screen.getByText('-5.6 kg this year')).toBeOnTheScreen();
-    expect(
-      screen.getByLabelText('Weight from 85.0 to 79.4 kilograms over the last 365 days'),
-    ).toBeOnTheScreen();
-    // The current weight is the same in every range.
+    expect(screen.getByTestId('weight-story')).toHaveTextContent(
+      '\u22121.3 kg in 7 months, about level, while your goal is to lose.',
+    );
+    await layOutChart();
+    expect(screen.getAllByTestId('trend-raw-dot')).toHaveLength(4);
+    // The latest weigh-in is the same in every range.
     expect(screen.getByTestId('current-weight')).toHaveTextContent('79.4');
+  });
+
+  it('judges the same trend against a maintain goal', async () => {
+    await AsyncStorage.setItem(PROFILE_GOAL_STORAGE_KEY, 'maintain');
+    await seedWeighIns(history);
+    await open();
+    expect(screen.getByText('Goal: maintain')).toBeOnTheScreen();
+    expect(screen.getByTestId('weight-story')).toHaveTextContent(
+      /drifting from your goal to maintain\.$/,
+    );
   });
 
   it('shows pounds for imperial units, converted once from kg', async () => {
@@ -130,10 +167,11 @@ describe('Progress screen: weight', () => {
     await open();
     expect(screen.getByTestId('current-weight')).toHaveTextContent('175.0');
     expect(screen.getByText('lb')).toBeOnTheScreen();
-    // 178.6 lb (81 kg) to 175.0 lb (79.4 kg).
-    expect(screen.getByText('-3.6 lb this month')).toBeOnTheScreen();
+    expect(screen.getByTestId('weight-story')).toHaveTextContent(
+      '\u22122.9 lb in 4 weeks, on pace for your goal.',
+    );
     expect(
-      screen.getByLabelText('Weight from 178.6 to 175.0 pounds over the last 30 days'),
+      screen.getByLabelText(/^Trend weight from 186\.5 to 184\.5 pounds over the last 30 days/),
     ).toBeOnTheScreen();
   });
 
@@ -143,11 +181,12 @@ describe('Progress screen: weight', () => {
     expect(screen.getByText(`Tracking since ${formatMonthYear(daysAgo(200))}`)).toBeOnTheScreen();
   });
 
-  it('hides the change pill with one point in the range and shows a single dot', async () => {
+  it('shows a single dot with one weigh-in in the range', async () => {
     await seedWeighIns([row(20, 81), row(3, 80)]);
     await open();
     await fireEvent.press(tab('Week'));
-    expect(screen.queryByTestId('progress-change-pill')).toBeNull();
+    await layOutChart();
+    expect(screen.getAllByTestId('trend-raw-dot')).toHaveLength(1);
     expect(screen.getByLabelText('Weight 80.0 kilograms on', { exact: false })).toBeOnTheScreen();
   });
 
@@ -159,13 +198,25 @@ describe('Progress screen: weight', () => {
     expect(screen.getByTestId('current-weight')).toHaveTextContent('81.0');
   });
 
-  it('with one weigh-in shows the number and asks for another', async () => {
+  it('with one weigh-in shows the number, no made-up trend, and invites tomorrow’s', async () => {
     await seedWeighIns([row(0, 79.4)]);
     await open();
     expect(screen.getByTestId('current-weight')).toHaveTextContent('79.4');
-    expect(screen.getByText('Log another weigh-in to see a trend.')).toBeOnTheScreen();
-    expect(screen.queryByTestId('line-chart')).toBeNull();
-    expect(screen.queryByTestId('progress-change-pill')).toBeNull();
+    expect(screen.getByText('That’s your starting point.')).toBeOnTheScreen();
+    expect(screen.getByText(/Weigh in again tomorrow and your trend begins/)).toBeOnTheScreen();
+    expect(screen.queryByTestId('trend-chart')).toBeNull();
+    expect(screen.queryByTestId('weight-story')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Weigh in' }));
+    expect(router.push).toHaveBeenCalledWith('/weigh-in');
+  });
+
+  it('calls two weigh-ins a day apart early instead of judging the pace', async () => {
+    await seedWeighIns([row(1, 80), row(0, 79.6)]);
+    await open();
+    expect(screen.getByTestId('weight-story')).toHaveTextContent(
+      /so far\. A few more weigh-ins will firm up the trend\.$/,
+    );
+    expect(screen.queryAllByTestId('trend-band')).toHaveLength(0);
   });
 
   it('with no weigh-ins offers to log one, which opens the weigh-in screen', async () => {
@@ -211,7 +262,7 @@ describe('Progress screen: sample history', () => {
     await open();
     expect(screen.getByText('Sample data, saved on this device only')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Load sample history' }));
-    expect(await screen.findByTestId('line-chart')).toBeOnTheScreen();
+    expect(await screen.findByTestId('trend-chart')).toBeOnTheScreen();
     const stored = await storedWeighIns();
     expect(stored).toHaveLength(SAMPLE_DAYS);
     // Today is left free for a real weigh-in.
@@ -242,42 +293,107 @@ describe('Progress screen: sample history', () => {
   });
 });
 
-describe('Progress screen: streak', () => {
+describe('Progress screen: consistency', () => {
   it('counts back from yesterday when today has nothing logged yet', async () => {
     await seedFood([1, 2]);
     await seedWeighIns([row(3, 80), row(5, 81)]);
     await open();
-    expect(screen.getByText('3-day streak')).toBeOnTheScreen();
-    expect(screen.getByText('Last 4 weeks')).toBeOnTheScreen();
+    expect(screen.getByTestId('streak-headline')).toHaveTextContent('3-day streak');
+    expect(
+      screen.getByText('Your best yet. Log anything today to keep it going.'),
+    ).toBeOnTheScreen();
   });
 
-  it('includes today once something is logged today', async () => {
-    await seedFood([0, 1]);
+  it('includes today once something is logged today, and counts training days', async () => {
+    jest
+      .spyOn(insightsService, 'training')
+      .mockResolvedValue([
+        { date: daysAgo(1), exercise: 'Squat', weight_kg: 100, reps: 5, rir: 2 },
+      ]);
+    await seedFood([0, 2]);
     await open();
-    expect(screen.getByText('2-day streak')).toBeOnTheScreen();
+    expect(screen.getByTestId('streak-headline')).toHaveTextContent('3-day streak');
+    expect(screen.getByText('Your best yet. Today counts.')).toBeOnTheScreen();
   });
 
-  it('says there is no streak when yesterday and today are empty', async () => {
-    await seedFood([2, 3]);
+  it('invites a start when yesterday and today are empty, and names the best run', async () => {
+    await seedFood([2, 3, 4]);
     await open();
-    expect(screen.getByText('No streak yet')).toBeOnTheScreen();
+    expect(screen.getByTestId('streak-headline')).toHaveTextContent('Start a streak today');
+    expect(
+      screen.getByText('Best: 3 days. Log a meal, a workout or a weigh-in to begin.'),
+    ).toBeOnTheScreen();
   });
 
-  it('fills the 28-day grid for active days, with labels for each day', async () => {
-    await seedFood([0, 10, 40]);
-    await seedWeighIns([row(27, 80)]);
+  it('fills the six-week calendar and says what happened on each day', async () => {
+    jest
+      .spyOn(insightsService, 'training')
+      .mockResolvedValue([
+        { date: daysAgo(10), exercise: 'Squat', weight_kg: 100, reps: 5, rir: 2 },
+      ]);
+    await seedFood([0, 10, 60]);
+    await seedWeighIns([row(10, 80)]);
     await open();
-    expect(screen.getAllByTestId('streak-day-active')).toHaveLength(3);
-    expect(screen.getAllByTestId('streak-day-inactive')).toHaveLength(25);
-    expect(screen.getByLabelText(`Active, ${formatWeekdayDate(daysAgo(10))}`)).toBeOnTheScreen();
-    expect(screen.getByLabelText(`Active, ${formatWeekdayDate(daysAgo(27))}`)).toBeOnTheScreen();
-    expect(screen.getByLabelText(`Not active, ${formatWeekdayDate(daysAgo(1))}`)).toBeOnTheScreen();
+    expect(screen.getAllByTestId('calendar-day-3')).toHaveLength(1);
+    expect(screen.getAllByTestId('calendar-day-1')).toHaveLength(1);
+    expect(screen.queryAllByTestId('calendar-day-2')).toHaveLength(0);
+    expect(
+      screen.getByLabelText(`Food, training and weigh-in, ${formatWeekdayDate(daysAgo(10))}`),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText(`Food, ${formatWeekdayDate(todayLocal())}, today`),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText(`Nothing logged, ${formatWeekdayDate(daysAgo(1))}`),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Training: 1 of the last \d+ days$/)).toBeOnTheScreen();
   });
 
   it('closes with the round back button', async () => {
     await open();
     await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
     expect(router.back).toHaveBeenCalled();
+  });
+});
+
+describe('Progress screen: strength records', () => {
+  it('shows each main lift with its month change, best and a fresh record', async () => {
+    jest.spyOn(insightsService, 'training').mockResolvedValue(sampleTraining(todayLocal()));
+    await open();
+    expect(screen.getByText('Barbell full squat')).toBeOnTheScreen();
+    expect(screen.getByText('Barbell bench press')).toBeOnTheScreen();
+    expect(screen.getByText('Barbell romanian deadlift')).toBeOnTheScreen();
+    expect(screen.getAllByText(/^\+\d+ kg this month$/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^Best \d+ kg on /).length).toBe(3);
+  });
+
+  it('marks a new best set this week, in words', async () => {
+    jest.spyOn(insightsService, 'training').mockResolvedValue([
+      { date: daysAgo(40), exercise: 'Squat', weight_kg: 100, reps: 5, rir: 0 },
+      { date: daysAgo(2), exercise: 'Squat', weight_kg: 110, reps: 5, rir: 0 },
+    ]);
+    await open();
+    expect(screen.getByText('New best')).toBeOnTheScreen();
+    expect(screen.getByText('+12 kg this month')).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText(/^Squat\. \+12 kg this month\. New best this week\. Best 128 kg/),
+    ).toBeOnTheScreen();
+  });
+
+  it('invites a workout when there are no sets', async () => {
+    await open();
+    expect(
+      screen.getByText(/Log a few workouts and your strongest sets show up here/),
+    ).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Go to Train' }));
+    expect(router.push).toHaveBeenCalledWith('/train');
+  });
+
+  it('says so when training cannot load', async () => {
+    jest.spyOn(insightsService, 'training').mockRejectedValue(new Error('boom'));
+    await open();
+    expect(screen.getByText('Your training history could not be loaded.')).toBeOnTheScreen();
+    expect(screen.queryByText('boom')).toBeNull();
   });
 });
 
