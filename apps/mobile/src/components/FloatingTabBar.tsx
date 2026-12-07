@@ -11,6 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { WorkoutBar } from '@/components/WorkoutBar';
 import { useWorkoutShortcut } from '@/hooks/useNextExercise';
 import { useSetWater, useWater, WATER_STEP_ML } from '@/hooks/useWater';
 import { todayLocal } from '@/lib/dates';
@@ -101,6 +102,8 @@ export function FloatingTabBar({ state, navigateToTab, insets }: BottomTabBarPro
 
   return (
     <View style={{ backgroundColor: colors.surface, paddingBottom: bottomPad, paddingTop: spacing.xs }}>
+      {/* the workout in progress, on every tab, right above the bar */}
+      <WorkoutBar />
       <View
         style={{
           marginHorizontal: spacing.lg,
