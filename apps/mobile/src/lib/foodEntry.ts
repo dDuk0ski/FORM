@@ -7,6 +7,8 @@ import {
   type FoodNutrientCode,
   type NutrientAmounts,
 } from './foodNutrients';
+import type { Food } from '@/types/food';
+
 import type { ParsedLabel } from './nutritionLabel';
 
 // The "Create a food" form: what the person types, how it is checked, and what is saved.
@@ -84,6 +86,17 @@ export function formatAmount(value: number): string {
 
 function round3(value: number): number {
   return Math.round(value * 1000) / 1000;
+}
+
+/**
+ * The serving as the food screens show it: "1 bar (40 g)", or "40 g" with no measure. A
+ * measure that already names its grams ("30 g") is kept as typed.
+ */
+export function servingLabelFor(measure: string, grams: number): string {
+  const g = `${formatAmount(grams)} g`;
+  if (measure === '') return g;
+  if (/\d\s*g\b/i.test(measure)) return measure;
+  return `${measure} (${g})`;
 }
 
 /** Per-serving amount → per 100 g. */
@@ -166,7 +179,7 @@ export function validateFoodEntry(
       brand: brand === '' ? null : brand,
       barcode,
       serving_g: serving,
-      serving_label: servingLabel === '' ? `${formatAmount(serving)} g` : servingLabel,
+      serving_label: servingLabelFor(servingLabel, serving),
       data_tier: extra.dataTier,
       nutrients_per_100g: per100g,
     },
@@ -211,4 +224,21 @@ export function hasSecondaryValues(values: FoodEntryValues): boolean {
   return FOOD_NUTRIENT_FIELDS.some(
     (field) => !field.primary && values.nutrients[field.code].trim() !== '',
   );
+}
+
+/** A saved user food as search and food detail show it (one serving, macros per 100 g). */
+export function userFoodToFood(food: NewUserFood): Food {
+  const n = food.nutrients_per_100g;
+  return {
+    id: food.id,
+    name: food.name,
+    brand: food.brand,
+    macros_per_100g: {
+      kcal: n.energy_kcal,
+      protein_g: n.protein,
+      carb_g: n.carbohydrate,
+      fat_g: n.fat,
+    },
+    servings: [{ id: 'default', label: food.serving_label, grams: food.serving_g }],
+  };
 }

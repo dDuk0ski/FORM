@@ -4,6 +4,7 @@ import {
   hasSecondaryValues,
   parseAmount,
   perServingToPer100g,
+  servingLabelFor,
   validateFoodEntry,
   valuesFromLabel,
   type FoodEntryValues,
@@ -58,7 +59,7 @@ describe('validateFoodEntry', () => {
       brand: 'Acme',
       barcode: null,
       serving_g: 40,
-      serving_label: '1 bar',
+      serving_label: '1 bar (40 g)',
       data_tier: 'manual',
       nutrients_per_100g: {
         energy_kcal: 450,
@@ -181,6 +182,14 @@ describe('validateFoodEntry', () => {
   });
 });
 
+describe('servingLabelFor', () => {
+  it('adds the grams to a household measure', () => {
+    expect(servingLabelFor('1 bar', 40)).toBe('1 bar (40 g)');
+    expect(servingLabelFor('', 40)).toBe('40 g');
+    expect(servingLabelFor('2 cookies (28 g)', 28)).toBe('2 cookies (28 g)');
+  });
+});
+
 describe('perServingToPer100g / formatAmount', () => {
   it('scales and rounds', () => {
     expect(perServingToPer100g(3, 55)).toBe(5.455);
@@ -242,7 +251,7 @@ describe('valuesFromLabel', () => {
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.food.serving_label).toBe('1 bar');
+    expect(result.food.serving_label).toBe('1 bar (40 g)');
     expect(result.food.nutrients_per_100g.energy_kcal).toBe(450);
     expect(result.food.nutrients_per_100g.fiber).toBeNull();
   });
