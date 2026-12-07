@@ -1,14 +1,16 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, NumberStepper, ProgressBar } from '@/components';
+import { LyricLine, stepLabel } from '@/components/cook';
 import { RoundBackButton } from '@/components/food';
 import { useCookingSession, useSaveCookingSession } from '@/hooks/useCookingSession';
 import { usePantry } from '@/hooks/usePantry';
 import { useCookRecipe, useRecipe } from '@/hooks/useRecipes';
 import { nowUtcIso } from '@/lib/dates';
+import { haptics } from '@/lib/haptics';
 import { defaultMeal } from '@/lib/nutrition';
 import {
   cookErrorMessage,
@@ -59,7 +61,8 @@ function StepTimer({ minutes }: { minutes: number }) {
   );
 }
 
-// Cooking mode: one step at a time, large text, a timer when the step has one. The place is
+// Cooking mode: every step in one lyrics-style list, the current one bright, a timer under it
+// when it has one. The place is
 // saved on the device, so leaving keeps a "Cooking" bar on Today to come back to. Finishing
 // asks how much is eaten now and logs the batch with log_cooked_recipe.
 export default function CookingScreen() {
@@ -79,6 +82,22 @@ export default function CookingScreen() {
   const made = Math.max(1, Number(params.made) || saved?.servings_made || recipe?.servings || 1);
   const eaten = Math.min(eatenChoice, made);
   const current = recipe?.steps[step];
+
+  // Where each step sits in the list, so moving to a step scrolls it into the upper third.
+  const scroller = useRef<ComponentRef<typeof ScrollView> | null>(null);
+  const positions = useRef<number[]>([]);
+  const [viewport, setViewport] = useState(0);
+  const scrollToStep = useCallback(
+    (i: number, animated = true) => {
+      const y = positions.current[i];
+      if (y === undefined) return;
+      scroller.current?.scrollTo({ y: Math.max(0, y - viewport * 0.22), animated });
+    },
+    [viewport],
+  );
+  useEffect(() => {
+    scrollToStep(step);
+  }, [step, scrollToStep]);
 
   const makeable = useMemo(
     () => (recipe ? matchRecipe(recipe, pantryStock(pantry.data ?? []), made).makeable : false),
@@ -163,28 +182,34 @@ export default function CookingScreen() {
           accessibilityLabel={`Step ${step + 1} of ${recipe.steps.length}`}
         />
 
-        <ScrollView contentContainerStyle={{ gap: spacing.lg }}>
-          {step > 0 ? (
-            <Text numberOfLines={2} style={[typography.body, { color: colors.textMuted }]}>
-              {recipe.steps[step - 1]!.text}
-            </Text>
-          ) : null}
-
-          <Text
-            accessibilityRole="header"
-            accessibilityLiveRegion="polite"
-            style={[typography.number, { color: colors.text }]}
-          >
-            {current.text}
-          </Text>
-
-          {!last ? (
-            <Text numberOfLines={2} style={[typography.body, { color: colors.textMuted }]}>
-              Next: {recipe.steps[step + 1]!.text}
-            </Text>
-          ) : null}
-
-          {current.minutes ? <StepTimer key={step} minutes={current.minutes} /> : null}
+        {/* Every step at once, like song lyrics: the current one is bright and kept in the upper
+            third, the rest are dimmed. Tap a step to jump to it. */}
+        <ScrollView
+          ref={scroller}
+          onLayout={(e) => setViewport(e.nativeEvent.layout.height)}
+          contentContainerStyle={{ gap: spacing.xl, paddingTop: spacing.md, paddingBottom: viewport * 0.6 }}
+          showsVerticalScrollIndicator={false}
+        >
+          {recipe.steps.map((item, i) => (
+            <LyricLine
+              key={i}
+              text={item.text}
+              label={stepLabel(i, item)}
+              state={i < step ? 'past' : i === step ? 'current' : 'future'}
+              onPress={() => {
+                if (i !== step) {
+                  haptics.select();
+                  setIndex(i);
+                }
+              }}
+              onLayout={(y) => {
+                positions.current[i] = y;
+                if (i === step) scrollToStep(i, false);
+              }}
+            >
+              {i === step && item.minutes ? <StepTimer key={step} minutes={item.minutes} /> : null}
+            </LyricLine>
+          ))}
 
           {last && makeable ? (
             <View style={{ gap: spacing.sm }}>

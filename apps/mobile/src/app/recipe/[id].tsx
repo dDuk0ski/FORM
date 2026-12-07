@@ -6,6 +6,7 @@ import Animated, { ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, SegmentedPill, type PillOption } from '@/components';
+import { StepLyrics } from '@/components/cook';
 import { InfoChip } from '@/components/cook/RecipeBits';
 import { RoundBackButton } from '@/components/food';
 import { usePantry } from '@/hooks/usePantry';
@@ -223,32 +224,7 @@ export default function RecipeScreen() {
               ) : null}
             </View>
           ) : (
-            <View
-              style={{
-                gap: spacing.md,
-                padding: spacing.lg,
-                borderRadius: radii.xlSoft,
-                backgroundColor: colors.headerRecipes,
-              }}
-            >
-              <Text style={[typography.sectionTitle, { color: colors.text }]}>
-                {recipe.name}
-              </Text>
-              {recipe.steps.map((step, index) => (
-                <View key={index} style={{ gap: 2 }}>
-                  <Text
-                    style={[typography.caption, { color: colors.textMuted, fontWeight: '700' }]}
-                  >
-                    {String(index + 1).padStart(2, '0')}
-                    {step.minutes ? ` · ${step.minutes} min` : ''}
-                  </Text>
-                  <Text style={[typography.body, { color: colors.text, fontWeight: '600' }]}>
-                    {step.text}
-                  </Text>
-                </View>
-              ))}
-
-            </View>
+            <StepLyrics steps={recipe.steps} background={colors.headerRecipes} />
           )}
 
           {recipe.source_name ? (
